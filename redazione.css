@@ -1,0 +1,38 @@
+* {box-sizing:border-box}
+:root {color-scheme:dark;font:16px/1.5 system-ui,sans-serif;background:#1a1016;color:#fff4ea}
+[hidden] {display:none!important}
+body {margin:0;padding:20px}
+a {color:#ffd7ca}
+.editor-header,main {max-width:980px;margin-inline:auto}
+.editor-header {display:flex;gap:15px;flex-wrap:wrap}
+.editor-title {margin:27px 0}
+h1,h2 {line-height:1.04;margin:0 0 11px;font-family:Georgia,serif;font-weight:400}
+h1 {font-size:clamp(2.35rem,6vw,4.2rem)}
+h2 {font-size:clamp(1.7rem,4vw,2.4rem)}
+p {margin:0 0 12px;color:#ead0d2}
+form {display:grid;gap:15px}
+.pane {min-width:0;background:#281922;border:1px solid #865666;padding:clamp(13px,3vw,26px)}
+.editor-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}
+.editor-row,.editor-actions {display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.editor-row h2 {margin-right:auto;margin-bottom:0}
+.entry,.entry label {display:grid;gap:5px}
+.entry {gap:11px;margin:12px 0}
+.entry .check {display:flex;align-items:center;gap:8px;min-height:44px}
+.check input {min-height:0;accent-color:#e77687}
+.editor-item {min-width:0;border:1px solid #865666;background:#22141b;padding:12px;margin-block:10px}
+.item-bar {justify-content:space-between}
+input,textarea,select,button {min-width:0;max-width:100%;font:inherit;color:inherit;padding:8px;border:1px solid #a87b88;background:#190f15}
+input:not([type=checkbox]),textarea,select,button {min-height:44px}
+textarea {resize:vertical}
+button {background:#9e2a46;cursor:pointer}
+.quiet {background:#3e2632}
+button:hover {background:#aa3e56}
+:focus-visible {outline:2px solid #ffc0ad;outline-offset:3px}
+.status {min-height:26px;color:#ffe1b9}
+dialog {width:min(94vw,600px);max-height:88dvh;padding:18px;border:1px solid #d99087;background:#351922;color:#fff4ea}
+dialog::backdrop {background:#0d070be0}
+dialog img {display:block;width:100%;height:auto;max-height:260px;object-fit:cover;margin-bottom:12px}
+dialog p {white-space:pre-line;overflow-wrap:anywhere}
+dialog button {display:block;margin-left:auto;margin-bottom:8px}
+.badge {display:inline-block;background:#8b2d42;padding:7px 12px}
+@media (max-width:420px) {body{padding:9px}.editor-row h2{flex-basis:100%}.item-bar{align-items:flex-start}}

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex"><title>Redazione · Artenauta Teatro</title>
+  <link rel="stylesheet" href="redazione.css">
+  <script src="contenuti.js" defer></script><script src="redazione.js" defer></script>
+</head>
+<body>
+  <header class="editor-header"><a href="index.html">Apri il sito</a><a href="gestione-foto.html">Cambia le foto</a></header>
+  <main>
+    <div class="editor-title"><h1>Redazione Artenauta</h1><p>Prepara una notizia o aggiungi una sezione. Salva il file del progetto quando hai finito.</p></div>
+    <form id="redazione" novalidate>
+      <section class="pane" aria-labelledby="titolo-evidenza">
+        <h2 id="titolo-evidenza">Notizia in evidenza</h2>
+        <div id="evidenza"></div>
+        <button type="button" class="quiet" id="preview">Prova il modale</button>
+      </section>
+      <section class="pane" aria-labelledby="titolo-sezioni">
+        <div class="editor-row"><h2 id="titolo-sezioni">Sezioni e notizie</h2><button type="button" class="quiet" id="aggiungi">Aggiungi contenuto</button></div>
+        <p>Le voci visibili compariranno in «Dal teatro», nell’ordine qui sotto.</p>
+        <div id="sezioni"></div>
+      </section>
+      <div class="editor-actions"><button type="submit" id="scarica">Scarica contenuti.js</button><button type="button" id="salva" hidden>Salva nel progetto</button></div>
+      <p class="status" id="stato" role="status" aria-live="polite"></p>
+    </form>
+  </main>
+
+  <template id="campi">
+    <div class="entry">
+      <label class="check"><input type="checkbox" name="attiva" checked> <span>Visibile sul sito</span></label>
+      <label>Titolo <input name="titolo" maxlength="120" placeholder="Titolo"></label>
+      <label>Testo <textarea name="testo" rows="4" maxlength="3000"></textarea></label>
+      <div class="editor-grid">
+        <label>Foto nel progetto, facoltativa <input name="immagine" list="foto-disponibili" placeholder="media/nome-foto.webp"></label>
+        <label>Descrizione della foto <input name="alt" maxlength="140" placeholder="Cosa si vede nella foto"></label>
+        <label>Link, facoltativo <input name="link" maxlength="250" placeholder="#rassegna oppure https://…"></label>
+        <label>Testo del pulsante <input name="etichetta" maxlength="60" placeholder="Scopri di più"></label>
+      </div>
+    </div>
+  </template>
+  <datalist id="foto-disponibili"><option value="media/sipario.webp"></option><option value="media/platea.webp"></option><option value="media/laboratorio.webp"></option><option value="media/dietro-le-quinte.webp"></option><option value="media/galleria-1.webp"></option><option value="media/galleria-2.webp"></option><option value="media/galleria-3.webp"></option></datalist>
+
+  <dialog id="simula" aria-labelledby="simula-titolo"><button type="button" id="chiudi" aria-label="Chiudi anteprima">×</button><img alt="" hidden><h2 id="simula-titolo"></h2><p></p><span class="badge" hidden></span></dialog>
+</body>
+</html>

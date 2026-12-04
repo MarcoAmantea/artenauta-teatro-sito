@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex"><title>Cambia le foto · Artenauta Teatro</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;padding:24px;background:#1a1016;color:#fff4ea;font:16px/1.5 system-ui}main{max-width:740px;margin:6vh auto;padding:clamp(16px,5vw,36px);background:#281b23;border:1px solid #795360}h1{font:400 clamp(2.4rem,7vw,4rem)/1 Georgia,serif;margin:14px 0}a{color:#ffd4d9}label{display:grid;gap:6px;margin-block:16px}select,input,button{min-height:44px;font:inherit;color:inherit;background:#160f14;border:1px solid #ad7887;padding:8px;max-width:100%}button{background:#952945;cursor:pointer}button:disabled{opacity:.5;cursor:default}#preview{width:100%;max-height:380px;object-fit:contain;background:#160f14;margin:12px 0}.actions{display:flex;flex-wrap:wrap;gap:8px}#messaggio{min-height:24px;color:#ffe1b9}
+  </style>
+</head>
+<body><main>
+  <a href="index.html">Torna al sito</a>
+  <h1>Cambia le foto</h1>
+  <p>Scegli una sezione e carica la tua foto. Dopo aver visto l’anteprima, salva il file nella cartella <strong>media</strong> del progetto.</p>
+  <label>Foto da aggiornare
+    <select id="foto"><option value="hero">Apertura · Foto di scena</option><option value="sipario">Animazione · Sipario</option><option value="platea">Rassegna</option><option value="laboratorio">Laboratori</option><option value="dietro-le-quinte">Compagnia</option><option value="galleria-1">Galleria · Foto 1</option><option value="galleria-2">Galleria · Foto 2</option><option value="galleria-3">Galleria · Foto 3</option></select>
+  </label>
+  <label>Scegli una foto <input id="file" type="file" accept="image/*"></label>
+  <img id="preview" alt="Anteprima della foto selezionata" src="media/hero.webp">
+  <div class="actions"><button id="scarica" disabled>Scarica foto ottimizzata</button><button id="salva" disabled hidden>Salva nella cartella media</button></div>
+  <p id="messaggio" role="status"></p>
+</main><script>
+  const picker = document.querySelector('#file');
+  const slot = document.querySelector('#foto');
+  const preview = document.querySelector('#preview');
+  const download = document.querySelector('#scarica');
+  const save = document.querySelector('#salva');
+  const status = document.querySelector('#messaggio');
+  let blob, url, directory, version = 0;
+  save.hidden = typeof window.showDirectoryPicker !== 'function';
+  const filename = () => slot.value + '.webp';
+  slot.addEventListener('change', () => {
+    version++;
+    picker.value = '';
+    download.disabled = save.disabled = true;
+    if (url) URL.revokeObjectURL(url);
+    blob = url = undefined;
+    preview.src = 'media/' + filename();
+    status.textContent = '';
+  });
+  picker.addEventListener('change', async () => {
+    const file = picker.files[0];
+    const current = ++version;
+    if (!file) return;
+    if (url) URL.revokeObjectURL(url);
+    blob = url = undefined;
+    download.disabled = save.disabled = true;
+    status.textContent = 'Preparazione della foto…';
+    try {
+      const bitmap = await createImageBitmap(file);
+      const scale = Math.min(1, (slot.value === 'sipario' ? 1920 : 1320) / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      bitmap.close();
+      const encoded = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', .88));
+      if (current !== version) return;
+      if (encoded?.type !== 'image/webp') throw Error('Formato WebP non disponibile.');
+      blob = encoded;
+      url = URL.createObjectURL(blob);
+      preview.src = url;
+      status.textContent = 'Foto pronta. Il nome del file sarà ' + filename() + '.';
+      download.disabled = save.disabled = false;
+    } catch (error) {
+      if (current === version) status.textContent = error.message || 'Impossibile aprire la foto.';
+    }
+  });
+  download.addEventListener('click', () => {
+    if (!url) return;
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename();
+    link.click();
+    status.textContent = 'Sposta il file scaricato dentro media e sostituisci quello con lo stesso nome.';
+  });
+  save.addEventListener('click', async () => {
+    if (!blob) return;
+    const file = blob;
+    const name = filename();
+    try {
+      directory ||= await showDirectoryPicker({mode: 'readwrite'});
+      if (directory.name !== 'media') {
+        directory = undefined;
+        status.textContent = 'Scegli la cartella media dentro artenauta-teatro-sito.';
+        return;
+      }
+      const handle = await directory.getFileHandle(name);
+      const writer = await handle.createWritable();
+      await writer.write(file);
+      await writer.close();
+      status.textContent = 'Foto salvata. Ricarica il sito per vederla.';
+    } catch (error) {
+      if (error.name !== 'AbortError') status.textContent = 'Salvataggio diretto non disponibile. Usa Scarica foto ottimizzata.';
+    }
+  });
+</script></body></html>
