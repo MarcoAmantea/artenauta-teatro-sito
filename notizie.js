@@ -44,13 +44,18 @@
     const cardBody = create('div','journal-body');
     const photo = safePhoto(entry.immagine);
     if (photo) {
+      const frame = create('a','stage-frame journal-visual');
+      frame.href = photo;
+      frame.dataset.photoOpen = 'single';
+      frame.setAttribute('aria-label', 'Ingrandisci la foto di ' + entry.titolo);
       const image = create('img','journal-photo');
       image.src = photo;
       image.alt = entry.alt || '';
-      image.width = 768;
-      image.height = 512;
       image.loading = 'lazy';
-      card.append(image);
+      const zoom = create('span','frame-zoom');
+      zoom.setAttribute('aria-hidden','true');
+      frame.append(image,zoom);
+      card.append(frame);
     }
     cardBody.append(create('p','eyebrow',featured ? 'In evidenza' : entry.tipo === 'notizia' ? 'Notizia' : 'Attività'));
     cardBody.append(create('h3','',entry.titolo), create('p','journal-text',entry.testo));

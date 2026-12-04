@@ -81,6 +81,7 @@
   <script src="foto.js" defer></script>
   <script src="contenuti.js" defer></script>
   <script src="sito.js" defer></script>
+  <script src="immagini.js" defer></script>
   <script src="notizie.js" defer></script>
   <script src="contatti.js" defer></script>
 </head>
@@ -116,9 +117,7 @@
           </div>
         </div>
         <figure class="hero-figure">
-          <div class="hero-media">
-            <img class="hero-image" data-photo="hero" src="media/hero.webp" alt="Interpreti di Artenauta durante una scena corale" fetchpriority="high" width="2048" height="1363">
-          </div>
+          <a class="stage-frame" href="media/hero.webp" data-photo-open="single" aria-label="Ingrandisci la foto di scena"><img src="media/hero.webp" data-photo="hero" alt="Interpreti di Artenauta durante una scena corale" width="2048" height="1363" fetchpriority="high"><span class="frame-zoom" aria-hidden="true"></span></a>
           <figcaption class="hero-caption" data-hero-caption hidden></figcaption>
         </figure>
       </div>
@@ -133,10 +132,7 @@
             <p>Al Teatro Comunale Diana, da gennaio a giugno 2027.</p>
           </div>
           <figure class="programme-image reveal">
-            <a class="poster-link" href="media/platea.webp" data-poster aria-label="Ingrandisci la locandina della rassegna">
-              <img data-photo="rassegna" src="media/platea.webp" alt="Locandina ufficiale della rassegna L’essere e l’umano, undicesima edizione" width="934" height="1320" loading="lazy">
-              <span>Ingrandisci <b aria-hidden="true">+</b></span>
-            </a>
+            <a class="stage-frame poster-link" href="media/platea.webp" data-photo-open="poster" aria-label="Ingrandisci la locandina della rassegna"><img src="media/platea.webp" data-photo="rassegna" alt="Locandina ufficiale della rassegna L’essere e l’umano, undicesima edizione" width="934" height="1320" loading="lazy"><span class="frame-label">Ingrandisci la locandina</span><span class="frame-zoom" aria-hidden="true"></span></a>
           </figure>
           <div class="programme-details reveal">
             <a class="action" href="https://botteghino.artenautateatro.it/">Spettacoli e biglietti <span aria-hidden="true">↗</span></a>
@@ -160,42 +156,49 @@
 
     <section id="laboratori" class="training">
       <div class="wrap">
-        <div class="section-top reveal"><div><p class="eyebrow"><span></span> Formazione teatrale</p><h2>Laboratori<br><em>teatrali</em></h2></div><p class="lead">Dal primo gioco scenico ai percorsi avanzati. Trova il laboratorio che fa per te.</p></div>
+        <div class="section-top training-heading reveal">
+          <h2>Laboratori <em>teatrali</em></h2>
+          <p class="lead">Recitazione, movimento e dizione per bambini, ragazzi e adulti.</p>
+        </div>
         <div class="training-grid">
-          <figure class="training-image reveal"><img data-photo="laboratori" src="media/laboratorio.webp" alt="Illustrazione fotografica di una prova teatrale di gruppo" width="768" height="512" loading="lazy"></figure>
+          <div class="training-visual reveal">
+            <figure class="training-image"><a class="stage-frame" href="media/laboratorio.webp" data-photo-open="single" aria-label="Ingrandisci la foto del laboratorio"><img src="media/laboratorio.webp" data-photo="laboratori" alt="Partecipanti a una prova teatrale con i copioni sul palco" width="2000" height="1500" loading="lazy"><span class="frame-zoom" aria-hidden="true"></span></a><figcaption>Una prova sul palcoscenico</figcaption></figure>
+            <a class="action action-outline" href="laboratori.html">Tutti i laboratori</a>
+          </div>
           <div class="courses reveal">
-            <details open><summary><strong>Semini</strong><small>5–7 anni</small></summary><p>Gioco teatrale, voce e movimento per esplorare la scena insieme.</p><a href="laboratori.html#semini">Scopri Semini</a></details>
-            <details><summary><strong>Scintille</strong><small>8–12 anni</small></summary><p>Un laboratorio creativo per chi vuole avvicinarsi alla recitazione e al lavoro di gruppo.</p><a href="laboratori.html#scintille">Scopri Scintille</a></details>
-            <details><summary><strong>Metamorfosi</strong><small>13+ anni</small></summary><p>Voce, corpo e presenza scenica in un percorso dedicato agli adolescenti.</p><a href="laboratori.html#metamorfosi">Scopri Metamorfosi</a></details>
-            <details><summary><strong>Giovani</strong><small>Livello avanzato</small></summary><p>Per chi ha già esperienza teatrale e vuole approfondire il proprio lavoro in scena.</p><a href="laboratori.html#giovani">Scopri il corso giovani</a></details>
-            <details><summary><strong>Adulti</strong><small>Classico e sperimentale</small></summary><p>Due indirizzi per mettersi in gioco, scoprire testi e lavorare sul linguaggio teatrale.</p><a href="laboratori.html#adulti">Scopri il corso adulti</a></details>
-            <details><summary><strong>Dizione</strong><small>Voce e articolazione</small></summary><p>Un lavoro pratico per migliorare la pronuncia, l’articolazione e la presenza.</p><a href="laboratori.html#dizione">Scopri il corso di dizione</a></details>
+            <details name="percorsi" open><summary><strong>Semini</strong><small>5–7 anni</small></summary><div class="course-body"><p>Gioco teatrale, voce e movimento per esplorare la scena insieme.</p><a href="laboratori.html#semini">Scopri Semini</a></div></details>
+            <details name="percorsi"><summary><strong>Scintille</strong><small>8–12 anni</small></summary><div class="course-body"><p>Un laboratorio creativo per chi vuole avvicinarsi alla recitazione e al lavoro di gruppo.</p><a href="laboratori.html#scintille">Scopri Scintille</a></div></details>
+            <details name="percorsi"><summary><strong>Metamorfosi</strong><small>13+ anni</small></summary><div class="course-body"><p>Voce, corpo e presenza scenica in un percorso dedicato agli adolescenti.</p><a href="laboratori.html#metamorfosi">Scopri Metamorfosi</a></div></details>
+            <details name="percorsi"><summary><strong>Giovani</strong><small>Livello avanzato</small></summary><div class="course-body"><p>Per chi ha già esperienza teatrale e vuole approfondire il proprio lavoro in scena.</p><a href="laboratori.html#giovani">Scopri il corso giovani</a></div></details>
+            <details name="percorsi"><summary><strong>Adulti</strong><small>Classico e sperimentale</small></summary><div class="course-body"><p>Due indirizzi per mettersi in gioco, scoprire testi e lavorare sul linguaggio teatrale.</p><a href="laboratori.html#adulti">Scopri il corso adulti</a></div></details>
+            <details name="percorsi"><summary><strong>Dizione</strong><small>Voce e articolazione</small></summary><div class="course-body"><p>Un lavoro pratico per migliorare la pronuncia, l’articolazione e la presenza.</p><a href="laboratori.html#dizione">Scopri il corso di dizione</a></div></details>
           </div>
         </div>
         <div class="school reveal"><div><h3>Civico Teatro</h3><p>Spettacoli e proposte per le scuole di ogni ordine e grado.</p></div><a class="action action-outline" href="#contatto" data-contact-topic="Civico Teatro e scuole">Informazioni per le scuole</a></div>
       </div>
     </section>
 
-    <section id="compagnia" class="company frame">
-      <div class="company-text reveal">
-        <p class="eyebrow"><span></span> La compagnia</p>
-        <h2>La <em>compagnia</em></h2>
-        <p>Artenauta Teatro lavora tra produzione, ricerca e formazione. Al Teatro Comunale Diana di Nocera Inferiore mette in relazione artisti, allievi, scuole e pubblico.</p>
-        <div class="links"><a href="compagnia.html#storia">La nostra storia</a><a href="compagnia.html#team">Il team</a><a href="compagnia.html#progetti">I progetti</a></div>
+    <section id="compagnia" class="company">
+      <div class="wrap company-layout">
+        <div class="company-text reveal">
+            <h2>La <em>compagnia</em></h2>
+          <p>Artenauta Teatro lavora tra produzione, ricerca e formazione. Al Teatro Comunale Diana di Nocera Inferiore mette in relazione artisti, allievi, scuole e pubblico.</p>
+          <div class="links"><a href="compagnia.html#storia">La nostra storia</a><a href="compagnia.html#team">Il team</a><a href="compagnia.html#progetti">I progetti</a></div>
+        </div>
+        <figure class="company-image reveal"><a class="stage-frame" href="media/dietro-le-quinte.webp" data-photo-open="single" aria-label="Ingrandisci la foto della compagnia"><img src="media/dietro-le-quinte.webp" data-photo="compagnia" alt="Due membri di Artenauta Teatro accanto alla locandina della rassegna" width="1103" height="1161" loading="lazy"><span class="frame-zoom" aria-hidden="true"></span></a></figure>
       </div>
-      <figure class="company-image reveal"><img data-photo="compagnia" src="media/dietro-le-quinte.webp" alt="Illustrazione fotografica di una scena in allestimento" width="768" height="512" loading="lazy"></figure>
     </section>
 
     <section id="galleria" class="gallery">
       <div class="wrap">
         <div class="section-top reveal">
-          <div><p class="eyebrow"><span></span> Galleria</p><h2>Archivio <em>fotografico</em></h2></div>
+          <div><h2>Archivio <em>fotografico</em></h2></div>
           
         </div>
         <div class="gallery-grid reveal">
-          <button type="button" class="photo" data-gallery="galleria1" aria-label="Apri immagine della galleria 1"><img src="media/galleria-1.webp" data-photo="galleria1" alt="Movimento durante una prova teatrale" width="768" height="512" loading="lazy"><span aria-hidden="true">+</span></button>
-          <button type="button" class="photo" data-gallery="galleria2" aria-label="Apri immagine della galleria 2"><img src="media/galleria-2.webp" data-photo="galleria2" alt="Un attore legge il copione a bordo palco" width="768" height="512" loading="lazy"><span aria-hidden="true">+</span></button>
-          <button type="button" class="photo" data-gallery="galleria3" aria-label="Apri immagine della galleria 3"><img src="media/galleria-3.webp" data-photo="galleria3" alt="Due tecnici allestiscono la scena tra le quinte" width="768" height="512" loading="lazy"><span aria-hidden="true">+</span></button>
+          <a class="stage-frame" href="media/galleria-1.webp" data-gallery="galleria1" aria-label="Apri immagine della galleria 1"><img src="media/galleria-1.webp" data-photo="galleria1" alt="Scena tratta dall’opera La Piccola Antigone" width="1600" height="1064" loading="lazy"><span class="frame-zoom" aria-hidden="true"></span></a>
+          <a class="stage-frame" href="media/galleria-2.webp" data-gallery="galleria2" aria-label="Apri immagine della galleria 2"><img src="media/galleria-2.webp" data-photo="galleria2" alt="Anna Sole Tortora interpreta La Piccola Antigone" width="1600" height="1064" loading="lazy"><span class="frame-zoom" aria-hidden="true"></span></a>
+          <a class="stage-frame" href="media/galleria-3.webp" data-gallery="galleria3" aria-label="Apri immagine della galleria 3"><img src="media/galleria-3.webp" data-photo="galleria3" alt="Movimento teatrale" width="2048" height="1363" loading="lazy"><span class="frame-zoom" aria-hidden="true"></span></a>
         </div>
         <p id="nota-foto" class="photo-note">Immagini illustrative.</p>
       </div>

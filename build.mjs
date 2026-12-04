@@ -1,7 +1,7 @@
 import { mkdir, cp, copyFile, readFile, readdir } from 'node:fs/promises';
 
 const pages = ['index.html','laboratori.html','compagnia.html','privacy.html','grazie.html'];
-const assets = ['stile.css','apertura.js','sito.js','foto.js','contenuti.js','notizie.js','contatti.js','robots.txt','sitemap.xml','_redirects'];
+const assets = ['stile.css','apertura.js','sito.js','immagini.js','foto.js','contenuti.js','notizie.js','contatti.js','robots.txt','sitemap.xml','_redirects'];
 for (const page of pages) {
   const html = await readFile(new URL(page,import.meta.url), 'utf8');
   if (/<(?:a|img|script|iframe|source)\b[^>]*\b(?:href|src)="https?:\/\/(?:www\.)?artenautateatro\.it(?:\/|")/i.test(html)) {

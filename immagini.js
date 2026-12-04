@@ -1,0 +1,113 @@
+(() => {
+  const config = window.artenautaFoto || {};
+  document.querySelectorAll('[data-photo]').forEach(image => {
+    const photo = config[image.dataset.photo];
+    if (!photo) return;
+    if (photo.file && image.getAttribute('src') !== photo.file) image.src = photo.file;
+    if (typeof photo.alt === 'string') image.alt = photo.alt;
+    if (photo.posizione) image.style.objectPosition = photo.posizione;
+    const frame = image.closest('.stage-frame');
+    if (frame) frame.href = image.src;
+  });
+
+  function caption(selector, value) {
+    const target = document.querySelector(selector);
+    if (!target) return;
+    target.textContent = value || '';
+    target.hidden = !value;
+  }
+  caption('[data-hero-caption]', config.hero?.didascalia);
+  caption('#nota-foto', config.nota);
+
+  const dialog = document.querySelector('.lightbox');
+  if (!dialog || typeof dialog.showModal !== 'function') return;
+  const photos = Array.from(document.querySelectorAll('[data-gallery]'));
+  const controls = dialog.querySelector('.controls');
+  const viewport = dialog.querySelector('.lightbox-viewport');
+  const zoom = dialog.querySelector('[data-poster-zoom]');
+  const close = dialog.querySelector('[data-close]');
+  let selected = 0;
+  let previousFocus;
+
+  function setZoom(enlarged) {
+    dialog.dataset.zoom = String(enlarged);
+    zoom.setAttribute('aria-pressed', String(enlarged));
+    zoom.textContent = enlarged ? 'Adatta allo schermo' : 'Ingrandisci';
+    viewport.tabIndex = enlarged ? 0 : -1;
+    if (enlarged) viewport.setAttribute('aria-label', 'Scorri la locandina ingrandita');
+    else viewport.removeAttribute('aria-label');
+    viewport.scrollTo(0,0);
+  }
+
+  function displayImage(image) {
+    const large = dialog.querySelector('img');
+    large.src = image.currentSrc || image.src;
+    large.alt = image.alt;
+    dialog.querySelector('figcaption').textContent = image.alt;
+  }
+
+  function select(index) {
+    selected = (index + photos.length) % photos.length;
+    displayImage(photos[selected].querySelector('img'));
+    dialog.querySelector('output').textContent = (selected + 1) + ' / ' + photos.length;
+  }
+
+  const labels = {poster:'Locandina della rassegna', gallery:'Galleria fotografica', single:'Fotografia'};
+  document.addEventListener('click', event => {
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || dialog.open) return;
+    const trigger = event.target.closest('[data-photo-open], [data-gallery]');
+    const image = trigger?.querySelector('img');
+    if (!image) return;
+    event.preventDefault();
+    const mode = trigger.hasAttribute('data-gallery') ? 'gallery' : trigger.dataset.photoOpen;
+    previousFocus = trigger;
+    dialog.dataset.view = mode;
+    dialog.setAttribute('aria-label', labels[mode] || labels.single);
+    controls.hidden = mode !== 'gallery';
+    zoom.hidden = mode !== 'poster';
+    setZoom(false);
+    if (mode === 'gallery') select(photos.indexOf(trigger));
+    else displayImage(image);
+    dialog.showModal();
+    close.focus();
+  });
+
+  zoom.addEventListener('click', () => setZoom(dialog.dataset.zoom !== 'true'));
+  close.addEventListener('click', () => dialog.close());
+  dialog.querySelector('[data-prev]').addEventListener('click', () => select(selected - 1));
+  dialog.querySelector('[data-next]').addEventListener('click', () => select(selected + 1));
+  dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+  dialog.addEventListener('keydown', event => {
+    if (controls.hidden) return;
+    if (event.key === 'ArrowLeft') select(selected - 1);
+    if (event.key === 'ArrowRight') select(selected + 1);
+  });
+  dialog.addEventListener('close', () => previousFocus?.focus({preventScroll:true}));
+
+  const motion = window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.stage-frame').forEach(frame => {
+      let pending = 0;
+      frame.addEventListener('pointermove', event => {
+        if (!motion.matches) return;
+        cancelAnimationFrame(pending);
+        pending = requestAnimationFrame(() => {
+          const box = frame.getBoundingClientRect();
+          const x = Math.min(1, Math.max(0, (event.clientX - box.left) / box.width));
+          const y = Math.min(1, Math.max(0, (event.clientY - box.top) / box.height));
+          frame.style.setProperty('--tilt-x', ((.5-y)*4).toFixed(2)+'deg');
+          frame.style.setProperty('--tilt-y', ((x-.5)*5).toFixed(2)+'deg');
+          frame.style.setProperty('--light-x', (x*100).toFixed(1)+'%');
+          frame.style.setProperty('--light-y', (y*100).toFixed(1)+'%');
+        });
+      });
+      frame.addEventListener('pointerleave', () => {
+        cancelAnimationFrame(pending);
+        frame.style.removeProperty('--tilt-x');
+        frame.style.removeProperty('--tilt-y');
+        frame.style.removeProperty('--light-x');
+        frame.style.removeProperty('--light-y');
+      });
+    });
+  }, {once:true});
+})();

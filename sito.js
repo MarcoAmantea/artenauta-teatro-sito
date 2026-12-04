@@ -4,24 +4,6 @@
   const header = document.querySelector('.masthead');
   const menu = document.querySelector('.menu-button');
   const navigation = document.querySelector('#navigazione');
-  const dialog = document.querySelector('.lightbox');
-  const photos = Array.from(document.querySelectorAll('[data-gallery]'));
-  const config = window.artenautaFoto || {};
-
-  document.querySelectorAll('[data-photo]').forEach(image => {
-    const photo = config[image.dataset.photo];
-    if (!photo) return;
-    if (image.getAttribute('src') !== photo.file) image.src = photo.file;
-    image.alt = photo.alt;
-    if (photo.posizione) image.style.objectPosition = photo.posizione;
-  });
-  const heroCaption = document.querySelector('[data-hero-caption]');
-  heroCaption.textContent = config.hero?.didascalia || '';
-  heroCaption.hidden = !heroCaption.textContent;
-
-  const note = document.querySelector('#nota-foto');
-  note.textContent = config.nota || '';
-  note.hidden = !config.nota;
 
   function setMenu(open) {
     menu.setAttribute('aria-expanded', String(open));
@@ -81,70 +63,4 @@
     links.forEach(link => sections.observe(document.querySelector(link.hash)));
   }
 
-  let selected = 0;
-  let previousFocus;
-  const controls = dialog.querySelector('.controls');
-  const viewport = dialog.querySelector('.lightbox-viewport');
-  const zoom = dialog.querySelector('[data-poster-zoom]');
-
-  function setZoom(enlarged) {
-    dialog.dataset.zoom = String(enlarged);
-    zoom.setAttribute('aria-pressed', String(enlarged));
-    zoom.textContent = enlarged ? 'Adatta allo schermo' : 'Ingrandisci';
-    viewport.tabIndex = enlarged ? 0 : -1;
-    if (enlarged) viewport.setAttribute('aria-label', 'Scorri la locandina ingrandita');
-    else viewport.removeAttribute('aria-label');
-    viewport.scrollTo(0,0);
-  }
-
-  function displayImage(image) {
-    const large = dialog.querySelector('img');
-    large.src = image.currentSrc || image.src;
-    large.alt = image.alt;
-    dialog.querySelector('figcaption').textContent = image.alt;
-  }
-
-  function select(index) {
-    selected = (index + photos.length) % photos.length;
-    displayImage(photos[selected].querySelector('img'));
-    dialog.querySelector('output').textContent = (selected + 1) + ' / ' + photos.length;
-  }
-
-  function showImage(trigger, poster) {
-    previousFocus = trigger;
-    dialog.dataset.view = poster ? 'poster' : 'gallery';
-    dialog.setAttribute('aria-label', poster ? 'Locandina della rassegna' : 'Galleria fotografica');
-    controls.hidden = poster;
-    zoom.hidden = !poster;
-    setZoom(false);
-    dialog.showModal();
-    dialog.querySelector('[data-close]').focus();
-  }
-
-  photos.forEach((button, index) => button.addEventListener('click', () => {
-    select(index);
-    showImage(button, false);
-  }));
-
-  const poster = document.querySelector('[data-poster]');
-  const posterImage = poster.querySelector('img');
-  poster.href = posterImage.src;
-  poster.addEventListener('click', event => {
-    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    displayImage(posterImage);
-    showImage(poster, true);
-  });
-
-  zoom.addEventListener('click', () => setZoom(dialog.dataset.zoom !== 'true'));
-  dialog.querySelector('[data-close]').addEventListener('click', () => dialog.close());
-  dialog.querySelector('[data-prev]').addEventListener('click', () => select(selected - 1));
-  dialog.querySelector('[data-next]').addEventListener('click', () => select(selected + 1));
-  dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
-  dialog.addEventListener('keydown', event => {
-    if (controls.hidden) return;
-    if (event.key === 'ArrowLeft') select(selected - 1);
-    if (event.key === 'ArrowRight') select(selected + 1);
-  });
-  dialog.addEventListener('close', () => previousFocus?.focus());
 })();
