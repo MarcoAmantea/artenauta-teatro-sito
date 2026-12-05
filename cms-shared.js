@@ -14,14 +14,16 @@
   const initialStaff=[
     ['simona-tortora','Simona Tortora','Direzione artistica, recitazione e regia'],
     ['carolina-damiani','Carolina Damiani','Recitazione e teatro sociale'],
-    ['gaia-antonia-cuccurullo','Gaia Antonia Cuccurullo','Psicologia dei contesti formativi e recitazione'],
     ['antonello-ronga','Antonello Ronga','Recitazione e regia'],
+        ['marco-amantea','Marco Amantea','Recitazione e sito web'],
+
     ['umberto-canfora','Umberto Canfora','Sezione Nutri-Menti'],
     ['giuseppe-citarella','Giuseppe Citarella','Recitazione e organizzazione'],
     ['patrizia-fedele','Patrizia Fedele','Organizzazione Civico Teatro'],
+        ['gaia-antonia-cuccurullo','Gaia Antonia Cuccurullo','Psicologia dei contesti formativi e recitazione'],
+
     ['peppe-petti','Peppe Petti','Disegno luci'],
     ['davide-speranza','Davide Speranza','Ufficio stampa'],
-    ['marco-amantea','Marco Amantea','Recitazione e sito web'],
   ];
   function text(value,max) { return typeof value==='string'?value.trim().slice(0,max):''; }
   function url(value) {
