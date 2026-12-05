@@ -3,9 +3,22 @@ import { publicPages, renderPage } from './pagine.mjs';
 
 const root = new URL('./',import.meta.url);
 const dist = new URL('dist/',root);
-const assets = ['stile.css','teatro.css','pannello.css','apertura.js','navigazione.js','immagini.js','foto.js','contenuti.js','contatti.js','cms-config.js','cms-shared.js','cms-desk.js','editoriale.js','pannello.js','robots.txt','_redirects'];
+const assets = ['teatro.css','pannello.css','apertura.js','navigazione.js','immagini.js','foto.js','contenuti.js','contatti.js','cms-config.js','cms-shared.js','cms-desk.js','editoriale.js','pannello.js','robots.txt','_redirects'];
 const staticPages = ['redazione.html','privacy.html','grazie.html'];
 await mkdir(dist,{recursive:true});
+
+const baseStyle = await readFile(new URL('stile.css',root),'utf8');
+// Include the existing WOFF2 payloads in the shared stylesheet so the browser
+// already has the fonts when it applies the first layout on every page.
+const localFontUrl = /url\("(media\/[\w.-]+\.woff2)"\)/g;
+const fontFiles = [...new Set(Array.from(baseStyle.matchAll(localFontUrl), ([, file]) => file))];
+const fontSources = new Map(await Promise.all(
+  fontFiles.map(async file => [file, (await readFile(new URL(file, root))).toString('base64')])
+));
+const bundledStyle = baseStyle.replace(localFontUrl,
+  (_, file) => 'url("data:font/woff2;base64,' + fontSources.get(file) + '")');
+await writeFile(new URL('stile.css',dist),bundledStyle);
+
 for(const page of publicPages) {
   const key=page.slice(0,-5);
   await writeFile(new URL(page,root),renderPage(key));
