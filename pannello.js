@@ -16,7 +16,7 @@
     $('#messaggio').textContent=text;
     $('#messaggio').dataset.error=String(error);
   }
-  function mark(){dirty=true;status('Modifiche da salvare.');}
+  function mark(message='Modifiche da salvare.'){dirty=true;status(message);}
   function readable(error){
     const labels={
       'auth/invalid-credential':'Email o password non riconosciute.',
@@ -44,20 +44,44 @@
     if(!mediaCache.has(ref))mediaCache.set(ref,adapter.image(ref).catch(()=> ''));
     return mediaCache.get(ref);
   }
+
+  function staffRow(item,index,total,record){
+    const row=el('div','desk-staff-row');
+    row.id='staff-order-'+item.id;
+    row.append(record);
+    for(const direction of [-1,1]){
+      const label='Sposta '+(item.title||'questa persona')+(direction===-1?' più in alto':' più in basso');
+      const control=iconButton('',()=>{
+        if(!move(direction,item))return;
+        const movedRow=document.getElementById(row.id);
+        const nextControl=movedRow.querySelector('[data-move="'+direction+'"]:not(:disabled)');
+        (nextControl||movedRow.querySelector('.desk-record')).focus();
+      });
+      control.className='desk-staff-move';
+      control.dataset.move=direction;
+      control.title=label;
+      control.setAttribute('aria-label',label);
+      control.disabled=direction===-1?index===0:index===total-1;
+      row.append(control);
+    }
+    return row;
+  }
+
   function renderIndex(){
     $('#desk-index-title').textContent=categories[kind];
     const list=$('#elementi');
     list.replaceChildren();
     const filtered=state.items.filter(item=>item.kind===kind);
+    $('#staff-order-guide').hidden=kind!=='staff'||filtered.length<2;
     if(!filtered.length){list.append(el('p','desk-empty','Questa sezione è vuota.'));return;}
-    for(const item of filtered){
+    for(const [index,item] of filtered.entries()){
       const button=el('button','desk-record');
       button.type='button';
       button.setAttribute('aria-pressed',String(item.id===selection));
       const mark=item.id===state.featured?'In evidenza':published.has(item.id)&&item.visible?'Pubblicato':item.visible?'In attesa di pubblicazione':'Nascosto';
       button.append(el('strong',null,item.title||'Senza titolo'),el('span',null,item.kind==='album'?mark+' · '+item.photos.length+' foto':mark));
       button.addEventListener('click',()=>{if(busy)return;selection=item.id;render();});
-      list.append(button);
+      list.append(kind==='staff'?staffRow(item,index,filtered.length,button):button);
     }
   }
   async function renderImage(item){
@@ -201,12 +225,20 @@
     selection=state.items.find(entry=>entry.kind===kind)?.id||'';
     mark();render();
   });
-  function move(direction){
-    const item=chosen();const group=state.items.filter(entry=>entry.kind===kind);
-    const target=group[group.indexOf(item)+direction];if(!target)return;
+
+  function move(direction,item=chosen()){
+    if(busy||!item)return false;
+    const group=state.items.filter(entry=>entry.kind===item.kind);
+    const position=group.indexOf(item)+direction;
+    const target=group[position];
+    if(!target)return false;
     const index=state.items.indexOf(item),other=state.items.indexOf(target);
     [state.items[index],state.items[other]]=[state.items[other],state.items[index]];
-    mark();renderIndex();
+    mark(item.kind==='staff'
+      ? (item.title||'Scheda staff')+' in posizione '+(position+1)+'. Pubblica per aggiornare l’ordine sul sito.'
+      : undefined);
+    renderIndex();
+    return true;
   }
   $('#piu-su').addEventListener('click',()=>move(-1));
   $('#piu-giu').addEventListener('click',()=>move(1));

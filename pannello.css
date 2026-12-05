@@ -91,3 +91,13 @@
   .desk-save-actions { justify-content:stretch; }
   .desk-save-actions .desk-actions { flex:1; display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); }
 }
+
+
+.desk-order-guide { margin:0 0 10px; color:#64434e; font-size:.84rem; line-height:1.45; }
+.desk-staff-row { display:grid; grid-template-columns:minmax(0,1fr) repeat(2,44px); gap:5px; align-items:center; min-width:0; }
+.desk .desk-staff-move { display:grid; place-items:center; width:44px; height:44px; padding:0; color:#703746; background:#fff1e0; border-color:#ad7982; }
+.desk .desk-staff-move:is(:hover,:focus-visible):not(:disabled) { background:#623246; color:#fff1e0; }
+.desk .desk-staff-move:disabled { opacity:.45; cursor:default; }
+.desk-staff-move::before { content:''; width:8px; height:8px; border-top:2px solid currentColor; border-left:2px solid currentColor; transform:translateY(2px) rotate(45deg); }
+.desk-staff-move[data-move="1"]::before { transform:translateY(-2px) rotate(225deg); }
+.desk .desk-staff-move:focus-visible { outline-offset:-3px; }

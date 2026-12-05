@@ -26,7 +26,7 @@
       </nav>
       <div class="desk-save-actions" role="group" aria-label="Salvataggio e pubblicazione"><div class="desk-actions"><button type="button" id="salva-bozza">Salva bozza</button><button type="button" class="desk-primary" id="pubblica">Pubblica sul sito</button></div></div>
       <div class="desk-grid">
-        <section class="desk-index" aria-labelledby="desk-index-title"><div class="desk-index-top"><h2 id="desk-index-title">Notizie</h2><button type="button" id="nuovo">Aggiungi</button></div><div id="elementi"></div></section>
+        <section class="desk-index" aria-labelledby="desk-index-title"><div class="desk-index-top"><h2 id="desk-index-title">Notizie</h2><button type="button" id="nuovo">Aggiungi</button></div><p id="staff-order-guide" class="desk-order-guide" hidden>Usa le frecce accanto ai nomi. I badge seguono questo ordine sul sito dopo la pubblicazione.</p><div id="elementi"></div></section>
         <section class="desk-edit" aria-labelledby="desk-edit-title">
           <h2 id="desk-edit-title">Modifica contenuto</h2><p id="vuoto">Seleziona un contenuto o aggiungine uno.</p>
           <form id="editor" hidden novalidate>
@@ -69,7 +69,7 @@
                 <div><strong>Pagina pubblica</strong><p id="pagina-stato"></p></div>
                 <div class="desk-actions"><button type="button" id="prova-pagina">Anteprima bozza</button><a id="apri-pagina" href="#" rel="noopener" target="_blank" hidden>Apri pagina</a><button type="button" id="copia-pagina" hidden>Copia indirizzo</button></div>
               </div>
-              <div class="desk-actions desk-item-actions"><button type="button" id="piu-su">Sposta su</button><button type="button" id="piu-giu">Sposta giù</button><button type="button" class="desk-danger" id="rimuovi">Rimuovi dalla bozza</button></div>
+              <div class="desk-actions desk-item-actions"><button type="button" id="piu-su" data-fields="news press photo album section">Sposta su</button><button type="button" id="piu-giu" data-fields="news press photo album section">Sposta giù</button><button type="button" class="desk-danger" id="rimuovi">Rimuovi dalla bozza</button></div>
             </fieldset>
           </form>
         </section>
