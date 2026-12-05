@@ -159,6 +159,6 @@ export function renderPage(key,{hosted=false}={}) {
    '<script src="editoriale.js" defer></script>',
    ...(key==='contatti'?['<script src="contatti.js" defer></script>']:[]),
  ];
- return '<!doctype html>\n<html lang="it">\n<head>\n  '+meta.join('\n  ')+'\n</head>\n<body class="teatro-site" data-page="'+key+'">\n'+(key==='index'?curtain+'\n':'')+'<a href="#contenuto" class="skip">Vai al contenuto</a>\n'+header(key)+'\n<main id="contenuto">\n'+page.body+'\n</main>\n'+footer()+'\n'+(key==='index'?newsModal+'\n':'')+lightbox+'\n</body>\n</html>\n';
+ return '<!doctype html>\n<html lang="it">\n<head>\n  '+meta.join('\n  ')+'\n</head>\n<body class="teatro-site" data-page="'+key+'">\n'+(key==='index'?curtain+'\n':'')+'<a href="#contenuto" class="skip">Vai al contenuto</a>\n'+header(key)+'\n<main id="contenuto">\n'+page.body+'\n</main>\n'+footer()+'\n'+(key==='index'?newsModal+'\n':'')+lightbox+'\n'+(key==='index'?'<script>window.artenautaAvviaSipario?.()</script>\n':'')+'</body>\n</html>\n';
 }
 

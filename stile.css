@@ -131,7 +131,7 @@ html[data-intro] { overflow:hidden; }
 .curtain-mark { position:absolute; top:48%; left:50%; width:clamp(125px,14vw,200px); height:auto; transform:translate(-50%,-50%); pointer-events:none; filter:drop-shadow(0 6px 12px #100507d9); }
 .curtain-skip { position:absolute; inset:auto var(--pad) max(18px,env(safe-area-inset-bottom)) auto; color:#fff3e9; background:#1c1012ed; border:1px solid #ecb2a380; min-height:44px; padding:8px 14px; cursor:pointer; font-size:.83rem; transition:background .2s,border-color .2s; }
 .curtain-skip:hover,.curtain-skip:focus-visible { background:#58232a; border-color:#f3bbab; }
-[data-intro=apertura] .curtain-leaf { animation:apri-sipario 1.85s .13s cubic-bezier(.5,0,.2,1) both; }
+[data-intro=apertura] .curtain-leaf { animation:apri-sipario 1.76s cubic-bezier(.4,.17,.28,1) both; }
 [data-intro=apertura] .curtain-mark { animation:logo-sipario .93s ease both; }
 @keyframes apri-sipario { from { transform:none; } to { transform:translateX(var(--curtain-travel)) scaleX(.71); } }
 @keyframes logo-sipario { 0%,26% { opacity:1; } 100% { opacity:0; transform:translate(-50%,-49%) scale(.98); } }
