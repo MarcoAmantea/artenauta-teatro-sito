@@ -39,7 +39,12 @@ const socials = [
 const socialLinks = socials.map(([key,url,label])=>'<a href="'+url+'"><img src="media/'+key+'.svg" alt="" width="20" height="20">'+label+'</a>').join('');
 
 function footer() {
- return '<footer class="site-footer"><div class="shell footer-main"><div><a href="index.html" aria-label="Artenauta Teatro"><img class="footer-logo" src="media/logo.png" alt="Artenauta Teatro" width="115" height="74"></a><p>Teatro Comunale Diana<br>Piazza Luigi Guerritore 17<br>84014 Nocera Inferiore (SA)</p></div><div><h2>Esplora</h2>'+[['rassegna','Rassegna'],['laboratori','Laboratori'],['storia','Storia'],['staff','Staff']].map(([key,name])=>link(key,name)).join('')+'</div><div><h2>Dal teatro</h2>'+[['notizie','Notizie'],['rassegna-stampa','Rassegna stampa'],['galleria','Galleria'],['contatti','Contatti']].map(([key,name])=>link(key,name)).join('')+'</div><div><h2>Seguici</h2><div class="footer-social">'+socialLinks+'</div></div></div><div class="shell footer-base"><a href="privacy.html">Privacy</a><a href="redazione.html">Area redazione</a><a class="credit" href="https://marcoamantea.it/">Sito interamente realizzato da <strong>Marco Amantea · Web Developer</strong></a></div></footer>';
+ return '<footer class="site-footer"><div class="shell footer-main"><div class="footer-office"><a href="index.html" aria-label="Artenauta Teatro"><img class="footer-logo" src="media/logo.png" alt="Artenauta Teatro" width="115" height="74" loading="lazy"></a>'+theatreDetails+'</div>'+
+ '<nav class="footer-links" aria-label="Esplora il sito"><h2>Esplora</h2>'+[['rassegna','Rassegna'],['laboratori','Laboratori'],['storia','Storia'],['staff','Staff']].map(([key,name])=>link(key,name)).join('')+'</nav>'+
+ '<nav class="footer-links" aria-label="Dal teatro"><h2>Dal teatro</h2>'+[['notizie','Notizie'],['rassegna-stampa','Rassegna stampa'],['galleria','Galleria'],['contatti','Contatti']].map(([key,name])=>link(key,name)).join('')+'</nav>'+
+ '<div class="footer-follow"><h2>Seguici</h2><div class="footer-social">'+socialLinks+'</div></div></div>'+
+ '<div class="shell footer-base"><div class="footer-legal"><a href="privacy.html">Privacy</a><a href="redazione.html">Area redazione</a></div>'+
+ '<a class="credit" href="https://marcoamantea.it/"><span>Sito interamente realizzato da<strong>Marco Amantea <small>Web Developer</small></strong></span>'+icon+'</a></div></footer>';
 }
 
 function frame(file,alt,{photo,mode='single',caption,wide=false}={}) {
@@ -49,7 +54,7 @@ function frame(file,alt,{photo,mode='single',caption,wide=false}={}) {
 }
 
 const lightbox = '<dialog class="lightbox" aria-label="Ingrandimento immagine"><div class="lightbox-bar"><button type="button" data-poster-zoom aria-pressed="false" hidden>Ingrandisci</button><button type="button" data-close aria-label="Chiudi immagine">×</button></div><div class="lightbox-viewport"><figure><img alt=""><figcaption></figcaption></figure></div><div class="lightbox-bar controls"><button type="button" data-prev aria-label="Foto precedente">‹</button><output aria-live="polite"></output><button type="button" data-next aria-label="Foto successiva">›</button></div></dialog>';
-const curtain = '<div class="curtain"><div class="curtain-leaf curtain-left" aria-hidden="true"></div><div class="curtain-leaf curtain-right" aria-hidden="true"></div><div class="curtain-seam" aria-hidden="true"></div><img class="curtain-mark" src="media/logo.png" width="172" height="110" alt=""><button class="curtain-skip" type="button" data-skip-intro>Salta l’apertura</button></div>';
+const curtain = '<div class="curtain"><div class="curtain-leaf curtain-left" aria-hidden="true"></div><div class="curtain-leaf curtain-right" aria-hidden="true"></div><canvas class="curtain-fabric" aria-hidden="true"></canvas><img class="curtain-mark" src="media/logo.png" width="172" height="110" alt=""><button class="curtain-skip" type="button" data-skip-intro>Salta l’apertura</button></div>';
 const newsModal = '<dialog class="news-dialog" data-feature aria-labelledby="titolo-notizia"><article><button type="button" class="news-close" data-feature-close aria-label="Chiudi notizia">×</button><div class="feature-layout"><img class="feature-cover" alt="" hidden><div class="news-content"><p class="eyebrow">In evidenza</p><h2 id="titolo-notizia"></h2><p class="news-text"></p><a class="button button-paper" data-feature-link hidden></a></div></div></article></dialog>';
 
 const button = (href,label,kind='paper') => '<a class="button button-'+kind+'" href="'+href+'">'+label+' '+icon+'</a>';
@@ -59,6 +64,16 @@ const companyPhoto=()=>frame('dietro-le-quinte.webp','Simona Tortora e Giuseppe 
 const workshopPhoto=()=>frame('laboratorio.webp','la locandina dei laboratori',{photo:'laboratori',caption:'Laboratori Artenauta'});
 const newsList=(kind)=>'<div class="entry-grid" data-cms-list="'+kind+'" aria-live="polite"></div>';
 const theatreDetails='<address><strong>Teatro Comunale Diana</strong><br>Piazza Luigi Guerritore 17<br>84014 Nocera Inferiore (SA)</address>';
+
+
+function contactMail(address,subject,greeting) {
+  const query=new URLSearchParams({view:'cm',fs:'1',to:address,su:subject,body:greeting+'\n\nVi scrivo per \n\nGrazie'});
+  return '<a class="contact-email" href="https://mail.google.com/mail/?'+esc(query.toString())+'" target="_blank" rel="noopener" aria-label="Scrivi a '+address+' su Gmail">'+address+' '+icon+'</a>';
+}
+function contactPhone(number,label) {
+  return '<div class="contact-phone"><a class="contact-call" href="tel:'+number+'">'+label+'</a><span class="contact-number">'+label+'</span></div>';
+}
+const profileDialog = '<dialog class="profile-dialog" data-profile aria-labelledby="profilo-nome" aria-describedby="profilo-ruolo"><button class="profile-close" data-profile-close type="button" aria-label="Chiudi scheda" autofocus>Chiudi '+icon+'</button><img data-profile-photo alt=""><div class="profile-copy"><h2 id="profilo-nome"></h2><p id="profilo-ruolo"></p><p data-profile-bio hidden></p></div></dialog>';
 
 const pages = {
 index: {
@@ -85,7 +100,7 @@ storia: {title:'La storia di Artenauta Teatro | Nocera Inferiore',desc:'La stori
  history},
 staff: {title:'Staff e direzione artistica | Artenauta Teatro',desc:'Simona Tortora e lo staff di Artenauta Teatro. Direzione artistica, laboratori, organizzazione, luci e comunicazione.',
  body:pageIntro('Lo <em>staff</em>','Le persone che lavorano alla scena, alla formazione e all’organizzazione.')+
- '<section class="paper-block staff-section"><div class="shell"><div class="people-grid" data-cms-staff aria-live="polite"></div></div></section>'},
+ '<section class="paper-block staff-section"><div class="shell"><div class="people-grid" data-cms-staff aria-live="polite"></div></div></section>'+profileDialog},
 notizie: {title:'Notizie e aggiornamenti | Artenauta Teatro',desc:'Le notizie di Artenauta Teatro su spettacoli, rassegna, laboratori e iniziative al Teatro Comunale Diana.',
  body:pageIntro('Dal <em>teatro</em>','Notizie sugli spettacoli, i laboratori e le iniziative di Artenauta Teatro.')+
  '<section class="paper-block"><div class="shell">'+newsList('news')+'</div></section>'},
@@ -98,7 +113,10 @@ galleria: {title:'Galleria fotografica | Artenauta Teatro',desc:'Foto di scena d
 contatti: {title:'Contatti e come arrivare | Artenauta Teatro',desc:'Recapiti di Artenauta Teatro e del botteghino del Teatro Comunale Diana. Indicazioni per Piazza Luigi Guerritore 17, Nocera Inferiore.',
  body:pageIntro('Ci vediamo <em>a teatro</em>','Scrivi alla compagnia o contatta il botteghino del Teatro Comunale Diana.')+
  '<section class="paper-block"><div class="shell contacts-layout"><div class="contact-details"><h2>Come arrivare</h2>'+theatreDetails+button('https://www.google.com/maps/dir/?api=1&amp;destination=Teatro+Comunale+Diana%2C+Piazza+Luigi+Guerritore+17%2C+Nocera+Inferiore','Indicazioni','ink')+
- '<h3>Artenauta Teatro</h3><a href="mailto:infoartenautateatro@gmail.com">infoartenautateatro@gmail.com</a><a href="tel:+393394212114">+39 339 421 2114</a><a href="tel:+393205591797">+39 320 559 1797</a><h3>Botteghino Diana</h3><a href="mailto:teatrocomunalediananocera@gmail.com">teatrocomunalediananocera@gmail.com</a><a href="tel:+393287892486">+39 328 789 2486</a></div>'+contact+'</div></section>'},
+ '<div class="contact-group"><h3>Artenauta Teatro</h3>'+contactMail('infoartenautateatro@gmail.com','Informazioni · Artenauta Teatro','Buongiorno Artenauta Teatro,')+
+ contactPhone('+393394212114','+39 339 421 2114')+contactPhone('+393205591797','+39 320 559 1797')+'</div>'+
+ '<div class="contact-group"><h3>Botteghino Diana</h3>'+contactMail('teatrocomunalediananocera@gmail.com','Informazioni · Botteghino Teatro Diana','Buongiorno,')+
+ contactPhone('+393287892486','+39 328 789 2486')+'</div></div>'+contact+'</div></section>'},
 pagina: {title:'Dal teatro | Artenauta Teatro',desc:'Notizie, approfondimenti e contenuti di Artenauta Teatro.',dynamic:true,
  body:'<section class="page-intro article-intro"><div class="shell"><a class="page-back" href="notizie.html">Notizie</a><p class="eyebrow article-category" data-article-category hidden></p><h1 data-article-title>Dal teatro</h1><p class="intro-lead" data-article-summary hidden></p><p class="article-byline" data-article-meta hidden></p></div></section><section class="paper-block"><div class="shell article-page" data-article aria-live="polite"><p>Caricamento del contenuto…</p></div></section>'}
 };
@@ -131,7 +149,7 @@ export function renderPage(key,{hosted=false}={}) {
    '<link rel="apple-touch-icon" sizes="180x180" href="media/apple-touch-icon.png">',
    '<link rel="stylesheet" href="stile.css">',
    '<link rel="stylesheet" href="teatro.css">',
-   ...(key==='index'?['<link rel="preload" href="media/sipario.webp" as="image" media="(prefers-reduced-motion: no-preference)">','<script src="apertura.js"></script>','<script type="application/ld+json">'+schema+'</script>']:[]),
+   ...(key==='index'?['<script src="apertura.js"></script>','<script type="application/ld+json">'+schema+'</script>']:[]),
    '<script src="foto.js" defer></script>',
    '<script src="cms-config.js" defer></script>',
    '<script src="contenuti.js" defer></script>',

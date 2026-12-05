@@ -1,6 +1,23 @@
 (() => {
   const form = document.querySelector('#contatto');
   const notice = document.querySelector('#contatto-esito');
+  const confirmation = document.querySelector('#contatto-conferma');
+  const confirmationTitle = document.querySelector('#conferma-titolo');
+  const confirmationText = document.querySelector('#conferma-testo');
+
+  function confirmSubmission(preview=false) {
+    confirmationTitle.textContent = preview ? 'Anteprima della conferma' : 'Messaggio inviato';
+    confirmationText.textContent = preview
+      ? 'In anteprima l’invio è simulato. Qui vedrai la conferma quando il sito riceverà la richiesta.'
+      : 'Ti risponderemo all’indirizzo email che hai indicato.';
+    if (typeof confirmation.showModal === 'function') confirmation.showModal();
+    else {
+      notice.dataset.result = 'success';
+      notice.textContent = confirmationTitle.textContent+'. '+confirmationText.textContent;
+    }
+  }
+
+  confirmation.addEventListener('close', () => button.focus({preventScroll:true}));
   const button = form.querySelector('button[type=submit]');
   const subject = form.querySelector('#argomento');
   const local = location.protocol === 'file:' || ['localhost','127.0.0.1','[::1]'].includes(location.hostname);
@@ -33,14 +50,14 @@
     event.preventDefault();
     if (button.disabled) return;
     if (local) {
-      notice.dataset.result = 'preview';
-      notice.textContent = 'Anteprima locale. Il modulo non invia messaggi da questa pagina.';
+      confirmSubmission(true);
       return;
     }
     button.disabled = true;
     button.textContent = 'Invio in corso…';
     notice.removeAttribute('data-result');
     notice.textContent = '';
+    let sent = false;
     try {
       const response = await fetch('/', {
         method: 'POST',
@@ -50,8 +67,7 @@
       if (!response.ok) throw new Error('Invio non riuscito');
       form.reset();
       updateWorkshop();
-      notice.dataset.result = 'success';
-      notice.textContent = 'Messaggio inviato. Ti risponderemo all’indirizzo indicato.';
+      sent = true;
     } catch {
       notice.dataset.result = 'error';
       notice.textContent = 'Invio non riuscito. Riprova oppure scrivi all’indirizzo email qui accanto.';
@@ -59,5 +75,6 @@
       button.disabled = false;
       button.textContent = 'Invia messaggio';
     }
+    if (sent) confirmSubmission();
   });
 })();

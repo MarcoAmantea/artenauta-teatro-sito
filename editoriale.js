@@ -68,7 +68,10 @@
     const plain=(entry.summary||entry.body).replace(/^##?\s+/gm,'').replace(/\s+/g,' ').trim();
     return plain.length>length?plain.slice(0,length-1).trimEnd()+'…':plain;
   }
+
   function list(target,items,kind) {
+    const compact=kind==='home';
+    target.classList.toggle('home-news-grid',compact);
     target.replaceChildren();
     if(!items.length){
       target.append(make('p','entry-empty',kind==='press'?'Gli articoli della rassegna stampa saranno pubblicati qui.':'Gli aggiornamenti saranno pubblicati qui.'));
@@ -76,21 +79,25 @@
     }
     for(const entry of items){
       const article=make('article','entry-card');
-      const href=cms.entryUrl(entry);
+      const link=make('a','entry-link');
+      link.href=cms.entryUrl(entry);
       if(entry.image){
-        const cover=make('a','article-cover-link');
-        cover.href=href;
-        cover.setAttribute('aria-label','Leggi '+entry.title);
-        cover.append(tileImage(entry,entry.image));
-        article.append(cover);
+        const cover=tileImage(entry,entry.image);
+        // Il titolo identifica già la destinazione del collegamento.
+        cover.querySelector('img').alt='';
+        link.append(cover);
       }
-      const meta=details(entry);
-      if(meta)article.append(make('p','entry-meta',meta));
-      const heading=make('h3');
-      heading.append(Object.assign(make('a',null,entry.title),{href}));
-      article.append(heading);
-      if(intro(entry))article.append(make('p',null,intro(entry)));
-      article.append(button(kind==='press'?'Leggi l’articolo':'Leggi la notizia',href));
+      const copy=make('div','entry-copy');
+      const meta=compact?dateLabel(entry.date):details(entry);
+      if(meta)copy.append(make('p','entry-meta',meta));
+      copy.append(make('h3',null,entry.title));
+      const summary=compact?'':intro(entry,150);
+      if(summary)copy.append(make('p','entry-summary',summary));
+      const read=make('span','entry-read',compact?'':kind==='press'?'Leggi l’articolo':'Leggi la notizia');
+      if(compact)read.setAttribute('aria-hidden','true');
+      copy.append(read);
+      link.append(copy);
+      article.append(link);
       target.append(article);
     }
   }
@@ -135,33 +142,92 @@
     grid.replaceChildren(...cards);
     albumList.hidden=false;
   }
+
   function staff(entries) {
     const grid=document.querySelector('[data-cms-staff]');
-    if(!grid)return;
+    const dialog=document.querySelector('[data-profile]');
+    if(!grid||!dialog)return;
     const people=entries.filter(entry=>entry.kind==='staff');
-    const cards=people.map(entry=>{
+    const profileImage=dialog.querySelector('[data-profile-photo]');
+    const profileName=dialog.querySelector('#profilo-nome');
+    const profileRole=dialog.querySelector('#profilo-ruolo');
+    const biography=dialog.querySelector('[data-profile-bio]');
+    const close=dialog.querySelector('[data-profile-close]');
+    const placeholder='media/staff-segnaposto.jpg';
+    const motion=window.matchMedia('(prefers-reduced-motion:no-preference)');
+    const pointerMotion=window.matchMedia('(hover:hover) and (pointer:fine)');
+    let active;
+    let previousFocus;
+    const appear=motion.matches&&'IntersectionObserver' in window?new IntersectionObserver(records=>{
+      for(const record of records)if(record.isIntersecting){
+        record.target.classList.add('person-enter');
+        appear.unobserve(record.target);
+      }
+    },{threshold:.12}):null;
+    close.addEventListener('click',()=>dialog.close());
+    dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close();});
+    dialog.addEventListener('close',()=>{active=null;previousFocus?.focus({preventScroll:true});});
+
+    function openProfile(entry,img,trigger) {
+      previousFocus=trigger;
+      active=entry;
+      profileName.textContent=entry.title;
+      profileRole.textContent=entry.role;
+      biography.textContent=entry.body;
+      biography.hidden=!entry.body;
+      profileImage.src=img.src;
+      profileImage.alt=img.alt;
+      dialog.showModal();
+    }
+
+    const cards=people.map((entry,index)=>{
       const badge=make('article','person-badge');
       const initials=entry.title.split(/\s+/).slice(0,2).map(name=>name[0]).join('').toUpperCase();
       const portrait=make('div','person-portrait');
       const img=make('img');
       img.alt='';
       img.loading='lazy';
-      img.src='media/staff-segnaposto.jpg';
+      img.src=placeholder;
       portrait.append(img,make('span','person-initials',initials));
       if(entry.image)cms.publicImage(entry.image).then(src=>{
         if(!src)return;
         img.src=src;
         img.alt=entry.alt||entry.title;
         portrait.classList.add('has-portrait');
+        if(active===entry){profileImage.src=src;profileImage.alt=img.alt;}
       });
       const caption=make('div','person-caption');
-      caption.append(make('h2',null,entry.title),make('p','person-role',entry.role));
-      if(entry.body)caption.append(make('p','person-bio',entry.body));
+      const trigger=make('button','person-open','Apri scheda');
+      trigger.type='button';
+      trigger.setAttribute('aria-label','Apri scheda di '+entry.title);
+      trigger.addEventListener('click',()=>openProfile(entry,img,trigger));
+      caption.append(make('h2',null,entry.title),make('p','person-role',entry.role),trigger);
       badge.append(portrait,caption);
+      badge.style.setProperty('--badge-delay',Math.min(index,5)*32+'ms');
+      let tiltFrame=0;
+      badge.addEventListener('pointermove',event=>{
+        if(event.pointerType!=='mouse'||!motion.matches||!pointerMotion.matches)return;
+        cancelAnimationFrame(tiltFrame);
+        tiltFrame=requestAnimationFrame(()=>{
+          const bounds=badge.getBoundingClientRect();
+          const x=(event.clientX-bounds.left)/bounds.width-.5;
+          const y=(event.clientY-bounds.top)/bounds.height-.5;
+          badge.style.setProperty('--badge-tilt-x',(-y*10).toFixed(2)+'deg');
+          badge.style.setProperty('--badge-tilt-y',(x*10).toFixed(2)+'deg');
+          badge.style.setProperty('--badge-light',(x*100+50).toFixed(1)+'%');
+        });
+      });
+      badge.addEventListener('pointerleave',()=>{
+        cancelAnimationFrame(tiltFrame);
+        badge.style.removeProperty('--badge-tilt-x');
+        badge.style.removeProperty('--badge-tilt-y');
+        badge.style.removeProperty('--badge-light');
+      });
       return badge;
     });
     grid.replaceChildren(...cards);
     if(!cards.length)grid.append(make('p','entry-empty','Le schede dello staff saranno pubblicate qui.'));
+    else if(appear)cards.forEach(card=>appear.observe(card));
   }
   function metadata(entry) {
     document.title=entry.title+' | Artenauta Teatro';
@@ -243,7 +309,7 @@
     Promise.resolve(window.artenautaApertura).then(skipped=>{
       if(skipped||scrollY>100||document.querySelector('.site-header[data-open=true]'))return;
       try{if(sessionStorage.getItem(once))return;sessionStorage.setItem(once,'1');}catch{}
-      setTimeout(open,180);
+      setTimeout(()=>{if(scrollY<=100&&!document.querySelector('.site-header[data-open=true], dialog[open]'))open();},650);
     });
   }
   cms.readPublic().then(data=>{

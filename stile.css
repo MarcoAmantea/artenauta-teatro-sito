@@ -119,49 +119,22 @@ h2 em, h1 em { font-weight: inherit; }
   .stage-frame:hover::after { opacity: 1; }
 }
 .hero-caption { padding-top: 9px; color: #654948; font-size: .76rem; letter-spacing: .05em; }
-html[data-intro] { overflow: hidden; }
-.curtain { display: none; position: fixed; inset: 0; z-index: 40; overflow: hidden; isolation: isolate; }
-[data-intro] .curtain { display: block; }
-.curtain-leaf { position: absolute; inset-block: 0; width: 50.1%; overflow: hidden; background: #39090d; }
-.curtain-left { inset-inline-start: 0; transform-origin: left center; --travel: -106%; }
-.curtain-right { inset-inline-end: 0; transform-origin: right center; --travel: 106%; }
-.curtain-leaf::before {
-  content: ""; position: absolute; inset-block: 0; width: 199.6%;
-  background: linear-gradient(180deg,#14060924 0%,transparent 36%,#1406095e 100%),
-    radial-gradient(ellipse at 50% 12%,#fcb47c38,transparent 58%),
-    url("media/sipario.webp") center center / cover no-repeat;
-}
-.curtain-left::before { left: 0; }
-.curtain-right::before { right: 0; }
-.curtain-leaf::after { content: ""; position: absolute; inset: 0; opacity: .9; }
-.curtain-left::after { background: linear-gradient(90deg,#14060992,transparent 54%,#18060977 99%,#150509d1); }
-.curtain-right::after { background: linear-gradient(270deg,#14060992,transparent 54%,#18060977 99%,#150509d1); }
-.curtain-seam { position: absolute; inset: 0 auto 0 50%; width: 1px; background: #ffd2aa; opacity: 0; box-shadow: 0 0 12px 2px #f4aa79aa; pointer-events: none; }
-.curtain-mark {
-  position: absolute; top: 50%; left: 50%; width: clamp(115px, 14vw, 188px); height: auto;
-  transform: translate(-50%, -50%); pointer-events: none;
-  filter: drop-shadow(0 6px 12px #100507d9);
-}
-.curtain-skip {
-  position: absolute; inset: auto var(--pad) max(18px, env(safe-area-inset-bottom)) auto;
-  color: #fff3e9; background: #1c1012ed; border: 1px solid #ecb2a380;
-  min-height: 44px; padding: 8px 14px; cursor: pointer; font-size: .83rem;
-  transition: background .2s, border-color .2s;
-}
-.curtain-skip:hover, .curtain-skip:focus-visible { background: #58232a; border-color: #f3bbab; }
-[data-intro=apertura] .curtain-leaf { animation: apri-sipario 1.94s .16s linear both; }
-[data-intro=apertura] .curtain-seam { animation: luce-di-scena .94s .13s ease-out both; }
-[data-intro=apertura] .curtain-mark { animation: logo-sipario .82s cubic-bezier(.2,.7,.25,1) both; }
-@keyframes apri-sipario {
-  0%, 15% { transform: none; }
-  31% { transform: translate3d(calc(var(--travel) * .065),0,0) scaleX(.996); }
-  50% { transform: translate3d(calc(var(--travel) * .44),0,0) scaleX(.986); }
-  71% { transform: translate3d(calc(var(--travel) * .74),0,0) scaleX(.972); }
-  88% { transform: translate3d(calc(var(--travel) * .89),0,0) scaleX(.953); }
-  100% { transform: translate3d(var(--travel),0,0) scaleX(.935); }
-}
-@keyframes luce-di-scena { 0%, 15%, 100% { opacity: 0; } 41% { opacity: .72; } 67% { opacity: .24; } }
-@keyframes logo-sipario { 0%, 29% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%,-46%) scale(1.035); } }
+
+html[data-intro] { overflow:hidden; }
+.curtain { display:none; position:fixed; inset:0; z-index:40; overflow:hidden; isolation:isolate; }
+[data-intro] .curtain { display:block; }
+.curtain-fabric { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.curtain-leaf { position:absolute; inset-block:0; width:50.1%; overflow:hidden; background:radial-gradient(ellipse at 60% 19%,#c05f6738,transparent 71%),repeating-linear-gradient(90deg,#2c0816 0%,#67192d 3%,#93384b 5%,#320a1c 8%); }
+.curtain-left { inset-inline-start:0; transform-origin:left center; --curtain-travel:-102%; }
+.curtain-right { inset-inline-end:0; transform-origin:right center; --curtain-travel:102%; }
+.curtain[data-fabric] .curtain-leaf { display:none; }
+.curtain-mark { position:absolute; top:48%; left:50%; width:clamp(125px,14vw,200px); height:auto; transform:translate(-50%,-50%); pointer-events:none; filter:drop-shadow(0 6px 12px #100507d9); }
+.curtain-skip { position:absolute; inset:auto var(--pad) max(18px,env(safe-area-inset-bottom)) auto; color:#fff3e9; background:#1c1012ed; border:1px solid #ecb2a380; min-height:44px; padding:8px 14px; cursor:pointer; font-size:.83rem; transition:background .2s,border-color .2s; }
+.curtain-skip:hover,.curtain-skip:focus-visible { background:#58232a; border-color:#f3bbab; }
+[data-intro=apertura] .curtain-leaf { animation:apri-sipario 1.85s .13s cubic-bezier(.5,0,.2,1) both; }
+[data-intro=apertura] .curtain-mark { animation:logo-sipario .93s ease both; }
+@keyframes apri-sipario { from { transform:none; } to { transform:translateX(var(--curtain-travel)) scaleX(.71); } }
+@keyframes logo-sipario { 0%,26% { opacity:1; } 100% { opacity:0; transform:translate(-50%,-49%) scale(.98); } }
 html[data-intro] .hero { --hero-enter-delay: .73s; }
 .motion .hero-text > * { animation: hero-in .72s cubic-bezier(.2,.8,.2,1) calc(var(--hero-enter-delay, 0s) + var(--hero-item-delay, 0s)) both; }
 .motion .hero h1 { --hero-item-delay: .10s; }

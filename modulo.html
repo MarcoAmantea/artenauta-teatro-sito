@@ -32,3 +32,10 @@
             <button type="submit" class="action">Invia messaggio</button>
             <p id="contatto-esito" class="form-result" role="status" aria-live="polite"></p>
           </form>
+
+<dialog id="contatto-conferma" class="contact-confirmation" aria-labelledby="conferma-titolo" aria-describedby="conferma-testo">
+  <div class="confirmation-mark" aria-hidden="true"><svg viewBox="0 0 56 56" fill="none"><circle cx="28" cy="28" r="25"/><path d="m18 28 7 7 14-15"/></svg></div>
+  <h2 id="conferma-titolo">Messaggio inviato</h2>
+  <p id="conferma-testo">Ti risponderemo all’indirizzo email che hai indicato.</p>
+  <form method="dialog"><button class="button button-ivory" type="submit" autofocus>Chiudi conferma</button></form>
+</dialog>
