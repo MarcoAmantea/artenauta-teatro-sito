@@ -60,6 +60,7 @@
     const img=make('img');
     img.alt=entry.alt||'';
     img.loading='lazy';
+    img.addEventListener('load',()=>frame.classList.toggle('is-portrait',img.naturalHeight>img.naturalWidth),{once:true});
     frame.append(img);
     queueMicrotask(()=>loadVisual(entry,frame,img,null,reference));
     return frame;
@@ -77,8 +78,10 @@
       target.append(make('p','entry-empty',kind==='press'?'Gli articoli della rassegna stampa saranno pubblicati qui.':'Gli aggiornamenti saranno pubblicati qui.'));
       return;
     }
-    for(const entry of items){
+    items.forEach((entry,index)=>{
       const article=make('article','entry-card');
+      article.dataset.reveal='notizia';
+      article.style.setProperty('--entry-delay',Math.min(index,2)*65+'ms');
       const link=make('a','entry-link');
       link.href=cms.entryUrl(entry);
       if(entry.image){
@@ -93,13 +96,16 @@
       copy.append(make('h3',null,entry.title));
       const summary=compact?'':intro(entry,150);
       if(summary)copy.append(make('p','entry-summary',summary));
-      const read=make('span','entry-read',compact?'':kind==='press'?'Leggi l’articolo':'Leggi la notizia');
-      if(compact)read.setAttribute('aria-hidden','true');
-      copy.append(read);
+      const action=make('span','entry-read',compact?'':kind==='press'?'Leggi l’articolo':'Leggi la notizia');
+      const arrow=make('span','entry-arrow');
+      arrow.setAttribute('aria-hidden','true');
+      action.append(arrow);
+      copy.append(action);
       link.append(copy);
       article.append(link);
       target.append(article);
-    }
+      window.artenautaRivela?.(article);
+    });
   }
   function sections(entries) {
     const menu=document.querySelector('[data-cms-menu]');

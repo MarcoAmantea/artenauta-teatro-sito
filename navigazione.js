@@ -1,4 +1,5 @@
 (() => {
+  try { sessionStorage.setItem('artenauta:ingresso','1'); } catch {}
   const header = document.querySelector('.site-header');
   const menu = header?.querySelector('.menu-button');
   const nav = header?.querySelector('nav');
@@ -28,7 +29,8 @@
       record.target.classList.add('enter');
       observer.unobserve(record.target);
     }), {threshold:.08});
-    document.querySelectorAll('[data-reveal]').forEach(element=>observer.observe(element));
+    window.artenautaRivela = element=>observer.observe(element);
+    document.querySelectorAll('[data-reveal]').forEach(window.artenautaRivela);
   }
   if (document.body.dataset.page==='index') {
     const routes={contatto:'contatti.html'+location.search+'#contatto',contatti:'contatti.html',laboratori:'laboratori.html',compagnia:'compagnia.html',galleria:'galleria.html'};

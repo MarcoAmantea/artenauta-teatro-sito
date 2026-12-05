@@ -5,7 +5,23 @@
   const home=()=>!location.hash||location.hash==='#inizio';
   const unit=value=>Math.max(0,Math.min(1,value));
 
-  if(reduced.matches||!home()){
+
+  function alreadyEntered(){
+    // Il contrassegno dura quanto la scheda, anche durante il passaggio fra pagine HTML.
+    try{
+      const seen=sessionStorage.getItem('artenauta:ingresso')==='1';
+      sessionStorage.setItem('artenauta:ingresso','1');
+      if(seen)return true;
+    }catch{}
+    const navigation=window.performance?.getEntriesByType?.('navigation')[0];
+    if(navigation?.type==='reload'||navigation?.type==='back_forward')return true;
+    if(!document.referrer)return false;
+    try{return new URL(document.referrer).origin===location.origin;}
+    catch{return false;}
+  }
+
+  const returning=alreadyEntered();
+  if(reduced.matches||!home()||returning){
     window.artenautaApertura=Promise.resolve(false);
     return;
   }
