@@ -40,6 +40,21 @@
               <label data-fields="news press section">Sommario per la scheda <small>(facoltativo)</small><textarea name="summary" maxlength="330" rows="2"></textarea></label>
               <div data-fields="news press section album staff" class="desk-body-editor">
                 <label><span id="label-body">Testo completo</span><textarea name="body" maxlength="16000" rows="8"></textarea></label>
+
+                <div class="desk-actions desk-format desk-inline-format" role="group" aria-label="Formattazione del testo" data-fields="news press">
+                  <button type="button" data-inline="**"><strong>Grassetto</strong></button>
+                  <button type="button" data-inline="*"><em>Corsivo</em></button>
+                  <button type="button" data-inline="++"><u>Sottolineato</u></button>
+                  <select id="editor-highlight" aria-label="Evidenzia con un colore">
+                    <option value="">Evidenzia</option>
+                    <option value="giallo">Giallo</option><option value="rosa">Rosa</option><option value="verde">Verde</option>
+                    <option value="azzurro">Azzurro</option><option value="lilla">Lilla</option>
+                  </select>
+                  <select id="editor-typeface" aria-label="Scegli il carattere del testo">
+                    <option value="">Carattere</option><option value="sans">DM Sans</option>
+                    <option value="serif">Instrument Serif</option><option value="georgia">Georgia</option>
+                  </select>
+                </div>
                 <div class="desk-actions desk-format" data-fields="news press section album">
                   <button type="button" id="sottotitolo">Inserisci sottotitolo</button><button type="button" id="elenco">Inserisci elenco</button>
                 </div>

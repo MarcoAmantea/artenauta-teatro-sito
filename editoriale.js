@@ -66,7 +66,8 @@
     return frame;
   }
   function intro(entry,length=205) {
-    const plain=(entry.summary||entry.body).replace(/^##?\s+/gm,'').replace(/\s+/g,' ').trim();
+    const source=(entry.summary||entry.body).replace(/^##?\s+/gm,'');
+    const plain=cms.formattedInline(source).textContent.replace(/\s+/g,' ').trim();
     return plain.length>length?plain.slice(0,length-1).trimEnd()+'…':plain;
   }
 
@@ -270,7 +271,7 @@
     meta.textContent=entry.kind==='album'?[details(entry),countPhotos(entry)].filter(Boolean).join(' · '):details(entry);
     meta.hidden=!meta.textContent;
     const summary=document.querySelector('[data-article-summary]');
-    summary.textContent=entry.summary;
+    summary.replaceChildren(cms.formattedInline(entry.summary));
     summary.hidden=!entry.summary;
     const back=document.querySelector('.page-back');
     const path={section:['Home','index.html'],album:['Tutti gli album','galleria.html'],press:['Rassegna stampa','rassegna-stampa.html']}[entry.kind];

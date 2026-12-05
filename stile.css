@@ -394,3 +394,18 @@ body:has(.news-dialog[open]) { overflow: hidden; }
   .workshop-image { justify-self: start; }
   .workshop-list > section { padding-inline: 2px; }
 }
+
+
+:is(.article-copy,.desk-preview-summary,[data-article-summary]) mark {
+  color: #291a24;
+  padding-inline: .12em;
+  border-radius: .12em;
+}
+.editorial-highlight-giallo { background: #ffe3a2; }
+.editorial-highlight-rosa { background: #f8c9da; }
+.editorial-highlight-verde { background: #cde9c9; }
+.editorial-highlight-azzurro { background: #cee6f3; }
+.editorial-highlight-lilla { background: #e5d6f5; }
+.editorial-font-sans { font-family: var(--sans); }
+.editorial-font-serif { font-family: var(--serif); }
+.editorial-font-georgia { font-family: Georgia, serif; }

@@ -101,3 +101,7 @@
 .desk-staff-move::before { content:''; width:8px; height:8px; border-top:2px solid currentColor; border-left:2px solid currentColor; transform:translateY(2px) rotate(45deg); }
 .desk-staff-move[data-move="1"]::before { transform:translateY(-2px) rotate(225deg); }
 .desk .desk-staff-move:focus-visible { outline-offset:-3px; }
+
+
+.desk .desk-inline-format :is(button,select) { min-height:44px; }
+.desk-inline-format select { min-width:0; max-width:100%; padding:6px 9px; font:inherit; font-size:.87rem; color:#563044; background:#fff3e8; border:1px solid #9c737e; }
