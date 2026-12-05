@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex"><meta name="theme-color" content="#20121a">
+  <title>Redazione | Artenauta Teatro</title>
+  <link rel="icon" type="image/png" href="media/favicon.png"><link rel="stylesheet" href="stile.css"><link rel="stylesheet" href="pannello.css">
+  <script src="cms-config.js" defer></script><script src="contenuti.js" defer></script><script src="cms-shared.js" defer></script><script src="cms-desk.js" defer></script><script src="pannello.js" defer></script>
+</head>
+<body class="desk">
+  <header class="desk-header"><a href="index.html"><img src="media/logo.png" width="93" height="59" alt="Artenauta Teatro"></a><a href="index.html" target="_blank" rel="noopener">Apri il sito</a><button type="button" id="esci" hidden>Esci</button></header>
+  <main>
+    <section class="desk-login" id="accesso">
+      <h1>Redazione</h1><p id="accesso-testo">Caricamento dell’area riservata…</p>
+      <form id="login" hidden><label>Email<input name="email" type="email" autocomplete="username" required></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label><button class="desk-primary" type="submit">Accedi</button></form>
+    </section>
+    <div id="redazione" hidden>
+      <div class="desk-heading"><div><h1>Redazione</h1><p id="desk-mode"></p></div></div>
+      <nav class="desk-tabs" aria-label="Contenuti da gestire">
+        <button type="button" data-kind="news" aria-pressed="true">Notizie</button>
+        <button type="button" data-kind="press" aria-pressed="false">Rassegna stampa</button>
+        <button type="button" data-kind="photo" aria-pressed="false">Foto singole</button>
+        <button type="button" data-kind="album" aria-pressed="false">Album</button>
+        <button type="button" data-kind="section" aria-pressed="false">Sezioni e menu</button>
+        <button type="button" data-kind="staff" aria-pressed="false">Staff</button>
+      </nav>
+      <div class="desk-save-actions" role="group" aria-label="Salvataggio e pubblicazione"><div class="desk-actions"><button type="button" id="salva-bozza">Salva bozza</button><button type="button" class="desk-primary" id="pubblica">Pubblica sul sito</button></div></div>
+      <div class="desk-grid">
+        <section class="desk-index" aria-labelledby="desk-index-title"><div class="desk-index-top"><h2 id="desk-index-title">Notizie</h2><button type="button" id="nuovo">Aggiungi</button></div><div id="elementi"></div></section>
+        <section class="desk-edit" aria-labelledby="desk-edit-title">
+          <h2 id="desk-edit-title">Modifica contenuto</h2><p id="vuoto">Seleziona un contenuto o aggiungine uno.</p>
+          <form id="editor" hidden novalidate>
+            <fieldset>
+              <label><span id="label-title">Titolo</span><input name="title" maxlength="130"></label>
+              <label data-fields="staff">Ruolo<input name="role" maxlength="130"></label>
+              <div class="desk-fields" data-fields="news press album">
+                <label>Data<input name="date" type="date"></label>
+                <label data-fields="news press">Autore<input name="author" maxlength="120"></label>
+              </div>
+              <label data-fields="news press section">Sommario per la scheda <small>(facoltativo)</small><textarea name="summary" maxlength="330" rows="2"></textarea></label>
+              <div data-fields="news press section album staff" class="desk-body-editor">
+                <label><span id="label-body">Testo completo</span><textarea name="body" maxlength="16000" rows="8"></textarea></label>
+                <div class="desk-actions desk-format" data-fields="news press section album">
+                  <button type="button" id="sottotitolo">Inserisci sottotitolo</button><button type="button" id="elenco">Inserisci elenco</button>
+                </div>
+              </div>
+              <div class="desk-fields" data-fields="press news photo section album">
+                <label data-fields="press photo album"><span id="label-source">Fonte / Credito</span><input name="source" maxlength="100"></label>
+                <label data-fields="press news section">Link esterno o di approfondimento <small>(facoltativo)</small><input name="link" maxlength="720" placeholder="https://…"></label>
+                <label data-fields="news section">Testo del pulsante <small>(facoltativo)</small><input name="label" maxlength="76"></label>
+              </div>
+              <section class="desk-image">
+                <div><strong id="label-photo">Foto in primo piano</strong><p id="image-status">Nessuna immagine selezionata</p>
+                  <label class="upload-button">Carica una foto<input id="carica" type="file" accept="image/jpeg,image/png,image/webp,image/avif"></label><button type="button" id="togli-foto" hidden>Rimuovi foto</button>
+                </div><img id="image-preview" alt="" hidden>
+              </section>
+              <label id="campo-alt">Descrizione dell’immagine<input name="alt" maxlength="155"></label>
+              <section class="desk-album" data-fields="album">
+                <div class="desk-index-top"><div><h3>Foto dell’album</h3><p id="album-count"></p></div>
+                  <label class="upload-button">Carica più foto<input id="carica-album" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple></label>
+                </div>
+                <div id="album-items"></div>
+              </section>
+              <label class="desk-check"><input name="visible" type="checkbox"> Mostra sul sito alla prossima pubblicazione</label>
+              <label class="desk-check" data-fields="news"><input id="in-evidenza" type="checkbox"> Mostra questa notizia dopo l’apertura del sipario</label>
+              <label class="desk-check" data-fields="section"><input name="home" type="checkbox"> Mostra nella home</label>
+              <label class="desk-check" data-fields="section"><input name="menu" type="checkbox"> Aggiungi al menu (voce Altro)</label>
+              <div class="desk-publication" data-fields="news press album section">
+                <div><strong>Pagina pubblica</strong><p id="pagina-stato"></p></div>
+                <div class="desk-actions"><button type="button" id="prova-pagina">Anteprima bozza</button><a id="apri-pagina" href="#" rel="noopener" target="_blank" hidden>Apri pagina</a><button type="button" id="copia-pagina" hidden>Copia indirizzo</button></div>
+              </div>
+              <div class="desk-actions desk-item-actions"><button type="button" id="piu-su">Sposta su</button><button type="button" id="piu-giu">Sposta giù</button><button type="button" class="desk-danger" id="rimuovi">Rimuovi dalla bozza</button></div>
+            </fieldset>
+          </form>
+        </section>
+      </div>
+    </div>
+    <p id="messaggio" class="desk-status" role="status" aria-live="polite"></p>
+  </main>
+  <dialog id="anteprima-pagina" class="desk-preview" aria-labelledby="anteprima-titolo">
+    <div class="desk-preview-bar"><span>Anteprima bozza</span><button type="button" id="chiudi-anteprima">Chiudi</button></div>
+    <h2 id="anteprima-titolo"></h2><p id="anteprima-meta"></p><img id="anteprima-cover" alt="" hidden><div id="anteprima-corpo"></div>
+  </dialog>
+</body>
+</html>
+

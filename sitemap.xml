@@ -1,6 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://artenautateatro.it/</loc></url>
+  <url><loc>https://artenautateatro.it/rassegna.html</loc></url>
   <url><loc>https://artenautateatro.it/laboratori.html</loc></url>
   <url><loc>https://artenautateatro.it/compagnia.html</loc></url>
+  <url><loc>https://artenautateatro.it/storia.html</loc></url>
+  <url><loc>https://artenautateatro.it/staff.html</loc></url>
+  <url><loc>https://artenautateatro.it/notizie.html</loc></url>
+  <url><loc>https://artenautateatro.it/rassegna-stampa.html</loc></url>
+  <url><loc>https://artenautateatro.it/galleria.html</loc></url>
+  <url><loc>https://artenautateatro.it/contatti.html</loc></url>
 </urlset>

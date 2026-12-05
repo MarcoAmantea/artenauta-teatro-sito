@@ -21,7 +21,7 @@
 
   const dialog = document.querySelector('.lightbox');
   if (!dialog || typeof dialog.showModal !== 'function') return;
-  const photos = Array.from(document.querySelectorAll('[data-gallery]'));
+  const galleryPhotos = () => Array.from(document.querySelectorAll('[data-gallery]'));
   const controls = dialog.querySelector('.controls');
   const viewport = dialog.querySelector('.lightbox-viewport');
   const zoom = dialog.querySelector('[data-poster-zoom]');
@@ -47,6 +47,8 @@
   }
 
   function select(index) {
+    const photos = galleryPhotos();
+    if (!photos.length) return;
     selected = (index + photos.length) % photos.length;
     displayImage(photos[selected].querySelector('img'));
     dialog.querySelector('output').textContent = (selected + 1) + ' / ' + photos.length;
@@ -57,7 +59,7 @@
     if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || dialog.open) return;
     const trigger = event.target.closest('[data-photo-open], [data-gallery]');
     const image = trigger?.querySelector('img');
-    if (!image) return;
+    if (!image?.getAttribute('src')) return;
     event.preventDefault();
     const mode = trigger.hasAttribute('data-gallery') ? 'gallery' : trigger.dataset.photoOpen;
     previousFocus = trigger;
@@ -66,7 +68,7 @@
     controls.hidden = mode !== 'gallery';
     zoom.hidden = mode !== 'poster';
     setZoom(false);
-    if (mode === 'gallery') select(photos.indexOf(trigger));
+    if (mode === 'gallery') select(galleryPhotos().indexOf(trigger));
     else displayImage(image);
     dialog.showModal();
     close.focus();
@@ -85,29 +87,25 @@
   dialog.addEventListener('close', () => previousFocus?.focus({preventScroll:true}));
 
   const motion = window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
-  document.addEventListener('DOMContentLoaded', () => {
-    document.querySelectorAll('.stage-frame').forEach(frame => {
-      let pending = 0;
-      frame.addEventListener('pointermove', event => {
-        if (!motion.matches) return;
-        cancelAnimationFrame(pending);
-        pending = requestAnimationFrame(() => {
-          const box = frame.getBoundingClientRect();
-          const x = Math.min(1, Math.max(0, (event.clientX - box.left) / box.width));
-          const y = Math.min(1, Math.max(0, (event.clientY - box.top) / box.height));
-          frame.style.setProperty('--tilt-x', ((.5-y)*4).toFixed(2)+'deg');
-          frame.style.setProperty('--tilt-y', ((x-.5)*5).toFixed(2)+'deg');
-          frame.style.setProperty('--light-x', (x*100).toFixed(1)+'%');
-          frame.style.setProperty('--light-y', (y*100).toFixed(1)+'%');
-        });
-      });
-      frame.addEventListener('pointerleave', () => {
-        cancelAnimationFrame(pending);
-        frame.style.removeProperty('--tilt-x');
-        frame.style.removeProperty('--tilt-y');
-        frame.style.removeProperty('--light-x');
-        frame.style.removeProperty('--light-y');
-      });
+  let pending = 0;
+  document.addEventListener('pointermove', event => {
+    const frame = event.target.closest('.stage-frame');
+    if (!frame || !motion.matches) return;
+    cancelAnimationFrame(pending);
+    pending = requestAnimationFrame(() => {
+      const box = frame.getBoundingClientRect();
+      const x = Math.min(1, Math.max(0, (event.clientX - box.left) / box.width));
+      const y = Math.min(1, Math.max(0, (event.clientY - box.top) / box.height));
+      frame.style.setProperty('--tilt-x', ((.5-y)*4).toFixed(2)+'deg');
+      frame.style.setProperty('--tilt-y', ((x-.5)*5).toFixed(2)+'deg');
+      frame.style.setProperty('--light-x', (x*100).toFixed(1)+'%');
+      frame.style.setProperty('--light-y', (y*100).toFixed(1)+'%');
     });
-  }, {once:true});
+  });
+  document.addEventListener('pointerout', event => {
+    const frame = event.target.closest('.stage-frame');
+    if (!frame || frame.contains(event.relatedTarget)) return;
+    cancelAnimationFrame(pending);
+    for (const key of ['--tilt-x','--tilt-y','--light-x','--light-y']) frame.style.removeProperty(key);
+  });
 })();

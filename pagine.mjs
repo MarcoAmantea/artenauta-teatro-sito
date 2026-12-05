@@ -1,0 +1,146 @@
+import {readFileSync, writeFileSync} from 'node:fs';
+
+const read = file => readFileSync(new URL(file,import.meta.url), 'utf8');
+const site = 'https://artenautateatro.it';
+const tickets = 'https://botteghino.artenautateatro.it/';
+const image = site + '/media/social-preview.jpg';
+const schedule = read('edizione.html');
+const courses = read('corsi.html');
+const contact = read('modulo.html');
+const history = read('storia-contenuto.html');
+const projects = read('progetti.html');
+const schema = read('schema.json');
+const credits = '© Massimiliano Marolda';
+const icon = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>';
+
+const nav = [
+  ['index','Home'],['rassegna','Rassegna'],['laboratori','Laboratori'],
+  ['compagnia','Compagnia',[['storia','Storia'],['staff','Staff'],['compagnia','Progetti'],['galleria','Galleria']]],
+  ['notizie','Notizie',[['notizie','Dal teatro'],['rassegna-stampa','Rassegna stampa']]],
+  ['contatti','Contatti'],
+];
+
+function link(key,label,current) {
+  return '<a href="'+key+'.html"'+(key===current?' aria-current="page"':'')+'>'+label+'</a>';
+}
+
+function header(current) {
+  const links=nav.map(([key,label,children])=>children
+    ? '<details class="nav-group"'+(children.some(([id])=>id===current)?' data-current':'')+'><summary>'+label+'</summary><div>'+children.map(([id,name])=>link(id,name,current)).join('')+'</div></details>'
+    : link(key,label,current)).join('');
+  return '<header class="site-header masthead"><a class="brand" href="index.html" aria-label="Artenauta Teatro, home"><img src="media/logo.png" width="100" height="62" alt="Artenauta Teatro"></a><nav id="navigazione" aria-label="Navigazione principale">'+links+'<details class="nav-group" data-extra-menu hidden><summary>Altro</summary><div data-cms-menu></div></details></nav><a class="button button-ticket" href="'+tickets+'">Biglietteria '+icon+'</a><button type="button" class="menu-button" aria-expanded="false" aria-controls="navigazione"><span></span><span></span><span class="sr">Menu</span></button></header>';
+}
+
+const socials = [
+  ['instagram','https://www.instagram.com/artenauta_teatro/','Instagram'],
+  ['facebook','https://www.facebook.com/artenauta.teatro','Facebook'],
+  ['youtube','https://www.youtube.com/@artenauta_teatro6580','YouTube'],
+];
+const socialLinks = socials.map(([key,url,label])=>'<a href="'+url+'"><img src="media/'+key+'.svg" alt="" width="20" height="20">'+label+'</a>').join('');
+
+function footer() {
+ return '<footer class="site-footer"><div class="shell footer-main"><div><a href="index.html" aria-label="Artenauta Teatro"><img class="footer-logo" src="media/logo.png" alt="Artenauta Teatro" width="115" height="74"></a><p>Teatro Comunale Diana<br>Piazza Luigi Guerritore 17<br>84014 Nocera Inferiore (SA)</p></div><div><h2>Esplora</h2>'+[['rassegna','Rassegna'],['laboratori','Laboratori'],['storia','Storia'],['staff','Staff']].map(([key,name])=>link(key,name)).join('')+'</div><div><h2>Dal teatro</h2>'+[['notizie','Notizie'],['rassegna-stampa','Rassegna stampa'],['galleria','Galleria'],['contatti','Contatti']].map(([key,name])=>link(key,name)).join('')+'</div><div><h2>Seguici</h2><div class="footer-social">'+socialLinks+'</div></div></div><div class="shell footer-base"><a href="privacy.html">Privacy</a><a href="redazione.html">Area redazione</a><a class="credit" href="https://marcoamantea.it/">Sito interamente realizzato da <strong>Marco Amantea · Web Developer</strong></a></div></footer>';
+}
+
+function frame(file,alt,{photo,mode='single',caption,wide=false}={}) {
+  const data = mode==='gallery' ? ' data-gallery' : ' data-photo-open="'+mode+'"';
+  const size = {'hero.webp':[1066,684],'platea.webp':[934,1320],'laboratorio.webp':[2000,1500],'dietro-le-quinte.webp':[1103,1161],'galleria-1.webp':[1600,1064],'galleria-2.webp':[1600,1064],'galleria-3.webp':[2048,1363]}[file] || [900,600];
+  return '<figure class="frame-figure'+(wide?' frame-wide':'')+'"><a href="media/'+file+'" class="stage-frame'+(mode==='poster'?' poster-link':'')+'"'+data+' aria-label="Ingrandisci '+alt+'"><img src="media/'+file+'" alt="'+alt+'" width="'+size[0]+'" height="'+size[1]+'"'+(photo?' data-photo="'+photo+'"':'')+' loading="lazy"><span class="frame-zoom" aria-hidden="true"></span></a>'+(caption?'<figcaption>'+caption+'</figcaption>':'')+'</figure>';
+}
+
+const lightbox = '<dialog class="lightbox" aria-label="Ingrandimento immagine"><div class="lightbox-bar"><button type="button" data-poster-zoom aria-pressed="false" hidden>Ingrandisci</button><button type="button" data-close aria-label="Chiudi immagine">×</button></div><div class="lightbox-viewport"><figure><img alt=""><figcaption></figcaption></figure></div><div class="lightbox-bar controls"><button type="button" data-prev aria-label="Foto precedente">‹</button><output aria-live="polite"></output><button type="button" data-next aria-label="Foto successiva">›</button></div></dialog>';
+const curtain = '<div class="curtain"><div class="curtain-leaf curtain-left" aria-hidden="true"></div><div class="curtain-leaf curtain-right" aria-hidden="true"></div><div class="curtain-seam" aria-hidden="true"></div><img class="curtain-mark" src="media/logo.png" width="172" height="110" alt=""><button class="curtain-skip" type="button" data-skip-intro>Salta l’apertura</button></div>';
+const newsModal = '<dialog class="news-dialog" data-feature aria-labelledby="titolo-notizia"><article><button type="button" class="news-close" data-feature-close aria-label="Chiudi notizia">×</button><div class="feature-layout"><img class="feature-cover" alt="" hidden><div class="news-content"><p class="eyebrow">In evidenza</p><h2 id="titolo-notizia"></h2><p class="news-text"></p><a class="button button-paper" data-feature-link hidden></a></div></div></article></dialog>';
+
+const button = (href,label,kind='paper') => '<a class="button button-'+kind+'" href="'+href+'">'+label+' '+icon+'</a>';
+const pageIntro=(title,lead,eyebrow='')=>'<section class="page-intro"><div class="shell">'+(eyebrow?'<p class="eyebrow">'+eyebrow+'</p>':'')+'<h1>'+title+'</h1><p class="intro-lead">'+lead+'</p></div></section>';
+const poster=()=>frame('platea.webp','la locandina ufficiale della rassegna',{photo:'rassegna',mode:'poster'});
+const companyPhoto=()=>frame('dietro-le-quinte.webp','Simona Tortora e Giuseppe Citarella accanto alla locandina',{photo:'compagnia',caption:'Simona Tortora e Giuseppe Citarella'});
+const workshopPhoto=()=>frame('laboratorio.webp','la locandina dei laboratori',{photo:'laboratori',caption:'Laboratori Artenauta'});
+const newsList=(kind)=>'<div class="entry-grid" data-cms-list="'+kind+'" aria-live="polite"></div>';
+const theatreDetails='<address><strong>Teatro Comunale Diana</strong><br>Piazza Luigi Guerritore 17<br>84014 Nocera Inferiore (SA)</address>';
+
+const pages = {
+index: {
+ title:'Artenauta Teatro | Teatro Comunale Diana, Nocera Inferiore',
+ desc:'Spettacoli, rassegne e laboratori di Artenauta Teatro al Teatro Comunale Diana di Nocera Inferiore. Scopri il programma e prenota i tuoi posti.',
+ body: '<section class="stage-hero" id="inizio"><img class="stage-photo" src="media/galleria-2.webp" alt="" width="1600" height="1064" fetchpriority="high"><div class="stage-light" aria-hidden="true"></div><div class="shell stage-hero-layout"><div class="stage-copy"><p class="eyebrow">Teatro Comunale Diana · Nocera Inferiore</p><h1>Artenauta <em>Teatro</em></h1><p class="stage-lead">Spettacoli, formazione e ricerca scenica.<br>Direzione artistica di Simona Tortora.</p><div class="stage-actions">'+button('rassegna.html','Scopri la rassegna','ivory hero-action')+button(tickets,'Prenota un posto','ghost')+'</div></div></div><span class="stage-credit">'+credits+'</span><button type="button" class="feature-shortcut" data-feature-open hidden>In evidenza</button></section>'+
+ '<section class="feature-programme" id="rassegna"><div class="shell programme-editorial"><div class="programme-teaser" data-reveal><p class="eyebrow">XI edizione · Gennaio–Giugno 2027</p><h2>L’essere <i>&amp;</i><br><em>l’umano</em></h2><p>Otto appuntamenti al Diana, dalla prosa al musical. Scopri i titoli, le date e la locandina ufficiale.</p><div class="stage-actions">'+button('rassegna.html','Programma completo','wine')+button(tickets,'Biglietteria','ink')+'</div></div><div class="programme-poster" data-reveal>'+poster()+'</div></div></section>'+
+ '<section class="home-paths"><div class="shell"><div class="heading-line" data-reveal><h2>Vivere <em>il teatro</em></h2></div><div class="path-grid"><a class="path-card" href="laboratori.html" data-reveal><img src="media/galleria-1.webp" width="1600" height="1064" alt="" loading="lazy"><span><strong>Laboratori</strong><small>Recitazione, movimento e dizione</small>'+icon+'</span></a><a class="path-card" href="storia.html" data-reveal><img src="media/dietro-le-quinte.webp" width="1103" height="1161" alt="" loading="lazy"><span><strong>La compagnia</strong><small>La storia e le persone</small>'+icon+'</span></a><a class="path-card" href="galleria.html" data-reveal><img src="media/galleria-3.webp" width="2048" height="1363" alt="" loading="lazy"><span><strong>Galleria</strong><small>Fotografie di scena</small>'+icon+'</span></a></div></div></section>'+
+ '<section class="news-on-home" id="notizie"><div class="shell"><div class="heading-line" data-reveal><h2>Dal <em>teatro</em></h2>'+button('notizie.html','Tutte le notizie','ink')+'</div>'+newsList('home')+'</div></section><div data-home-sections></div>'+
+ '<section class="visit-strip"><div class="shell visit-grid"><div><h2>Vieni al <em>Diana</em></h2>'+theatreDetails+'</div>'+button('contatti.html','Contatti e indicazioni','ivory')+'</div></section>'
+},
+rassegna: {title:'L’essere e l’umano · Rassegna teatrale | Artenauta Teatro',
+ desc:'Programma, date e locandina dell’undicesima edizione di L’essere e l’umano, rassegna di Artenauta al Teatro Comunale Diana di Nocera Inferiore.',
+ body:pageIntro('L’essere &amp; <em>l’umano</em>','Otto appuntamenti al Teatro Comunale Diana da gennaio a giugno 2027.','Rassegna teatrale · XI edizione')+
+ '<section class="paper-block"><div class="shell schedule-layout"><div><h2>Il programma</h2>'+schedule+button(tickets,'Apri la biglietteria','wine')+'</div><div class="programme-poster">'+poster()+'</div></div></section>'},
+laboratori: {title:'Laboratori teatrali a Nocera Inferiore | Artenauta Teatro',
+ desc:'Laboratori di teatro per bambini, ragazzi e adulti al Teatro Comunale Diana di Nocera Inferiore. Scopri i percorsi di recitazione e dizione.',
+ body:'<section class="page-intro workshop-landing"><div class="shell split-page"><div><h1>Laboratori <em>teatrali</em></h1><p class="intro-lead">Recitazione, movimento e dizione per bambini, ragazzi e adulti al Teatro Comunale Diana.</p>'+button('#percorsi','Esplora i percorsi','ivory')+'</div><div>'+workshopPhoto()+'</div></div></section><section class="paper-block" id="percorsi"><div class="shell"><h2>I percorsi</h2>'+courses+'<div class="visit-labs"><h3>Civico Teatro</h3><p>Spettacoli e proposte per le scuole di ogni ordine e grado.</p>'+button('contatti.html?argomento=scuole#contatto','Informazioni per le scuole','ink')+'</div></div></section>'},
+compagnia: {title:'Progetti di Artenauta Teatro | Nocera Inferiore',desc:'L’essere e l’umano, Famiglie a Teatro e Civico Teatro, i progetti di Artenauta Teatro APS.',
+ body:pageIntro('La <em>compagnia</em>','Artenauta Teatro lavora tra produzione, ricerca e formazione al Teatro Comunale Diana.')+
+ '<section class="paper-block"><div class="shell split-page"><div><h2>I progetti</h2>'+projects+'<div class="stage-actions">'+button('storia.html','Leggi la storia','ink')+button('staff.html','Conosci lo staff','ink')+'</div></div>'+companyPhoto()+'</div></section>'},
+storia: {title:'La storia di Artenauta Teatro | Nocera Inferiore',desc:'La storia di Artenauta Teatro APS e il suo lavoro di ricerca, formazione e produzione scenica a Nocera Inferiore.',
+ body:pageIntro('La <em>storia</em>','La ricerca scenica, la formazione e il lavoro della compagnia a Nocera Inferiore.')+
+ history},
+staff: {title:'Staff e direzione artistica | Artenauta Teatro',desc:'Simona Tortora e lo staff di Artenauta Teatro. Direzione artistica, laboratori, organizzazione, luci e comunicazione.',
+ body:pageIntro('Lo <em>staff</em>','Le persone che lavorano alla scena, alla formazione e all’organizzazione.')+
+ '<section class="paper-block staff-section"><div class="shell"><div class="people-grid" data-cms-staff aria-live="polite"></div></div></section>'},
+notizie: {title:'Notizie e aggiornamenti | Artenauta Teatro',desc:'Le notizie di Artenauta Teatro su spettacoli, rassegna, laboratori e iniziative al Teatro Comunale Diana.',
+ body:pageIntro('Dal <em>teatro</em>','Notizie sugli spettacoli, i laboratori e le iniziative di Artenauta Teatro.')+
+ '<section class="paper-block"><div class="shell">'+newsList('news')+'</div></section>'},
+'rassegna-stampa': {title:'Rassegna stampa | Artenauta Teatro',desc:'Articoli, interviste e recensioni dedicati ad Artenauta Teatro e alle attività del Teatro Diana.',
+ body:pageIntro('Rassegna <em>stampa</em>','Articoli, interviste e recensioni dedicati alla compagnia e ai suoi progetti.')+
+ '<section class="paper-block"><div class="shell">'+newsList('press')+'</div></section>'},
+galleria: {title:'Galleria fotografica | Artenauta Teatro',desc:'Foto di scena di Artenauta Teatro. Spettacoli e immagini d’archivio della compagnia a Nocera Inferiore.',
+ body:pageIntro('Galleria <em>fotografica</em>','Spettacoli, prove e immagini d’archivio di Artenauta Teatro.')+
+ '<section class="paper-block"><div class="shell"><div class="album-list" data-cms-albums hidden><h2>Album fotografici</h2><div class="album-grid" data-album-list></div></div><div class="standalone-photos"><h2>Foto di scena</h2><div class="archive-grid" data-cms-gallery>'+frame('galleria-1.webp','Scena tratta da La Piccola Antigone',{photo:'galleria1',mode:'gallery'})+frame('galleria-2.webp','Anna Sole Tortora interpreta La Piccola Antigone',{photo:'galleria2',mode:'gallery'})+frame('galleria-3.webp','Movimento teatrale di Artenauta',{photo:'galleria3',mode:'gallery'})+'</div></div></div></section>'},
+contatti: {title:'Contatti e come arrivare | Artenauta Teatro',desc:'Recapiti di Artenauta Teatro e del botteghino del Teatro Comunale Diana. Indicazioni per Piazza Luigi Guerritore 17, Nocera Inferiore.',
+ body:pageIntro('Ci vediamo <em>a teatro</em>','Scrivi alla compagnia o contatta il botteghino del Teatro Comunale Diana.')+
+ '<section class="paper-block"><div class="shell contacts-layout"><div class="contact-details"><h2>Come arrivare</h2>'+theatreDetails+button('https://www.google.com/maps/dir/?api=1&amp;destination=Teatro+Comunale+Diana%2C+Piazza+Luigi+Guerritore+17%2C+Nocera+Inferiore','Indicazioni','ink')+
+ '<h3>Artenauta Teatro</h3><a href="mailto:infoartenautateatro@gmail.com">infoartenautateatro@gmail.com</a><a href="tel:+393394212114">+39 339 421 2114</a><a href="tel:+393205591797">+39 320 559 1797</a><h3>Botteghino Diana</h3><a href="mailto:teatrocomunalediananocera@gmail.com">teatrocomunalediananocera@gmail.com</a><a href="tel:+393287892486">+39 328 789 2486</a></div>'+contact+'</div></section>'},
+pagina: {title:'Dal teatro | Artenauta Teatro',desc:'Notizie, approfondimenti e contenuti di Artenauta Teatro.',dynamic:true,
+ body:'<section class="page-intro article-intro"><div class="shell"><a class="page-back" href="notizie.html">Notizie</a><p class="eyebrow article-category" data-article-category hidden></p><h1 data-article-title>Dal teatro</h1><p class="intro-lead" data-article-summary hidden></p><p class="article-byline" data-article-meta hidden></p></div></section><section class="paper-block"><div class="shell article-page" data-article aria-live="polite"><p>Caricamento del contenuto…</p></div></section>'}
+};
+
+function esc(str='') { return str.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;'); }
+export const publicPages = Object.keys(pages).map(page=>page+'.html');
+
+export function renderPage(key,{hosted=false}={}) {
+ const page=pages[key];
+ const url=site+(key==='index'?'/':'/'+key+'.html');
+ const meta=[
+   '<meta charset="utf-8">',
+   ...(hosted&&page.dynamic?['<base href="/">']:[]),
+   '<meta name="viewport" content="width=device-width, initial-scale=1">',
+   '<meta name="theme-color" content="#181015">',
+   '<title>'+esc(page.title)+'</title>',
+   '<meta name="description" content="'+esc(page.desc)+'">',
+   ...(page.dynamic?[]:['<link rel="canonical" href="'+url+'">','<meta property="og:url" content="'+url+'">']),
+   '<meta property="og:type" content="website">',
+   '<meta property="og:locale" content="it_IT">',
+   '<meta property="og:site_name" content="Artenauta Teatro">',
+   '<meta property="og:title" content="'+esc(page.title)+'">',
+   '<meta property="og:description" content="'+esc(page.desc)+'">',
+   '<meta property="og:image" content="'+image+'">',
+   '<meta property="og:image:width" content="1200">',
+   '<meta property="og:image:height" content="630">',
+   '<meta property="og:image:alt" content="Foto di scena di Artenauta Teatro">',
+   '<meta name="twitter:card" content="summary_large_image">',
+   '<link rel="icon" type="image/png" sizes="96x96" href="media/favicon.png">',
+   '<link rel="apple-touch-icon" sizes="180x180" href="media/apple-touch-icon.png">',
+   '<link rel="stylesheet" href="stile.css">',
+   '<link rel="stylesheet" href="teatro.css">',
+   ...(key==='index'?['<link rel="preload" href="media/sipario.webp" as="image" media="(prefers-reduced-motion: no-preference)">','<script src="apertura.js"></script>','<script type="application/ld+json">'+schema+'</script>']:[]),
+   '<script src="foto.js" defer></script>',
+   '<script src="cms-config.js" defer></script>',
+   '<script src="contenuti.js" defer></script>',
+   '<script src="cms-shared.js" defer></script>',
+   '<script src="navigazione.js" defer></script>',
+   '<script src="immagini.js" defer></script>',
+   '<script src="editoriale.js" defer></script>',
+   ...(key==='contatti'?['<script src="contatti.js" defer></script>']:[]),
+ ];
+ return '<!doctype html>\n<html lang="it">\n<head>\n  '+meta.join('\n  ')+'\n</head>\n<body class="teatro-site" data-page="'+key+'">\n'+(key==='index'?curtain+'\n':'')+'<a href="#contenuto" class="skip">Vai al contenuto</a>\n'+header(key)+'\n<main id="contenuto">\n'+page.body+'\n</main>\n'+footer()+'\n'+(key==='index'?newsModal+'\n':'')+lightbox+'\n</body>\n</html>\n';
+}
+

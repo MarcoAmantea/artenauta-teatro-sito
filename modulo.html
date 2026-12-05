@@ -1,0 +1,34 @@
+<form id="contatto" name="contatto" method="POST" action="/grazie.html" data-netlify="true" netlify-honeypot="sito-web">
+            <input type="hidden" name="form-name" value="contatto">
+            <p hidden><label>Lascia questo campo vuoto <input name="sito-web" tabindex="-1" autocomplete="off"></label></p>
+            <h3>Scrivici</h3>
+            <div class="contact-fields">
+              <label>Nome e cognome <input name="nome" autocomplete="name" maxlength="120" required></label>
+              <label>Email <input name="email" type="email" autocomplete="email" maxlength="180" required></label>
+            </div>
+            <label>Motivo della richiesta
+              <select name="argomento" id="argomento" required>
+                <option value="">Scegli un argomento</option>
+                <option>Spettacoli e biglietteria</option>
+                <option>Laboratori teatrali</option>
+                <option>Civico Teatro e scuole</option>
+                <option>Collaborazioni</option>
+                <option>Altro</option>
+              </select>
+            </label>
+            <label id="scelta-laboratorio" hidden>Laboratorio
+              <select id="laboratorio" name="laboratorio">
+                <option value="">Scegli un laboratorio (facoltativo)</option>
+                <option>Semini</option>
+                <option>Scintille</option>
+                <option>Metamorfosi</option>
+                <option>Giovani</option>
+                <option>Adulti</option>
+                <option>Dizione</option>
+              </select>
+            </label>
+            <label>Messaggio <textarea name="messaggio" rows="4" minlength="5" maxlength="3000" required></textarea></label>
+            <p class="form-note">Useremo i tuoi dati per rispondere alla richiesta. <a href="privacy.html">Informativa privacy</a></p>
+            <button type="submit" class="action">Invia messaggio</button>
+            <p id="contatto-esito" class="form-result" role="status" aria-live="polite"></p>
+          </form>

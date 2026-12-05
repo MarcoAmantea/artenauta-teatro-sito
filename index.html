@@ -3,32 +3,28 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#150d0e">
-  <link rel="preload" href="media/sipario.webp" as="image" media="(prefers-reduced-motion: no-preference)">
+  <meta name="theme-color" content="#181015">
   <title>Artenauta Teatro | Teatro Comunale Diana, Nocera Inferiore</title>
   <meta name="description" content="Spettacoli, rassegne e laboratori di Artenauta Teatro al Teatro Comunale Diana di Nocera Inferiore. Scopri il programma e prenota i tuoi posti.">
   <link rel="canonical" href="https://artenautateatro.it/">
-  <link rel="icon" type="image/png" sizes="96x96" href="media/favicon.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="media/apple-touch-icon.png">
+  <meta property="og:url" content="https://artenautateatro.it/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="it_IT">
   <meta property="og:site_name" content="Artenauta Teatro">
-  <meta property="og:title" content="Artenauta Teatro · Nocera Inferiore">
-  <meta property="og:description" content="Spettacoli, laboratori e teatro per le scuole al Diana di Nocera Inferiore. Scopri la rassegna e prenota il tuo posto.">
-  <meta property="og:url" content="https://artenautateatro.it/">
+  <meta property="og:title" content="Artenauta Teatro | Teatro Comunale Diana, Nocera Inferiore">
+  <meta property="og:description" content="Spettacoli, rassegne e laboratori di Artenauta Teatro al Teatro Comunale Diana di Nocera Inferiore. Scopri il programma e prenota i tuoi posti.">
   <meta property="og:image" content="https://artenautateatro.it/media/social-preview.jpg">
-  <meta property="og:image:secure_url" content="https://artenautateatro.it/media/social-preview.jpg">
-  <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Artenauta Teatro, una foto di scena e il nome della compagnia su fondo scuro.">
+  <meta property="og:image:alt" content="Foto di scena di Artenauta Teatro">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Artenauta Teatro · Nocera Inferiore">
-  <meta name="twitter:description" content="Spettacoli, laboratori e teatro per le scuole al Diana di Nocera Inferiore. Scopri la rassegna e prenota il tuo posto.">
-  <meta name="twitter:image" content="https://artenautateatro.it/media/social-preview.jpg">
-  <meta name="twitter:image:alt" content="Artenauta Teatro, una foto di scena e il nome della compagnia su fondo scuro.">
-  <script type="application/ld+json">
-  {
+  <link rel="icon" type="image/png" sizes="96x96" href="media/favicon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="media/apple-touch-icon.png">
+  <link rel="stylesheet" href="stile.css">
+  <link rel="stylesheet" href="teatro.css">
+  <link rel="preload" href="media/sipario.webp" as="image" media="(prefers-reduced-motion: no-preference)">
+  <script src="apertura.js"></script>
+  <script type="application/ld+json">{
     "@context": "https://schema.org",
     "@graph": [
       {
@@ -75,224 +71,24 @@
       }
     ]
   }
-  </script>
-  <link rel="stylesheet" href="stile.css">
-  <script src="apertura.js"></script>
+</script>
   <script src="foto.js" defer></script>
+  <script src="cms-config.js" defer></script>
   <script src="contenuti.js" defer></script>
-  <script src="sito.js" defer></script>
+  <script src="cms-shared.js" defer></script>
+  <script src="navigazione.js" defer></script>
   <script src="immagini.js" defer></script>
-  <script src="notizie.js" defer></script>
-  <script src="contatti.js" defer></script>
+  <script src="editoriale.js" defer></script>
 </head>
-<body>
-  <div class="curtain">
-    <div class="curtain-leaf curtain-left" aria-hidden="true"></div>
-    <div class="curtain-leaf curtain-right" aria-hidden="true"></div>
-    <div class="curtain-seam" aria-hidden="true"></div>
-    <img class="curtain-mark" src="media/logo.png" width="172" height="110" alt="">
-    <button class="curtain-skip" type="button" data-skip-intro>Salta l’apertura</button>
-  </div>
-  <a href="#contenuto" class="skip">Vai al contenuto</a>
-  <header class="masthead">
-    <a class="brand" href="#inizio" aria-label="Artenauta Teatro, torna all’inizio"><img src="media/logo.png" width="92" height="58" alt="Artenauta Teatro"></a>
-    <button class="menu-button" aria-expanded="false" aria-controls="navigazione"><span></span><span></span><span class="sr">Menu</span></button>
-    <nav id="navigazione" aria-label="Navigazione principale">
-      <a href="#rassegna">In scena</a><a href="#laboratori">Laboratori</a><a href="#compagnia">La compagnia</a><a href="#notizie" data-news-nav hidden>Novità</a><a href="#contatti">Contatti</a>
-    </nav>
-    <a class="action nav-booking" href="https://botteghino.artenautateatro.it/">Biglietteria</a>
-    <div class="progress" aria-hidden="true"></div>
-  </header>
-
-  <main id="contenuto">
-    <section class="hero" id="inizio" aria-labelledby="titolo">
-      <div class="wrap hero-layout">
-        <div class="hero-text">
-          <p class="eyebrow hero-label"><span></span> Teatro Comunale Diana</p>
-          <h1 id="titolo"><span>Artenauta</span><em>Teatro</em></h1>
-          <p>Spettacoli e formazione teatrale a Nocera Inferiore. Direzione artistica di Simona Tortora.</p>
-          <div class="hero-cta">
-            <a class="action hero-action" href="#rassegna">Scopri la rassegna <span aria-hidden="true">↓</span></a>
-            <button type="button" class="news-open" data-news-open hidden>In evidenza</button>
-          </div>
-        </div>
-        <figure class="hero-figure">
-          <a class="stage-frame" href="media/hero.webp" data-photo-open="single" aria-label="Ingrandisci la foto di scena"><img src="media/hero.webp" data-photo="hero" alt="Interpreti di Artenauta durante una scena corale" width="2048" height="1363" fetchpriority="high"><span class="frame-zoom" aria-hidden="true"></span></a>
-          <figcaption class="hero-caption" data-hero-caption hidden></figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <section id="rassegna" class="programme">
-      <div class="wrap">
-        <div class="programme-copy">
-          <div class="programme-heading reveal">
-            <p class="eyebrow"><span></span> Rassegna teatrale · XI edizione</p>
-            <h2>L’essere <i>&amp;</i><br><em>l’umano</em></h2>
-            <p>Al Teatro Comunale Diana, da gennaio a giugno 2027.</p>
-          </div>
-          <figure class="programme-image reveal">
-            <a class="stage-frame poster-link" href="media/platea.webp" data-photo-open="poster" aria-label="Ingrandisci la locandina della rassegna"><img src="media/platea.webp" data-photo="rassegna" alt="Locandina ufficiale della rassegna L’essere e l’umano, undicesima edizione" width="934" height="1320" loading="lazy"><span class="frame-label">Ingrandisci la locandina</span><span class="frame-zoom" aria-hidden="true"></span></a>
-          </figure>
-          <div class="programme-details reveal">
-            <a class="action" href="https://botteghino.artenautateatro.it/">Spettacoli e biglietti <span aria-hidden="true">↗</span></a>
-            <details class="season-programme">
-              <summary>Programma della rassegna</summary>
-              <ol>
-                <li><time datetime="2027-01-22T20:45">22 gen · 20.45</time><span>Mariano Gallo / Priscilla in <em>Pericoloso</em></span></li>
-                <li><time datetime="2027-02-25T20:45">25 feb · 20.45</time><span>Notturno con gli Dei</span></li>
-                <li><time datetime="2027-03-14T19:00">14 mar · 19.00</time><span>Brotti! E non ridere che sei come loro</span></li>
-                <li><time datetime="2027-04-02T20:45">2 apr · 20.45</time><span>Mea Culpa, ovvero della Giura e dell’Ingiuria</span></li>
-                <li><time datetime="2027-04-16T20:45">16 apr · 20.45</time><span>Festa al Celeste e Nobile Santuario</span></li>
-                <li><time datetime="2027-05-07T20:45">7 mag · 20.45</time><span>Giorni dispari</span></li>
-                <li><time datetime="2027-05-21T20:45">21 mag · 20.45</time><span>Metamorfosi. Nessuno resta ciò che è</span></li>
-                <li><time datetime="2027-06-03T20:45">3 giu · 20.45</time><span>Siamo tutti brava gente</span></li>
-              </ol>
-            </details>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="laboratori" class="training">
-      <div class="wrap">
-        <div class="section-top training-heading reveal">
-          <h2>Laboratori <em>teatrali</em></h2>
-          <p class="lead">Recitazione, movimento e dizione per bambini, ragazzi e adulti.</p>
-        </div>
-        <div class="training-grid">
-          <div class="training-visual reveal">
-            <figure class="training-image"><a class="stage-frame" href="media/laboratorio.webp" data-photo-open="single" aria-label="Ingrandisci la foto del laboratorio"><img src="media/laboratorio.webp" data-photo="laboratori" alt="Partecipanti a una prova teatrale con i copioni sul palco" width="2000" height="1500" loading="lazy"><span class="frame-zoom" aria-hidden="true"></span></a><figcaption>Una prova sul palcoscenico</figcaption></figure>
-            <a class="action action-outline" href="laboratori.html">Tutti i laboratori</a>
-          </div>
-          <div class="courses reveal">
-            <details name="percorsi" open><summary><strong>Semini</strong><small>5–7 anni</small></summary><div class="course-body"><p>Gioco teatrale, voce e movimento per esplorare la scena insieme.</p><a href="laboratori.html#semini">Scopri Semini</a></div></details>
-            <details name="percorsi"><summary><strong>Scintille</strong><small>8–12 anni</small></summary><div class="course-body"><p>Un laboratorio creativo per chi vuole avvicinarsi alla recitazione e al lavoro di gruppo.</p><a href="laboratori.html#scintille">Scopri Scintille</a></div></details>
-            <details name="percorsi"><summary><strong>Metamorfosi</strong><small>13+ anni</small></summary><div class="course-body"><p>Voce, corpo e presenza scenica in un percorso dedicato agli adolescenti.</p><a href="laboratori.html#metamorfosi">Scopri Metamorfosi</a></div></details>
-            <details name="percorsi"><summary><strong>Giovani</strong><small>Livello avanzato</small></summary><div class="course-body"><p>Per chi ha già esperienza teatrale e vuole approfondire il proprio lavoro in scena.</p><a href="laboratori.html#giovani">Scopri il corso giovani</a></div></details>
-            <details name="percorsi"><summary><strong>Adulti</strong><small>Classico e sperimentale</small></summary><div class="course-body"><p>Due indirizzi per mettersi in gioco, scoprire testi e lavorare sul linguaggio teatrale.</p><a href="laboratori.html#adulti">Scopri il corso adulti</a></div></details>
-            <details name="percorsi"><summary><strong>Dizione</strong><small>Voce e articolazione</small></summary><div class="course-body"><p>Un lavoro pratico per migliorare la pronuncia, l’articolazione e la presenza.</p><a href="laboratori.html#dizione">Scopri il corso di dizione</a></div></details>
-          </div>
-        </div>
-        <div class="school reveal"><div><h3>Civico Teatro</h3><p>Spettacoli e proposte per le scuole di ogni ordine e grado.</p></div><a class="action action-outline" href="#contatto" data-contact-topic="Civico Teatro e scuole">Informazioni per le scuole</a></div>
-      </div>
-    </section>
-
-    <section id="compagnia" class="company">
-      <div class="wrap company-layout">
-        <div class="company-text reveal">
-            <h2>La <em>compagnia</em></h2>
-          <p>Artenauta Teatro lavora tra produzione, ricerca e formazione. Al Teatro Comunale Diana di Nocera Inferiore mette in relazione artisti, allievi, scuole e pubblico.</p>
-          <div class="links"><a href="compagnia.html#storia">La nostra storia</a><a href="compagnia.html#team">Il team</a><a href="compagnia.html#progetti">I progetti</a></div>
-        </div>
-        <figure class="company-image reveal"><a class="stage-frame" href="media/dietro-le-quinte.webp" data-photo-open="single" aria-label="Ingrandisci la foto della compagnia"><img src="media/dietro-le-quinte.webp" data-photo="compagnia" alt="Due membri di Artenauta Teatro accanto alla locandina della rassegna" width="1103" height="1161" loading="lazy"><span class="frame-zoom" aria-hidden="true"></span></a></figure>
-      </div>
-    </section>
-
-    <section id="galleria" class="gallery">
-      <div class="wrap">
-        <div class="section-top reveal">
-          <div><h2>Archivio <em>fotografico</em></h2></div>
-          
-        </div>
-        <div class="gallery-grid reveal">
-          <a class="stage-frame" href="media/galleria-1.webp" data-gallery="galleria1" aria-label="Apri immagine della galleria 1"><img src="media/galleria-1.webp" data-photo="galleria1" alt="Scena tratta dall’opera La Piccola Antigone" width="1600" height="1064" loading="lazy"><span class="frame-zoom" aria-hidden="true"></span></a>
-          <a class="stage-frame" href="media/galleria-2.webp" data-gallery="galleria2" aria-label="Apri immagine della galleria 2"><img src="media/galleria-2.webp" data-photo="galleria2" alt="Anna Sole Tortora interpreta La Piccola Antigone" width="1600" height="1064" loading="lazy"><span class="frame-zoom" aria-hidden="true"></span></a>
-          <a class="stage-frame" href="media/galleria-3.webp" data-gallery="galleria3" aria-label="Apri immagine della galleria 3"><img src="media/galleria-3.webp" data-photo="galleria3" alt="Movimento teatrale" width="2048" height="1363" loading="lazy"><span class="frame-zoom" aria-hidden="true"></span></a>
-        </div>
-        <p id="nota-foto" class="photo-note">Immagini illustrative.</p>
-      </div>
-    </section>
-
-    <section id="notizie" class="journal" hidden>
-      <div class="wrap">
-        <div class="section-top reveal"><div><p class="eyebrow"><span></span> Attualità</p><h2>Dal <em>teatro</em></h2></div></div>
-        <div id="sezioni-editoriali" class="journal-grid"></div>
-      </div>
-    </section>
-
-    <footer id="contatti" class="contact">
-      <div class="wrap">
-        <div class="contact-grid">
-          <div class="contact-intro">
-            <p class="eyebrow"><span></span> Contatti</p>
-            <h2>Vieni <em>a teatro</em></h2>
-            <address>
-              <strong>Teatro Comunale Diana</strong><br>Piazza Luigi Guerritore 17<br>84014 Nocera Inferiore (SA)
-              <a class="map-link" href="https://www.google.com/maps/dir/?api=1&amp;destination=Teatro+Comunale+Diana%2C+Piazza+Luigi+Guerritore+17%2C+Nocera+Inferiore">Indicazioni</a>
-              <strong class="contact-label">Artenauta Teatro</strong>
-              <a href="mailto:infoartenautateatro@gmail.com">infoartenautateatro@gmail.com</a>
-              <a href="tel:+393394212114">+39 339 421 2114</a>
-              <a href="tel:+393205591797">+39 320 559 1797</a>
-              <strong class="contact-label">Botteghino del Diana</strong>
-              <a href="tel:+393287892486">+39 328 789 2486</a>
-              <a href="mailto:teatrocomunalediananocera@gmail.com">teatrocomunalediananocera@gmail.com</a>
-            </address>
-          </div>
-          <form id="contatto" name="contatto" method="POST" action="/grazie.html" data-netlify="true" netlify-honeypot="sito-web">
-            <input type="hidden" name="form-name" value="contatto">
-            <p hidden><label>Lascia questo campo vuoto <input name="sito-web" tabindex="-1" autocomplete="off"></label></p>
-            <h3>Scrivici</h3>
-            <div class="contact-fields">
-              <label>Nome e cognome <input name="nome" autocomplete="name" maxlength="120" required></label>
-              <label>Email <input name="email" type="email" autocomplete="email" maxlength="180" required></label>
-            </div>
-            <label>Motivo della richiesta
-              <select name="argomento" id="argomento" required>
-                <option value="">Scegli un argomento</option>
-                <option>Spettacoli e biglietteria</option>
-                <option>Laboratori teatrali</option>
-                <option>Civico Teatro e scuole</option>
-                <option>Collaborazioni</option>
-                <option>Altro</option>
-              </select>
-            </label>
-            <label id="scelta-laboratorio" hidden>Laboratorio
-              <select id="laboratorio" name="laboratorio">
-                <option value="">Scegli un laboratorio (facoltativo)</option>
-                <option>Semini</option>
-                <option>Scintille</option>
-                <option>Metamorfosi</option>
-                <option>Giovani</option>
-                <option>Adulti</option>
-                <option>Dizione</option>
-              </select>
-            </label>
-            <label>Messaggio <textarea name="messaggio" rows="4" minlength="5" maxlength="3000" required></textarea></label>
-            <p class="form-note">Useremo i tuoi dati per rispondere alla richiesta. <a href="privacy.html">Informativa privacy</a></p>
-            <button type="submit" class="action">Invia messaggio</button>
-            <p id="contatto-esito" class="form-result" role="status" aria-live="polite"></p>
-          </form>
-        </div>
-        <nav class="social-links" aria-label="Canali ufficiali Artenauta Teatro">
-          <a href="https://www.instagram.com/artenauta_teatro/"><img src="media/instagram.svg" alt="" width="22" height="22">Instagram</a>
-          <a href="https://www.facebook.com/artenauta.teatro"><img src="media/facebook.svg" alt="" width="22" height="22">Facebook</a>
-          <a href="https://www.youtube.com/@artenauta_teatro6580"><img src="media/youtube.svg" alt="" width="22" height="22">YouTube</a>
-        </nav>
-        <div class="footer-end"><a href="#inizio" aria-label="Torna all’inizio"><img src="media/logo.png" alt="Artenauta Teatro" width="92" height="58"></a><div class="links"><a href="privacy.html">Privacy</a><a href="#contatti">Contatti</a></div><a class="developer-credit" href="https://marcoamantea.it/">Sito interamente realizzato da <strong>Marco Amantea</strong><span>Web Developer</span></a></div>
-      </div>
-    </footer>
-  </main>
-
-  <dialog class="news-dialog" id="notizia-modal" aria-labelledby="titolo-notizia">
-    <article>
-      <button type="button" class="news-close" data-news-close aria-label="Chiudi notizia">×</button>
-      <img class="news-cover" alt="" hidden>
-      <div class="news-content">
-        <p class="eyebrow"><span></span> In evidenza</p>
-        <h2 id="titolo-notizia"></h2>
-        <p class="news-text"></p>
-        <a class="action news-action" hidden></a>
-      </div>
-    </article>
-  </dialog>
-  <dialog class="lightbox" aria-label="Ingrandimento immagine">
-    <div class="lightbox-bar">
-      <button type="button" data-poster-zoom aria-pressed="false" hidden>Ingrandisci</button>
-      <button type="button" data-close aria-label="Chiudi immagine">×</button>
-    </div>
-    <div class="lightbox-viewport"><figure><img alt=""><figcaption></figcaption></figure></div>
-    <div class="lightbox-bar controls"><button type="button" data-prev aria-label="Foto precedente">‹</button><output aria-live="polite"></output><button type="button" data-next aria-label="Foto successiva">›</button></div>
-  </dialog>
+<body class="teatro-site" data-page="index">
+<div class="curtain"><div class="curtain-leaf curtain-left" aria-hidden="true"></div><div class="curtain-leaf curtain-right" aria-hidden="true"></div><div class="curtain-seam" aria-hidden="true"></div><img class="curtain-mark" src="media/logo.png" width="172" height="110" alt=""><button class="curtain-skip" type="button" data-skip-intro>Salta l’apertura</button></div>
+<a href="#contenuto" class="skip">Vai al contenuto</a>
+<header class="site-header masthead"><a class="brand" href="index.html" aria-label="Artenauta Teatro, home"><img src="media/logo.png" width="100" height="62" alt="Artenauta Teatro"></a><nav id="navigazione" aria-label="Navigazione principale"><a href="index.html" aria-current="page">Home</a><a href="rassegna.html">Rassegna</a><a href="laboratori.html">Laboratori</a><details class="nav-group"><summary>Compagnia</summary><div><a href="storia.html">Storia</a><a href="staff.html">Staff</a><a href="compagnia.html">Progetti</a><a href="galleria.html">Galleria</a></div></details><details class="nav-group"><summary>Notizie</summary><div><a href="notizie.html">Dal teatro</a><a href="rassegna-stampa.html">Rassegna stampa</a></div></details><a href="contatti.html">Contatti</a><details class="nav-group" data-extra-menu hidden><summary>Altro</summary><div data-cms-menu></div></details></nav><a class="button button-ticket" href="https://botteghino.artenautateatro.it/">Biglietteria <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a><button type="button" class="menu-button" aria-expanded="false" aria-controls="navigazione"><span></span><span></span><span class="sr">Menu</span></button></header>
+<main id="contenuto">
+<section class="stage-hero" id="inizio"><img class="stage-photo" src="media/galleria-2.webp" alt="" width="1600" height="1064" fetchpriority="high"><div class="stage-light" aria-hidden="true"></div><div class="shell stage-hero-layout"><div class="stage-copy"><p class="eyebrow">Teatro Comunale Diana · Nocera Inferiore</p><h1>Artenauta <em>Teatro</em></h1><p class="stage-lead">Spettacoli, formazione e ricerca scenica.<br>Direzione artistica di Simona Tortora.</p><div class="stage-actions"><a class="button button-ivory hero-action" href="rassegna.html">Scopri la rassegna <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a><a class="button button-ghost" href="https://botteghino.artenautateatro.it/">Prenota un posto <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div></div></div><span class="stage-credit">© Massimiliano Marolda</span><button type="button" class="feature-shortcut" data-feature-open hidden>In evidenza</button></section><section class="feature-programme" id="rassegna"><div class="shell programme-editorial"><div class="programme-teaser" data-reveal><p class="eyebrow">XI edizione · Gennaio–Giugno 2027</p><h2>L’essere <i>&amp;</i><br><em>l’umano</em></h2><p>Otto appuntamenti al Diana, dalla prosa al musical. Scopri i titoli, le date e la locandina ufficiale.</p><div class="stage-actions"><a class="button button-wine" href="rassegna.html">Programma completo <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a><a class="button button-ink" href="https://botteghino.artenautateatro.it/">Biglietteria <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div></div><div class="programme-poster" data-reveal><figure class="frame-figure"><a href="media/platea.webp" class="stage-frame poster-link" data-photo-open="poster" aria-label="Ingrandisci la locandina ufficiale della rassegna"><img src="media/platea.webp" alt="la locandina ufficiale della rassegna" width="934" height="1320" data-photo="rassegna" loading="lazy"><span class="frame-zoom" aria-hidden="true"></span></a></figure></div></div></section><section class="home-paths"><div class="shell"><div class="heading-line" data-reveal><h2>Vivere <em>il teatro</em></h2></div><div class="path-grid"><a class="path-card" href="laboratori.html" data-reveal><img src="media/galleria-1.webp" width="1600" height="1064" alt="" loading="lazy"><span><strong>Laboratori</strong><small>Recitazione, movimento e dizione</small><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></span></a><a class="path-card" href="storia.html" data-reveal><img src="media/dietro-le-quinte.webp" width="1103" height="1161" alt="" loading="lazy"><span><strong>La compagnia</strong><small>La storia e le persone</small><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></span></a><a class="path-card" href="galleria.html" data-reveal><img src="media/galleria-3.webp" width="2048" height="1363" alt="" loading="lazy"><span><strong>Galleria</strong><small>Fotografie di scena</small><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></span></a></div></div></section><section class="news-on-home" id="notizie"><div class="shell"><div class="heading-line" data-reveal><h2>Dal <em>teatro</em></h2><a class="button button-ink" href="notizie.html">Tutte le notizie <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div><div class="entry-grid" data-cms-list="home" aria-live="polite"></div></div></section><div data-home-sections></div><section class="visit-strip"><div class="shell visit-grid"><div><h2>Vieni al <em>Diana</em></h2><address><strong>Teatro Comunale Diana</strong><br>Piazza Luigi Guerritore 17<br>84014 Nocera Inferiore (SA)</address></div><a class="button button-ivory" href="contatti.html">Contatti e indicazioni <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div></section>
+</main>
+<footer class="site-footer"><div class="shell footer-main"><div><a href="index.html" aria-label="Artenauta Teatro"><img class="footer-logo" src="media/logo.png" alt="Artenauta Teatro" width="115" height="74"></a><p>Teatro Comunale Diana<br>Piazza Luigi Guerritore 17<br>84014 Nocera Inferiore (SA)</p></div><div><h2>Esplora</h2><a href="rassegna.html">Rassegna</a><a href="laboratori.html">Laboratori</a><a href="storia.html">Storia</a><a href="staff.html">Staff</a></div><div><h2>Dal teatro</h2><a href="notizie.html">Notizie</a><a href="rassegna-stampa.html">Rassegna stampa</a><a href="galleria.html">Galleria</a><a href="contatti.html">Contatti</a></div><div><h2>Seguici</h2><div class="footer-social"><a href="https://www.instagram.com/artenauta_teatro/"><img src="media/instagram.svg" alt="" width="20" height="20">Instagram</a><a href="https://www.facebook.com/artenauta.teatro"><img src="media/facebook.svg" alt="" width="20" height="20">Facebook</a><a href="https://www.youtube.com/@artenauta_teatro6580"><img src="media/youtube.svg" alt="" width="20" height="20">YouTube</a></div></div></div><div class="shell footer-base"><a href="privacy.html">Privacy</a><a href="redazione.html">Area redazione</a><a class="credit" href="https://marcoamantea.it/">Sito interamente realizzato da <strong>Marco Amantea · Web Developer</strong></a></div></footer>
+<dialog class="news-dialog" data-feature aria-labelledby="titolo-notizia"><article><button type="button" class="news-close" data-feature-close aria-label="Chiudi notizia">×</button><div class="feature-layout"><img class="feature-cover" alt="" hidden><div class="news-content"><p class="eyebrow">In evidenza</p><h2 id="titolo-notizia"></h2><p class="news-text"></p><a class="button button-paper" data-feature-link hidden></a></div></div></article></dialog>
+<dialog class="lightbox" aria-label="Ingrandimento immagine"><div class="lightbox-bar"><button type="button" data-poster-zoom aria-pressed="false" hidden>Ingrandisci</button><button type="button" data-close aria-label="Chiudi immagine">×</button></div><div class="lightbox-viewport"><figure><img alt=""><figcaption></figcaption></figure></div><div class="lightbox-bar controls"><button type="button" data-prev aria-label="Foto precedente">‹</button><output aria-live="polite"></output><button type="button" data-next aria-label="Foto successiva">›</button></div></dialog>
 </body>
 </html>

@@ -9,7 +9,8 @@ const types = {'.xml':'application/xml; charset=utf-8','.txt':'text/plain; chars
 createServer(async (request, response) => {
   try {
     const pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
-    const file = resolve(root, '.' + (pathname === '/' ? '/index.html' : pathname));
+    const routed = /^\/(?:notizie|stampa|album|sezioni)\/[a-z0-9-]+\/?$/.test(pathname);
+    const file = resolve(root, '.' + (routed ? '/dist/pagina.html' : pathname === '/' ? '/index.html' : pathname));
     const type = types[extname(file)];
     if (!type || !file.startsWith(resolve(root) + sep)) {
       response.writeHead(404).end();

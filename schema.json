@@ -1,0 +1,47 @@
+{
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://artenautateatro.it/#website",
+        "url": "https://artenautateatro.it/",
+        "name": "Artenauta Teatro",
+        "inLanguage": "it-IT",
+        "publisher": {
+          "@id": "https://artenautateatro.it/#compagnia-artenauta"
+        }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://artenautateatro.it/#compagnia-artenauta",
+        "name": "Artenauta Teatro",
+        "legalName": "Associazione Artenauta Teatro APS",
+        "url": "https://artenautateatro.it/",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://artenautateatro.it/media/apple-touch-icon.png",
+          "width": 180,
+          "height": 180
+        },
+        "email": "infoartenautateatro@gmail.com",
+        "telephone": "+39 339 421 2114",
+        "sameAs": [
+          "https://www.facebook.com/artenauta.teatro",
+          "https://www.instagram.com/artenauta_teatro/",
+          "https://www.youtube.com/@artenauta_teatro6580"
+        ],
+        "location": {
+          "@type": "Place",
+          "name": "Teatro Comunale Diana",
+          "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "Piazza Luigi Guerritore 17",
+            "addressLocality": "Nocera Inferiore",
+            "addressRegion": "SA",
+            "postalCode": "84014",
+            "addressCountry": "IT"
+          }
+        }
+      }
+    ]
+  }
