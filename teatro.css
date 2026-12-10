@@ -35,7 +35,8 @@
 .teatro-site h3 { font-size:clamp(2.05rem,3.8vw,3.45rem); }
 .teatro-site .eyebrow { font-size:.75rem; letter-spacing:.13em; color:#f4b39e; }
 .stage-hero { position:relative; isolation:isolate; display:grid; grid-template-columns:minmax(0,1fr); overflow:hidden; min-height:calc(100vh - var(--masthead-height)); min-height:calc(100dvh - var(--masthead-height)); background:#10131a; }
-.stage-hero > [data-page-cover] { display:contents; }
+.stage-hero > [data-page-cover],.stage-hero [data-cover-default] { display:contents; }
+[data-cover-pending] :is([data-cover-default],[data-cover-credit]) { visibility:hidden; }
 .stage-photo { position:absolute; inset:0; z-index:-2; width:100%; height:100%; object-fit:cover; object-position:var(--cover-desktop,50% 44%); }
 .stage-hero::before { content:''; position:absolute; z-index:-1; inset:0; background:linear-gradient(90deg,transparent 11%,#14101828 42%,#170e17e6 66%,#160d16 100%),linear-gradient(0deg,#150e15 0%,transparent 35%); }
 .stage-light { position:absolute; inset:0; pointer-events:none; background:radial-gradient(ellipse at 37% 35%,#d19c652b,transparent 55%); opacity:.63; }
@@ -49,16 +50,14 @@
 .feature-shortcut { position:absolute; right:var(--pad); bottom:13px; z-index:2; padding:7px 10px; min-height:40px; color:#ffccb7; border:1px solid #e3b2a072; background:#1b1020b8; font-size:.84rem; cursor:pointer; }
 .feature-shortcut:hover { background:#7b2b45; }
 @media (prefers-reduced-motion:no-preference) {
- .stage-photo { animation:scena-in 5.2s cubic-bezier(.17,.8,.25,1) both; }
- .stage-light { animation:luce-di-scena 2.8s .18s cubic-bezier(.16,1,.3,1) both; }
- .stage-copy > * { animation:stage-copy .75s cubic-bezier(.16,1,.3,1) both; }
- html[data-intro] .stage-copy { --intro-delay:.38s; }
+ .stage-light { animation:luce-di-scena 1.1s .08s cubic-bezier(.16,1,.3,1) both; }
+ .stage-copy > * { animation:stage-copy .52s cubic-bezier(.16,1,.3,1) both; }
+ html[data-intro] .stage-copy { --intro-delay:.17s; }
  .stage-copy > :nth-child(1) { animation-delay:var(--intro-delay,0s); }
  .stage-copy > :nth-child(2) { animation-delay:calc(var(--intro-delay,0s) + .11s); }
  .stage-copy > :nth-child(3) { animation-delay:calc(var(--intro-delay,0s) + .23s); }
  .stage-copy > :nth-child(4) { animation-delay:calc(var(--intro-delay,0s) + .32s); }
 }
-@keyframes scena-in { from { transform:scale(1.048); } to { transform:none; } }
 @keyframes luce-di-scena {
   0% { opacity:.15; transform:translateX(-4%); }
   52% { opacity:.88; }
@@ -90,6 +89,27 @@
   .next-ticket-date { grid-row:1 / 3; min-height:74px; }
   .next-ticket .button { margin-right:0; }
   .next-ticket-links { grid-column:2; flex-flow:row wrap; }
+}
+@supports (content-visibility:auto) {
+  body[data-page=index] :is(.home-paths,.news-on-home,.tour-teaser,.visit-strip) {
+    content-visibility:auto;
+    contain-intrinsic-block-size:auto 440px;
+  }
+}
+.tour-teaser { background:#221118; color:#f9eee2; padding:clamp(2rem,5vw,4.6rem) 0; }
+.tour-teaser-inner { display:grid; grid-template-columns:1fr .95fr; align-items:center; gap:clamp(1.5rem,5vw,6rem); }
+.tour-teaser-inner img { width:100%; aspect-ratio:2/1; object-fit:cover; object-position:50% 40%; border:1px solid #ba796e69; }
+.teatro-site .tour-teaser h2 { font:400 clamp(2.65rem,6vw,5.25rem)/.96 var(--serif); margin:.5rem 0 .8rem; }
+.tour-teaser h2 em { color:#f7b19e; }
+.teatro-site .tour-teaser .eyebrow { color:#f2b59b; }
+.tour-teaser p:not(.eyebrow) { max-width:32rem; margin-bottom:1.2rem; color:#eccebf; }
+.tour-teaser .button svg { width:1.25rem; flex:none; }
+@media (max-width:780px) {
+  .tour-teaser-inner { gap:1.15rem; }
+}
+@media (max-width:540px) {
+  .tour-teaser-inner { grid-template-columns:1fr; }
+  .tour-teaser-inner img { aspect-ratio:2.5/1; }
 }
 .teatro-site .feature-programme,.teatro-site .paper-block,.news-on-home { background:var(--theatre-paper); color:var(--theatre-ink); padding-block:clamp(45px,7vw,100px); }
 .feature-programme .eyebrow,.paper-block .eyebrow,.news-on-home .eyebrow { color:#7c2d40; }
@@ -297,7 +317,7 @@
 .footer-base { display:flex; justify-content:space-between; align-items:center; gap:12px 24px; padding-top:14px; border-top:1px solid #bd8a784d; }
 .footer-legal { display:flex; flex-wrap:wrap; gap:8px 16px; font-size:.82rem; }
 .footer-legal a { display:flex; align-items:center; min-height:44px; }
-.credit { display:flex; align-items:center; justify-content:space-between; gap:13px; padding:10px 13px; border:1px solid #d59a87; background:#3a202a; color:#f3beaa; font-size:.71rem; transition:background .22s,border-color .22s; }
+.credit { display:flex; align-items:center; justify-content:space-between; gap:13px; padding:10px 13px; border:1px solid #d59a87; background:#3a202a; color:#f3beaa; font-size:.71rem; }
 .credit strong { display:block; color:#fff1e0; font-size:1.04rem; letter-spacing:.005em; }
 .credit small { color:#f2c4b5; font-weight:550; font-size:.74rem; margin-inline-start:3px; }
 .credit svg { width:19px; height:19px; flex:none; transform:rotate(-35deg); transition:translate .22s; }

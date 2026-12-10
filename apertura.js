@@ -1,5 +1,12 @@
 (() => {
   const root = document.documentElement;
+  try { if (sessionStorage.getItem('artenauta:home-cover') === 'personalizzata') root.dataset.coverPending = ''; } catch {}
+  const styles = document.querySelector('[data-home-css]');
+  if (styles) {
+    const apply = () => { styles.media = 'all'; };
+    if (styles.sheet) apply();
+    else styles.addEventListener('load', apply, {once:true});
+  }
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const home = () => !location.hash || location.hash === '#inizio';
 

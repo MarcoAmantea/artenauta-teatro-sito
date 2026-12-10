@@ -357,7 +357,7 @@
     Promise.resolve(window.artenautaApertura).then(skipped=>{
       if(skipped||scrollY>100||document.querySelector('.site-header[data-open=true]'))return;
       try{if(sessionStorage.getItem(once))return;sessionStorage.setItem(once,'1');}catch{}
-      setTimeout(()=>{if(scrollY<=100&&!document.querySelector('.site-header[data-open=true], dialog[open]'))open();},650);
+      setTimeout(()=>{if(scrollY<=100&&!document.querySelector('.site-header[data-open=true], dialog[open]'))open();},160);
     });
   }
 

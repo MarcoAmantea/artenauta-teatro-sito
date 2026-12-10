@@ -24,7 +24,7 @@
     const signal=AbortSignal.timeout(6500);
     while(!signal.aborted){
       const response=await fetch(start+':runQuery'+queryKey,{
-        method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery}),cache:'no-store',signal,
+        method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery}),cache:'no-store',priority:'low',signal,
       });
       if(!response.ok)throw Error('Cartellone non disponibile');
       const docs=(await response.json()).flatMap(row=>row.document?[row.document]:[]);
@@ -36,7 +36,7 @@
         if(!title||!id||fields.attivo?.booleanValue===false||!(time>Date.now()))continue;
         let closed=fields.prenotazioniChiuse?.booleanValue===true||fields.seatMapKey?.stringValue!=='diana-official';
         if(!closed&&fields.modalitaCassa?.stringValue==='solo-online'){
-          const availability=await fetch(start+'/showAvailability/'+encodeURIComponent(id)+queryKey,{signal,cache:'no-store'}).catch(()=>null);
+          const availability=await fetch(start+'/showAvailability/'+encodeURIComponent(id)+queryKey,{signal,cache:'no-store',priority:'low'}).catch(()=>null);
           const data=availability?.ok?await availability.json().catch(()=>null):null;
           closed=data?.fields?.onlineBookingClosed?.booleanValue===true;
         }

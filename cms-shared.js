@@ -231,10 +231,10 @@
     });
   }
   const database=config.projectId?'https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(config.projectId)+'/databases/(default)/documents/':'';
-  async function requestDocument(path,timeout=6500) {
+  async function requestDocument(path,timeout=6500,priority='auto') {
     if(!database)throw Error('Configurazione Firebase assente.');
     const address=database+path+'?key='+encodeURIComponent(config.apiKey||'');
-    const response=await fetch(address,{signal:AbortSignal.timeout(timeout)});
+    const response=await fetch(address,{signal:AbortSignal.timeout(timeout),priority});
     if(response.status===404)return null;
     if(!response.ok)throw Error('Firebase non disponibile ('+response.status+').');
     return (await response.json()).fields||null;
@@ -250,7 +250,8 @@
     publishedRequest ||= (async()=>{
       try{
         const early=window.artenautaPubblicazioneIniziale;
-        const result=early?await early:{fields:await requestDocument('editoriale/public',8500)};
+        const priority=document.body?.dataset.page==='index'?'low':'auto';
+        const result=early?await early:{fields:await requestDocument('editoriale/public',8500,priority)};
         if(!result)throw Error('Pubblicazione non disponibile.');
         const fields=result.fields;
         if(!fields){

@@ -1,5 +1,5 @@
 import { mkdir, cp, copyFile, readFile, readdir, writeFile } from 'node:fs/promises';
-import { homeStyle, publicPages, renderPage, searchIndex } from './pagine.mjs';
+import { homeHeaders, homeStyle, publicPages, renderPage, searchIndex } from './pagine.mjs';
 
 const root = new URL('./',import.meta.url);
 const dist = new URL('dist/',root);
@@ -16,6 +16,7 @@ for(const page of publicPages) {
   await writeFile(new URL(page,root),renderPage(key));
   await writeFile(new URL(page,dist),renderPage(key,{hosted:true}));
 }
+await writeFile(new URL('_headers',dist),homeHeaders(await readFile(new URL('index.html',dist),'utf8')));
 for (const name of [...staticPages,...assets]) await copyFile(new URL(name,root),new URL(name,dist));
 
 await mkdir(new URL('media/',dist),{recursive:true});

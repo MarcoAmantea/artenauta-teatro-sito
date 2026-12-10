@@ -1,4 +1,5 @@
 import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 import {tourTeaser} from './diana.mjs';
 import {salaPage,saleList} from './programma-di-sala.mjs';
 import {servicePages, serviceKeys} from './esperienze.mjs';
@@ -24,7 +25,7 @@ const homeCritical = [...homeSource.matchAll(/\/\* home:critical \*\/([\s\S]*?)\
 const homeLink = '<link rel="stylesheet" href="home.css"';
 const homeStyles = [
   '<style>'+homeCritical+'</style>',
-  homeLink+' media="print" onload="this.media=\'all\'">',
+  homeLink+' media="print" data-home-css>',
   '<noscript>'+homeLink+'></noscript>',
 ];
 // Il CSS caricato in un secondo momento non registra nuovamente i font.
@@ -44,11 +45,12 @@ function link(key,label,current) {
 }
 
 const imageWidths = {
-  'logo.png':[160,224,360],
-  'platea.webp':[150,340,576,934],
+  'marchio.webp':[128,160,192,224,288,320],
+  'platea.webp':[150,340,352,576,934],
   'galleria-1.webp':[384,640,960],
   'galleria-3.webp':[256,448,768],
-  'dietro-le-quinte.webp':[256,336,768],
+  'dietro-le-quinte.webp':[256,336,384,768],
+  'galleria-2.webp':[1000,1360,1600],
 };
 const imageDimensions = {
   'hero.webp':[1065,673], 'platea.webp':[934,1320], 'laboratorio.webp':[928,1152],
@@ -63,8 +65,8 @@ function responsive(file,sizes) {
     'media/'+(width===imageDimensions[file]?.[0]?file:variant(file,width))+' '+width+'w');
   return ' srcset="'+srcset.join(', ')+'" sizes="'+sizes+'"';
 }
-const logo = (sizes,attrs) => '<img src="media/logo-160w.webp"'+responsive('logo.png',sizes)+
-  ' width="1065" height="673"'+attrs+'>';
+const logo = (sizes,attrs) => '<img src="media/marchio-160w.webp"'+responsive('marchio.webp',sizes)+
+  ' width="160" height="100"'+attrs+'>';
 
 function header(current) {
   const links=nav.map(([key,label,children])=>children
@@ -98,7 +100,7 @@ function frame(file,alt,{photo,mode='single',caption,wide=false}={}) {
 }
 
 const lightbox = '<dialog class="lightbox" aria-label="Ingrandimento immagine"><div class="lightbox-bar"><button type="button" data-poster-zoom aria-pressed="false" hidden>Ingrandisci</button><button type="button" data-close aria-label="Chiudi immagine">×</button></div><div class="lightbox-viewport"><figure><img alt=""><figcaption></figcaption></figure></div><div class="lightbox-bar controls"><button type="button" data-prev aria-label="Foto precedente">‹</button><output aria-live="polite"></output><button type="button" data-next aria-label="Foto successiva">›</button></div></dialog>';
-const curtain = '<div class="curtain"><div class="curtain-leaf curtain-left" aria-hidden="true"></div><div class="curtain-leaf curtain-right" aria-hidden="true"></div>'+logo('clamp(125px,14vw,200px)',' class="curtain-mark" alt="" fetchpriority="low" decoding="async"')+'<button class="curtain-skip" type="button" data-skip-intro>Salta l’apertura</button></div>';
+const curtain = '<div class="curtain"><div class="curtain-leaf curtain-left" aria-hidden="true"></div><div class="curtain-leaf curtain-right" aria-hidden="true"></div>'+logo('(max-width:892px) 125px, (max-width:1428px) 14vw, 200px',' class="curtain-mark" alt="" fetchpriority="low" decoding="async"')+'<button class="curtain-skip" type="button" data-skip-intro>Salta l’apertura</button></div>';
 const newsModal = '<dialog class="news-dialog" data-feature aria-labelledby="titolo-notizia"><article><button type="button" class="news-close" data-feature-close aria-label="Chiudi notizia">×</button><div class="feature-layout"><img class="feature-cover" alt="" width="934" height="1320" loading="lazy" decoding="async" hidden><div class="news-content"><p class="eyebrow">In evidenza</p><h2 id="titolo-notizia"></h2><p class="news-text"></p><a class="button button-paper" data-feature-link hidden></a></div></div></article></dialog>';
 
 const button = (href,label,kind='paper') => '<a class="button button-'+kind+'" href="'+href+'">'+label+' '+icon+'</a>';
@@ -129,7 +131,7 @@ const pages = {
 index: {
  title:'Artenauta Teatro | Teatro Comunale Diana, Nocera Inferiore',
  desc:'Spettacoli, rassegne e laboratori di Artenauta Teatro al Teatro Comunale Diana di Nocera Inferiore. Scopri il programma e prenota i tuoi posti.',
- body: '<section class="stage-hero" id="inizio"><div data-page-cover><img class="stage-photo" alt="" width="1600" height="1064" fetchpriority="high" hidden><noscript><img class="stage-photo" src="'+homeCover.image+'" alt="" width="1600" height="1064"></noscript></div><div class="stage-light" aria-hidden="true"></div><div class="shell stage-hero-layout"><div class="stage-copy"><p class="eyebrow">Teatro Comunale Diana · Nocera Inferiore</p><h1>Artenauta <em>Teatro</em></h1><p class="stage-lead">Spettacoli, formazione e ricerca scenica.<br>Direzione artistica di Simona Tortora.</p><div class="stage-actions">'+button('rassegna.html','Scopri la rassegna','ivory hero-action')+button(tickets,'Prenota un posto','ghost')+'</div></div></div><span class="stage-credit" data-cover-credit hidden></span><noscript><span class="stage-credit">'+homeCover.credit+'</span></noscript><button type="button" class="feature-shortcut" data-feature-open hidden>In evidenza</button></section>'+
+ body: '<section class="stage-hero" id="inizio"><div data-page-cover><picture data-cover-default><source media="(max-width:700px)" srcset="'+homeCover.mobileImage+'"><img class="stage-photo" src="'+homeCover.image+'"'+responsive(homeCover.image.slice(6),'100vw')+' alt="" width="1600" height="1064" fetchpriority="high"></picture><img class="stage-photo" data-cover-live alt="" hidden></div><div class="stage-light" aria-hidden="true"></div><div class="shell stage-hero-layout"><div class="stage-copy"><p class="eyebrow">Teatro Comunale Diana · Nocera Inferiore</p><h1>Artenauta <em>Teatro</em></h1><p class="stage-lead">Spettacoli, formazione e ricerca scenica.<br>Direzione artistica di Simona Tortora.</p><div class="stage-actions">'+button('rassegna.html','Scopri la rassegna','ivory hero-action')+button(tickets,'Prenota un posto','ghost')+'</div></div></div><span class="stage-credit" data-cover-credit>'+homeCover.credit+'</span><button type="button" class="feature-shortcut" data-feature-open hidden>In evidenza</button></section>'+
  '<section class="next-performance" data-next-performance data-reveal hidden aria-labelledby="titolo-prossimo"><div class="shell next-ticket"><div class="next-ticket-date" aria-hidden="true"><span data-show-day></span><span data-show-month></span></div><div class="next-ticket-copy"><p class="eyebrow">Prossimo al Diana</p><h2 id="titolo-prossimo" data-show-title></h2><p class="next-ticket-meta"><time data-show-date></time><span data-show-status></span></p></div><div class="next-ticket-links"><a class="button button-ivory" data-show-programme>Programma di sala '+icon+'</a><a class="button button-ghost" data-show-link><span>Scegli i posti</span> '+icon+'</a></div></div></section>'+
  '<section class="feature-programme" id="rassegna"><div class="shell programme-editorial"><div class="programme-teaser" data-reveal><p class="eyebrow">XI edizione · Gennaio–Giugno 2027</p><h2>L’essere <i>&amp;</i><br><em>l’umano</em></h2><p>Otto appuntamenti al Diana, dalla prosa al musical. Scopri i titoli, le date e la locandina ufficiale.</p><div class="stage-actions">'+button('rassegna.html','Programma completo','wine')+button(tickets,'Biglietteria','ink')+'</div></div><div class="programme-poster" data-reveal>'+poster()+'</div></div></section>'+
  '<section class="home-paths"><div class="shell"><div class="heading-line" data-reveal><h2>Vivere <em>il teatro</em></h2></div><div class="path-grid"><a class="path-card" href="laboratori.html" data-reveal>'+pathPhoto('galleria-1.webp','(max-width:700px) 88vw, 380px')+'<span><strong>Laboratori</strong><small>Recitazione, movimento e dizione</small>'+icon+'</span></a><a class="path-card" href="storia.html" data-reveal>'+pathPhoto('dietro-le-quinte.webp','(max-width:700px) 43vw, 380px')+'<span><strong>La compagnia</strong><small>La storia e le persone</small>'+icon+'</span></a><a class="path-card" href="galleria.html" data-reveal>'+pathPhoto('galleria-3.webp','(max-width:700px) 43vw, 380px')+'<span><strong>Galleria</strong><small>Fotografie di scena</small>'+icon+'</span></a></div></div></section>'+
@@ -178,6 +180,38 @@ pagina: {title:'Dal teatro | Artenauta Teatro',desc:'Notizie, approfondimenti e 
 
 const videoDialog='<dialog class="video-dialog" data-video-dialog aria-labelledby="video-dialog-title"><div class="video-dialog-bar"><h2 id="video-dialog-title">Video</h2><button class="button button-ghost" type="button" data-video-close>Chiudi</button></div><div data-video-screen></div><p data-video-status role="status" class="service-feedback"></p></dialog>';
 
+const scriptDigest = bytes => 'sha256-'+createHash('sha256').update(bytes).digest('base64');
+
+function authenticateHomeScripts(html) {
+  return html.replace(/<script src="([\w.-]+\.js)" defer>/g, (tag,file) =>
+    tag.replace(' defer>', ' integrity="'+scriptDigest(readFileSync(new URL(file,import.meta.url)))+'" defer>'));
+}
+
+export function homeHeaders(html) {
+  const sources = [...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)].flatMap(([,attributes,body]) => {
+    const integrity=attributes.match(/integrity="(sha256-[^"]+)"/);
+    if(integrity)return ["'"+integrity[1]+"'"];
+    if(!attributes.includes('src=')&&body.trim())return ["'"+scriptDigest(body)+"'"];
+    return [];
+  });
+  const policy=[
+    "default-src 'self'",
+    "script-src "+[...new Set(sources)].join(' ')+" 'strict-dynamic'",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob: https:",
+    "connect-src 'self' https://firestore.googleapis.com",
+    "font-src 'self'",
+    "media-src 'self' blob: https://firebasestorage.googleapis.com",
+    "base-uri 'none'",
+    "object-src 'none'",
+    "frame-ancestors 'self'",
+    "form-action 'self'",
+    "require-trusted-types-for 'script'",
+    "trusted-types 'none'",
+  ].join('; ');
+  return ['/','/index.html'].map(route=>route+'\n  Content-Security-Policy: '+policy+'\n  Cross-Origin-Opener-Policy: same-origin\n').join('\n');
+}
+
 function esc(str='') { return str.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;'); }
 export const publicPages = Object.keys(pages).map(page=>page+'.html');
 export const searchIndex = Object.entries(pages).filter(([key])=>!['pagina','cerca','programma-di-sala'].includes(key)).map(([key,page])=>({
@@ -209,9 +243,9 @@ export function renderPage(key,{hosted=false}={}) {
    '<meta name="twitter:card" content="summary_large_image">',
    '<link rel="icon" type="image/png" sizes="96x96" href="media/favicon.png">',
    '<link rel="apple-touch-icon" sizes="180x180" href="media/apple-touch-icon.png">',
-   editorialBootstrap,
+   ...(key==='index'?[]:[editorialBootstrap]),
    ...fonts.map(font=>'<link rel="preload" href="media/'+font+'.woff2" as="font" type="font/woff2" crossorigin>'),
-   ...((key==='index'||key==='dietro-il-sipario')?['<link rel="stylesheet" href="diana.css">']:[]),
+   ...(key==='dietro-il-sipario'?['<link rel="stylesheet" href="diana.css">']:[]),
    ...(key==='index'?homeStyles:['<link rel="stylesheet" href="stile.css">','<link rel="stylesheet" href="teatro.css">']),
    ...(['rassegna','programma-di-sala'].includes(key)?['<link rel="stylesheet" href="programma-di-sala.css">']:[]),
    ...((serviceKeys.includes(key)||key==='pagina')?['<link rel="stylesheet" href="esperienze.css">']:[]),
@@ -230,6 +264,7 @@ export function renderPage(key,{hosted=false}={}) {
    ...(['rassegna','programma-di-sala'].includes(key)?['<script src="programma-di-sala.js" defer></script>']:[]),
    ...(key==='contatti'?['<script src="contatti.js" defer></script>']:[]),
  ];
- return '<!doctype html>\n<html lang="it">\n<head>\n  '+meta.join('\n  ')+'\n</head>\n<body class="teatro-site" data-page="'+key+'">\n'+(key==='index'?curtain+'\n':'')+'<a href="#contenuto" class="skip">Vai al contenuto</a>\n'+header(key)+'\n<main id="contenuto">\n'+page.body+'\n</main>\n'+footer()+'\n'+(key==='index'?newsModal+'\n':'')+lightbox+'\n'+((key==='video'||key==='pagina'||key==='dietro-il-sipario')?videoDialog+'\n':'')+(key==='index'?'<script>window.artenautaAvviaSipario?.()</script>\n':'')+'</body>\n</html>\n';
+ const html = '<!doctype html>\n<html lang="it">\n<head>\n  '+meta.join('\n  ')+'\n</head>\n<body class="teatro-site" data-page="'+key+'">\n'+(key==='index'?curtain+'\n':'')+'<a href="#contenuto" class="skip">Vai al contenuto</a>\n'+header(key)+'\n<main id="contenuto">\n'+page.body+'\n</main>\n'+footer()+'\n'+(key==='index'?newsModal+'\n':'')+lightbox+'\n'+((key==='video'||key==='pagina'||key==='dietro-il-sipario')?videoDialog+'\n':'')+(key==='index'?'<script>window.artenautaAvviaSipario?.()</script>\n':'')+'</body>\n</html>\n';
+ return key==='index'?authenticateHomeScripts(html):html;
 }
 
