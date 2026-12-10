@@ -60,7 +60,7 @@
     dialog.querySelector('output').textContent = (selected + 1) + ' / ' + photos.length;
   }
 
-  const labels = {poster:'Locandina della rassegna', gallery:'Galleria fotografica', single:'Fotografia'};
+  const labels = {poster:'Locandina della rassegna', programme:'Locandina dello spettacolo', gallery:'Galleria fotografica', single:'Fotografia'};
   document.addEventListener('click', event => {
     if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || dialog.open) return;
     const trigger = event.target.closest('[data-photo-open], [data-gallery]');
@@ -69,10 +69,10 @@
     event.preventDefault();
     const mode = trigger.hasAttribute('data-gallery') ? 'gallery' : trigger.dataset.photoOpen;
     previousFocus = trigger;
-    dialog.dataset.view = mode;
+    dialog.dataset.view = mode === 'programme' ? 'poster' : mode;
     dialog.setAttribute('aria-label', labels[mode] || labels.single);
     controls.hidden = mode !== 'gallery';
-    zoom.hidden = mode !== 'poster' && !trigger.closest('.press-scans');
+    zoom.hidden = !['poster','programme'].includes(mode) && !trigger.closest('.press-scans');
     setZoom(false);
     if (mode === 'gallery') select(galleryPhotos().indexOf(trigger));
     else displayImage(image, trigger.href);

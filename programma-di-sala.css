@@ -1,0 +1,243 @@
+
+.sala-hero,.sala-loading {
+  color:#fbede1;
+  background:#190e17;
+}
+.sala-hero {
+  isolation:isolate;
+  position:relative;
+  overflow:hidden;
+  background:radial-gradient(ellipse at 74% 42%,#682d3b 0,transparent 58%),#190e17;
+}
+.sala-hero::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  background:url("media/velluto-sinistro.webp") left / auto 100% no-repeat;
+  opacity:.18;
+  mask-image:linear-gradient(90deg,#000,transparent 67%);
+  pointer-events:none;
+}
+.sala-hero-shell {
+  display:grid;
+  grid-template-columns:minmax(0,1.35fr) minmax(0,.8fr);
+  align-items:center;
+  gap:clamp(2rem,7vw,7.25rem);
+  padding-block:clamp(2.4rem,6.1vw,6.25rem);
+}
+.sala-heading,.sala-visual,.sala-grid > * { min-width:0; }
+.sala-back,.sala-loading a:not(.button) { color:#f1cebd; text-underline-offset:.2em; }
+.sala-label {
+  margin:1.55rem 0 .53rem;
+  color:#f5bda3;
+  font-size:.78rem;
+  font-weight:750;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+}
+.teatro-site .sala-hero h1 {
+  margin:0;
+  font:400 clamp(3.1rem,6.15vw,7rem)/.87 var(--serif);
+  letter-spacing:-.032em;
+  text-wrap:balance;
+  overflow-wrap:anywhere;
+}
+.sala-subtitle {
+  margin:.95rem 0 0;
+  color:#f2d5cb;
+  font-size:clamp(.94rem,1.4vw,1.2rem);
+  overflow-wrap:anywhere;
+}
+.sala-hero-date,.sala-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.68rem; }
+.sala-hero-date { margin-top:1.5rem; }
+.sala-hero-date time { font-size:.94rem; color:#f6ddd1; }
+.sala-hero-date time::first-letter { text-transform:uppercase; }
+.sala-badge {
+  display:inline-flex;
+  color:#fff1e0;
+  background:#632c3f;
+  border:1px solid #d88a9d;
+  border-radius:2rem;
+  padding:.28rem .7rem;
+  font-size:.75rem;
+  font-weight:750;
+}
+.sala-badge[data-finished="true"] { background:#312831; border-color:#997e8f; }
+.sala-actions { margin-top:1.2rem; }
+.sala-actions .button { min-height:44px; }
+.sala-feedback { margin:.6rem 0 0; color:#fae3d2; font-size:.85rem; }
+.sala-feedback:empty { margin:0; }
+.sala-share-url {
+  color:#281522;
+  background:#f6e5d7;
+  border:2px solid #aa5572;
+  padding:.5rem;
+  width:100%;
+  max-width:32rem;
+  font:inherit;
+}
+.sala-visual { position:relative; justify-self:center; width:100%; max-width:24rem; }
+.sala-figure,.sala-no-poster { margin:0; position:relative; }
+.sala-figure a {
+  display:grid;
+  gap:.25rem;
+  color:#fae8db;
+  background:#24121c;
+  text-decoration:none;
+  padding:clamp(.55rem,1.3vw,.87rem);
+  border:1px solid #e29b9c9b;
+  box-shadow:0 18px 58px #13070dae,0 0 0 .35rem #d1887b26;
+  transform-origin:50% 70%;
+}
+.sala-figure a img {
+  display:block;
+  width:100%;
+  height:clamp(15.2rem,36vw,30rem);
+  border:1px solid #d7ac9a65;
+  object-fit:contain;
+  background:#170d13;
+}
+.sala-figure a span { display:flex; justify-content:space-between; align-items:center; min-height:36px; font-size:.81rem; }
+.sala-figure a b { font-size:1.05rem; }
+.sala-figure a:hover { border-color:#ffceb4; }
+.sala-no-poster {
+  aspect-ratio:3/4;
+  display:grid;
+  place-content:center;
+  justify-items:center;
+  gap:1.4rem;
+  padding:1.15rem;
+  text-align:center;
+  border:double 5px #ad6d78;
+  background:#2f1925;
+  box-shadow:0 18px 58px #13070d61;
+}
+.sala-no-poster[hidden],.sala-hero[hidden],.sala-paper[hidden] { display:none; }
+.sala-no-poster img { max-width:min(100%,13rem); height:auto; }
+.sala-no-poster span { color:#efd3c4; font:.78rem var(--sans); font-weight:700; letter-spacing:.14em; text-transform:uppercase; }
+.sala-loading,.sala-notice { padding-block:clamp(2rem,7vw,7rem); }
+.sala-loading h1 { margin:.6rem 0 1rem; }
+.sala-paper { color:var(--theatre-ink); background:var(--theatre-paper); }
+.sala-index {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:.2rem clamp(.8rem,3vw,2.4rem);
+  border-bottom:1px solid #b682766f;
+  padding-block:.42rem;
+}
+.sala-index a { display:inline-flex; align-items:center; min-height:44px; font-size:.9rem; font-weight:720; text-underline-offset:.26em; }
+.sala-grid {
+  display:grid;
+  grid-template-columns:minmax(0,1.2fr) minmax(0,.85fr);
+  grid-template-areas:'programme performances';
+  gap:clamp(2rem,6vw,6rem);
+  align-items:start;
+  padding-block:clamp(2rem,5vw,5.25rem);
+}
+.sala-editorial { grid-area:programme; }
+.sala-dates { grid-area:performances; }
+.sala-chapter,.sala-dates { scroll-margin-top:6rem; }
+.sala-chapter + .sala-chapter,.sala-venue { margin-top:2rem; border-top:1px solid #b682766f; padding-top:1.3rem; }
+.teatro-site .sala-grid h2 { font:400 clamp(2.1rem,4vw,4rem)/1 var(--serif); margin:0 0 .95rem; }
+.sala-text { font-size:clamp(1.02rem,1.4vw,1.13rem); line-height:1.7; white-space:pre-line; overflow-wrap:anywhere; }
+.sala-text p { margin:0 0 1rem; max-width:65ch; }
+.sala-chapter dl { margin:0; display:grid; gap:.75rem; }
+.sala-chapter dl div { border-left:2px solid #912644; padding:.15rem 0 .15rem .9rem; }
+.sala-chapter dt { font-weight:760; color:#6f2137; margin-bottom:.2rem; }
+.sala-chapter dd { margin:0; white-space:pre-line; overflow-wrap:anywhere; line-height:1.55; }
+.sala-venue .sala-label { margin-top:0; color:#71283b; }
+.sala-venue p:nth-child(2) { font-weight:700; margin:0; }
+.sala-venue a { text-underline-offset:.25em; }
+.sala-dates {
+  background:#fcf1e7;
+  border:1px solid #ac776c90;
+  padding:clamp(1rem,2.8vw,2rem);
+}
+.sala-performances { list-style:none; margin:0; padding:0; }
+.sala-performance {
+  padding:1rem 0;
+  border-top:1px dashed #b88278;
+  overflow-wrap:anywhere;
+}
+.sala-performance time { display:block; font-size:1.14rem; font-weight:720; }
+.sala-performance time::first-letter { text-transform:uppercase; }
+.sala-performance .button { margin-top:.68rem; }
+.sala-rates,.sala-availability { margin:.35rem 0 0; color:#672b3c; font-size:.91rem; }
+.sala-availability { font-weight:690; }
+.sala-performance[data-finished="true"] .sala-availability { color:#614854; }
+.sala-past { padding-top:.7rem; }
+.sala-past summary { cursor:pointer; font-weight:720; min-height:44px; align-content:center; }
+.sala-past[open] summary { margin-bottom:.5rem; }
+.sala-list { margin-top:.9rem; }
+.sala-list ol { list-style:none; padding:0; margin:0; }
+.sala-list-item { border-block-start:1px solid #b6827675; }
+.sala-list-item:last-child { border-block-end:1px solid #b6827675; }
+.sala-list-card {
+  display:grid;
+  grid-template-columns:clamp(3.4rem,7vw,5rem) minmax(0,1fr) max-content;
+  gap:.8rem;
+  align-items:center;
+  padding:.78rem .2rem .78rem 0;
+  text-decoration:none;
+  color:inherit;
+  transition:background .22s,padding .22s;
+}
+.sala-list-card:hover,.sala-list-card:focus-visible { background:#f6ded4; padding-left:.55rem; }
+.sala-list-card:focus-visible,.sala-hero a:focus-visible,.sala-hero button:focus-visible { outline:2px solid #b86a6e; outline-offset:3px; }
+.sala-date-tile {
+  display:grid;
+  justify-items:center;
+  align-content:center;
+  min-height:3.58rem;
+  border-right:1px dashed #b37877;
+  padding:.15rem .25rem;
+  color:#7e253d;
+}
+.sala-date-tile strong { font:400 clamp(1.9rem,4vw,2.9rem)/.86 var(--serif); }
+.sala-date-tile span { text-transform:uppercase; font-weight:760; font-size:.69rem; letter-spacing:.08em; }
+.teatro-site .sala-list-card h3 {
+  font:400 clamp(1.4rem,2.5vw,2.06rem)/1 var(--serif);
+  margin:0;
+  overflow-wrap:anywhere;
+}
+.sala-list-meta { margin:.33rem 0 0; font-size:.82rem; color:#67414d; }
+.sala-list-read {
+  display:inline-flex;
+  align-items:center;
+  gap:.37rem;
+  color:#682238;
+  font-size:.82rem;
+  font-weight:740;
+}
+.sala-list-read b { font-size:1.08rem; transition:transform .22s; }
+.sala-list-card:hover .sala-list-read b { transform:translate(2px,-2px); }
+.sala-poster-caption { color:#693445; font-size:.85rem; margin:.6rem 0 0; }
+@media (max-width:880px) {
+  .sala-list-card { grid-template-columns:3.65rem minmax(0,1fr); column-gap:.65rem; row-gap:.23rem; }
+  .sala-date-tile { grid-row:1 / 3; }
+  .sala-list-read { grid-column:2; }
+}
+@media (max-width:680px) {
+  .sala-hero-shell { grid-template-columns:minmax(0,1fr); gap:1.45rem; padding-block:1.8rem 2rem; }
+  .teatro-site .sala-hero h1 { font-size:clamp(2.7rem,10vw,4.6rem); line-height:.92; }
+  .sala-visual { justify-self:start; width:min(100%,18rem); }
+  .sala-figure a img { height:clamp(12rem,63vw,21rem); }
+  .sala-no-poster { aspect-ratio:16/9; width:min(100%,16rem); gap:.62rem; }
+  .sala-no-poster img { max-width:min(100%,8.5rem); }
+  .sala-label { margin-top:1.1rem; }
+  .sala-hero-date { margin-top:1.05rem; }
+  .sala-grid { grid-template-columns:minmax(0,1fr); grid-template-areas:'performances' 'programme'; gap:1.35rem; }
+  .sala-chapter + .sala-chapter,.sala-venue { margin-top:1.4rem; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .sala-hero:not([hidden]) .sala-heading { animation:sala-arrival .68s cubic-bezier(.16,1,.3,1) both; }
+  .sala-hero:not([hidden]) .sala-visual { animation:sala-poster .78s .06s cubic-bezier(.16,1,.3,1) both; }
+  .sala-list-item { animation:sala-arrival .5s var(--sala-delay,0ms) cubic-bezier(.16,1,.3,1) both; }
+  @keyframes sala-arrival { from { opacity:0; transform:translateY(.82rem); } to { opacity:1; transform:none; } }
+  @keyframes sala-poster { from { opacity:0; transform:translateY(.9rem) rotate(2deg) scale(.978); } to { opacity:1; transform:none; } }
+}
+@media (prefers-reduced-motion:reduce) {
+  .sala-list-card,.sala-list-read b { transition:none; }
+}

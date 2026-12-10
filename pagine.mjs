@@ -1,5 +1,6 @@
 import {readFileSync} from 'node:fs';
 import {tourTeaser} from './diana.mjs';
+import {salaPage,saleList} from './programma-di-sala.mjs';
 import {servicePages, serviceKeys} from './esperienze.mjs';
 import {coverPages, pageIntro} from './intestazione.mjs';
 import {editorialBootstrap} from './caricamento-editoriale.mjs';
@@ -8,7 +9,6 @@ const read = file => readFileSync(new URL(file,import.meta.url), 'utf8').replace
 const site = 'https://artenautateatro.it';
 const tickets = 'https://botteghino.artenautateatro.it/';
 const image = site + '/media/social-preview.jpg';
-const schedule = read('edizione.html');
 const courses = read('corsi.html');
 const contact = read('modulo.html');
 const history = read('storia-contenuto.html');
@@ -125,11 +125,12 @@ const profileDialog = '<dialog class="profile-dialog" data-profile aria-labelled
 
 const pages = {
 ...servicePages,
+'programma-di-sala':salaPage,
 index: {
  title:'Artenauta Teatro | Teatro Comunale Diana, Nocera Inferiore',
  desc:'Spettacoli, rassegne e laboratori di Artenauta Teatro al Teatro Comunale Diana di Nocera Inferiore. Scopri il programma e prenota i tuoi posti.',
  body: '<section class="stage-hero" id="inizio"><div data-page-cover><img class="stage-photo" alt="" width="1600" height="1064" fetchpriority="high" hidden><noscript><img class="stage-photo" src="'+homeCover.image+'" alt="" width="1600" height="1064"></noscript></div><div class="stage-light" aria-hidden="true"></div><div class="shell stage-hero-layout"><div class="stage-copy"><p class="eyebrow">Teatro Comunale Diana · Nocera Inferiore</p><h1>Artenauta <em>Teatro</em></h1><p class="stage-lead">Spettacoli, formazione e ricerca scenica.<br>Direzione artistica di Simona Tortora.</p><div class="stage-actions">'+button('rassegna.html','Scopri la rassegna','ivory hero-action')+button(tickets,'Prenota un posto','ghost')+'</div></div></div><span class="stage-credit" data-cover-credit hidden></span><noscript><span class="stage-credit">'+homeCover.credit+'</span></noscript><button type="button" class="feature-shortcut" data-feature-open hidden>In evidenza</button></section>'+
- '<section class="next-performance" data-next-performance data-reveal hidden aria-labelledby="titolo-prossimo"><div class="shell next-ticket"><div class="next-ticket-date" aria-hidden="true"><span data-show-day></span><span data-show-month></span></div><div class="next-ticket-copy"><p class="eyebrow">Prossimo al Diana</p><h2 id="titolo-prossimo" data-show-title></h2><p class="next-ticket-meta"><time data-show-date></time><span data-show-status></span></p></div><a class="button button-ivory" data-show-link><span>Scegli i posti</span> '+icon+'</a></div></section>'+
+ '<section class="next-performance" data-next-performance data-reveal hidden aria-labelledby="titolo-prossimo"><div class="shell next-ticket"><div class="next-ticket-date" aria-hidden="true"><span data-show-day></span><span data-show-month></span></div><div class="next-ticket-copy"><p class="eyebrow">Prossimo al Diana</p><h2 id="titolo-prossimo" data-show-title></h2><p class="next-ticket-meta"><time data-show-date></time><span data-show-status></span></p></div><div class="next-ticket-links"><a class="button button-ivory" data-show-programme>Programma di sala '+icon+'</a><a class="button button-ghost" data-show-link><span>Scegli i posti</span> '+icon+'</a></div></div></section>'+
  '<section class="feature-programme" id="rassegna"><div class="shell programme-editorial"><div class="programme-teaser" data-reveal><p class="eyebrow">XI edizione · Gennaio–Giugno 2027</p><h2>L’essere <i>&amp;</i><br><em>l’umano</em></h2><p>Otto appuntamenti al Diana, dalla prosa al musical. Scopri i titoli, le date e la locandina ufficiale.</p><div class="stage-actions">'+button('rassegna.html','Programma completo','wine')+button(tickets,'Biglietteria','ink')+'</div></div><div class="programme-poster" data-reveal>'+poster()+'</div></div></section>'+
  '<section class="home-paths"><div class="shell"><div class="heading-line" data-reveal><h2>Vivere <em>il teatro</em></h2></div><div class="path-grid"><a class="path-card" href="laboratori.html" data-reveal>'+pathPhoto('galleria-1.webp','(max-width:700px) 88vw, 380px')+'<span><strong>Laboratori</strong><small>Recitazione, movimento e dizione</small>'+icon+'</span></a><a class="path-card" href="storia.html" data-reveal>'+pathPhoto('dietro-le-quinte.webp','(max-width:700px) 43vw, 380px')+'<span><strong>La compagnia</strong><small>La storia e le persone</small>'+icon+'</span></a><a class="path-card" href="galleria.html" data-reveal>'+pathPhoto('galleria-3.webp','(max-width:700px) 43vw, 380px')+'<span><strong>Galleria</strong><small>Fotografie di scena</small>'+icon+'</span></a></div></div></section>'+
  '<section class="news-on-home" id="notizie"><div class="shell"><div class="heading-line" data-reveal><h2>Dal <em>teatro</em></h2>'+button('notizie.html','Tutte le notizie','ink')+'</div>'+newsList('home')+'</div></section><div data-home-sections></div>'+
@@ -139,7 +140,7 @@ index: {
 rassegna: {title:'L’essere e l’umano · Rassegna teatrale | Artenauta Teatro',
  desc:'Programma, date e locandina dell’undicesima edizione di L’essere e l’umano, rassegna di Artenauta al Teatro Comunale Diana di Nocera Inferiore.',
  body:pageIntro('L’essere &amp; <em>l’umano</em>','Otto appuntamenti al Teatro Comunale Diana da gennaio a giugno 2027.',{eyebrow:'Rassegna teatrale · XI edizione'})+
- '<section class="paper-block"><div class="shell schedule-layout"><div><h2>Il programma</h2>'+schedule+button(tickets,'Apri la biglietteria','wine')+'</div><div class="programme-poster">'+poster()+'</div></div></section>'},
+ '<section class="paper-block"><div class="shell schedule-layout"><div><h2>Spettacoli in programma</h2>'+saleList+button(tickets,'Apri la biglietteria','wine')+'</div><div class="programme-poster">'+poster()+'<p class="sala-poster-caption">Locandina ufficiale della stagione · XI edizione</p></div></div></section>'},
 laboratori: {title:'Laboratori teatrali a Nocera Inferiore | Artenauta Teatro',
  desc:'Laboratori di teatro per bambini, ragazzi e adulti al Teatro Comunale Diana di Nocera Inferiore. Scopri i percorsi di recitazione e dizione.',
  body:pageIntro('Laboratori <em>teatrali</em>','Recitazione, movimento e dizione per bambini, ragazzi e adulti al Teatro Comunale Diana.',{
@@ -179,7 +180,7 @@ const videoDialog='<dialog class="video-dialog" data-video-dialog aria-labelledb
 
 function esc(str='') { return str.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;'); }
 export const publicPages = Object.keys(pages).map(page=>page+'.html');
-export const searchIndex = Object.entries(pages).filter(([key])=>!['pagina','cerca'].includes(key)).map(([key,page])=>({
+export const searchIndex = Object.entries(pages).filter(([key])=>!['pagina','cerca','programma-di-sala'].includes(key)).map(([key,page])=>({
   href:key==='index'?'index.html':key+'.html', title:page.title.split(' | ')[0], description:page.desc,
   body:page.body.replace(/<[^>]*>/g,' ').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim(),
 }));
@@ -189,9 +190,10 @@ export function renderPage(key,{hosted=false}={}) {
  const url=site+(key==='index'?'/':'/'+key+'.html');
  const meta=[
    '<meta charset="utf-8">',
-   ...(hosted&&page.dynamic?['<base href="/">']:[]),
+   ...(hosted&&key==='pagina'?['<base href="/">']:[]),
    '<meta name="viewport" content="width=device-width, initial-scale=1">',
    '<meta name="theme-color" content="#181015">',
+   ...(key==='programma-di-sala'?['<meta name="robots" content="noindex,follow">']:[]),
    '<title>'+esc(page.title)+'</title>',
    '<meta name="description" content="'+esc(page.desc)+'">',
    ...(page.dynamic?[]:['<link rel="canonical" href="'+url+'">','<meta property="og:url" content="'+url+'">']),
@@ -211,6 +213,7 @@ export function renderPage(key,{hosted=false}={}) {
    ...fonts.map(font=>'<link rel="preload" href="media/'+font+'.woff2" as="font" type="font/woff2" crossorigin>'),
    ...((key==='index'||key==='dietro-il-sipario')?['<link rel="stylesheet" href="diana.css">']:[]),
    ...(key==='index'?homeStyles:['<link rel="stylesheet" href="stile.css">','<link rel="stylesheet" href="teatro.css">']),
+   ...(['rassegna','programma-di-sala'].includes(key)?['<link rel="stylesheet" href="programma-di-sala.css">']:[]),
    ...((serviceKeys.includes(key)||key==='pagina')?['<link rel="stylesheet" href="esperienze.css">']:[]),
    ...(key==='index'?['<script>'+entranceScript+'</script>','<script type="application/ld+json">'+schema+'</script>']:[]),
    '<script src="foto.js" defer></script>',
@@ -224,6 +227,7 @@ export function renderPage(key,{hosted=false}={}) {
    '<script src="editoriale.js" defer></script>',
    ...(key==='index'?['<script src="prossimo-spettacolo.js" defer></script>']:[]),
    ...((serviceKeys.includes(key)||key==='pagina')?['<script src="esperienze.js" defer></script>']:[]),
+   ...(['rassegna','programma-di-sala'].includes(key)?['<script src="programma-di-sala.js" defer></script>']:[]),
    ...(key==='contatti'?['<script src="contatti.js" defer></script>']:[]),
  ];
  return '<!doctype html>\n<html lang="it">\n<head>\n  '+meta.join('\n  ')+'\n</head>\n<body class="teatro-site" data-page="'+key+'">\n'+(key==='index'?curtain+'\n':'')+'<a href="#contenuto" class="skip">Vai al contenuto</a>\n'+header(key)+'\n<main id="contenuto">\n'+page.body+'\n</main>\n'+footer()+'\n'+(key==='index'?newsModal+'\n':'')+lightbox+'\n'+((key==='video'||key==='pagina'||key==='dietro-il-sipario')?videoDialog+'\n':'')+(key==='index'?'<script>window.artenautaAvviaSipario?.()</script>\n':'')+'</body>\n</html>\n';

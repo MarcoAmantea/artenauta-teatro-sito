@@ -84,10 +84,12 @@
 .next-ticket-meta time::first-letter { text-transform:uppercase; }
 .next-ticket-meta span:not(:empty) { color:#ffd0a6; font-weight:650; }
 .next-ticket .button { margin-right:12px; }
+.next-ticket-links { display:flex; flex-direction:column; gap:.55rem; align-items:start; }
 @media (max-width:680px) {
   .next-ticket { grid-template-columns:62px minmax(0,1fr); align-items:start; gap:11px 13px; }
   .next-ticket-date { grid-row:1 / 3; min-height:74px; }
-  .next-ticket .button { grid-column:2; margin-right:0; }
+  .next-ticket .button { margin-right:0; }
+  .next-ticket-links { grid-column:2; flex-flow:row wrap; }
 }
 .teatro-site .feature-programme,.teatro-site .paper-block,.news-on-home { background:var(--theatre-paper); color:var(--theatre-ink); padding-block:clamp(45px,7vw,100px); }
 .feature-programme .eyebrow,.paper-block .eyebrow,.news-on-home .eyebrow { color:#7c2d40; }

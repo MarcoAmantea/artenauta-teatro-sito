@@ -3,7 +3,7 @@ import { homeStyle, publicPages, renderPage, searchIndex } from './pagine.mjs';
 
 const root = new URL('./',import.meta.url);
 const dist = new URL('dist/',root);
-const assets = ['diana.css','esperienze.css','esperienze.js','teatro.css','pannello.css','navigazione.js','immagini.js','foto.js','contenuti.js','contatti.js','cms-config.js','copertine-pagine.js','cms-shared.js','copertina.js','cms-desk.js','editoriale.js','prossimo-spettacolo.js','pannello.js','robots.txt','_redirects'];
+const assets = ['programma-di-sala.js','programma-di-sala.css','diana.css','esperienze.css','esperienze.js','teatro.css','pannello.css','navigazione.js','immagini.js','foto.js','contenuti.js','contatti.js','cms-config.js','copertine-pagine.js','cms-shared.js','copertina.js','cms-desk.js','editoriale.js','prossimo-spettacolo.js','pannello.js','robots.txt','_redirects'];
 const staticPages = ['redazione.html','privacy.html','grazie.html'];
 await mkdir(dist,{recursive:true});
 
@@ -26,7 +26,7 @@ for(const file of await readdir(new URL('media/',root),{withFileTypes:true})) {
 }
 for(const directory of [root,dist]) await writeFile(new URL('indice-ricerca.json',directory),JSON.stringify(searchIndex));
 const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+publicPages
- .filter(page=>page!=='pagina.html')
+ .filter(page=>!['pagina.html','programma-di-sala.html'].includes(page))
  .map(page=>'  <url><loc>https://artenautateatro.it/'+(page==='index.html'?'':page)+'</loc></url>').join('\n')+'\n</urlset>\n';
 for(const directory of [root,dist]) await writeFile(new URL('sitemap.xml',directory),sitemap);
 for(const page of [...publicPages,...staticPages]){

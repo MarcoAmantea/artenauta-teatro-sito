@@ -63,6 +63,7 @@
       field('date').dateTime=show.time.toISOString();
       field('date').textContent=date.format(show.time)+' · '+hour.format(show.time);
       field('status').textContent=show.closed?'Prenotazioni chiuse':'';
+      field('programme').href='programma-di-sala.html?show='+encodeURIComponent(show.id);
       const link=field('link');
       link.href=booking+'/prenota?show='+encodeURIComponent(show.id);
       link.querySelector('span').textContent=show.closed?'Vedi la data':'Apri in biglietteria';
