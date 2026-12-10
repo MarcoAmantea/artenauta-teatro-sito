@@ -10,7 +10,7 @@ createServer(async (request, response) => {
   try {
     const address = new URL(request.url, 'http://localhost');
     const pathname = decodeURIComponent(address.pathname);
-    const routed = /^\/(?:notizie|stampa|album|sezioni|filmati)\/[a-z0-9-]+\/?$/.test(pathname);
+    const routed = /^\/(?:notizie|stampa|album|sezioni|filmati|produzioni)\/[a-z0-9-]+\/?$/.test(pathname);
     const asset = pathname === '/' ? '/index.html' : pathname;
     const builtAsset = routed ? '/pagina.html' : asset;
     const base = routed || asset === '/stile.css' ? resolve(root,'dist') : root;

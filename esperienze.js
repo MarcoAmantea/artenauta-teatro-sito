@@ -1,6 +1,6 @@
 (() => {
   const cms=window.ArtenautaCMS;
-  const types={news:['articoli','Notizia'],press:['articoli','Rassegna stampa'],photo:['media','Foto'],album:['media','Album'],video:['media','Video'],staff:['persone','Staff'],section:['pagine','Approfondimento'],guide:['pagine','Guida'],presskit:['documenti','Materiale stampa']};
+  const types={news:['articoli','Notizia'],press:['articoli','Rassegna stampa'],photo:['media','Foto'],album:['media','Album'],video:['media','Video'],production:['pagine','Spettacolo'],staff:['persone','Staff'],section:['pagine','Approfondimento'],guide:['pagine','Guida'],presskit:['documenti','Materiale stampa']};
   const page=document.body.dataset.page;
   const node=(name,cls,value)=>{const el=document.createElement(name);if(cls)el.className=cls;if(value)el.textContent=value;return el;};
   const button=(label,cls='button-ink')=>{const el=node('button','button '+cls,label);el.type='button';return el;};
@@ -96,6 +96,67 @@
     card.append(copy);
     return card;
   }
+  function archive(data){
+    const grid=document.querySelector('[data-archive-entries]');
+    if(!grid)return;
+    const entries=data.items.filter(item=>item.kind==='production').sort((a,b)=>b.date.localeCompare(a.date)||a.title.localeCompare(b.title,'it'));
+    const controls=document.querySelector('[data-archive-tools]');
+    const status=document.querySelector('[data-archive-status]');
+    const query=controls.querySelector('[data-archive-query]');
+    const year=controls.querySelector('[data-archive-year]');
+    if(!entries.length){
+      status.textContent=data.unavailable?'L’archivio è momentaneamente indisponibile.':'Le schede degli spettacoli saranno pubblicate qui.';
+      return;
+    }
+    for(const value of [...new Set(entries.map(item=>item.date.slice(0,4)).filter(Boolean))]){
+      const option=node('option',null,value);option.value=value;year.append(option);
+    }
+    const cards=entries.map(item=>{
+      const card=node('article','production-card');card.dataset.reveal='';
+      const anchor=link(item.title,cms.entryUrl(item),'');
+      anchor.textContent='';
+      const imageRef=item.image||item.photos[0]?.image;
+      if(imageRef){
+        const art=node('div','production-image');
+        anchor.append(art);
+        const load=()=>cms.publicImage(imageRef).then(source=>{
+          if(!source)return;
+          const image=node('img');image.loading='lazy';image.decoding='async';image.src=source;
+          image.alt='';art.append(image);
+        });
+        if('IntersectionObserver' in window){
+          const observer=new IntersectionObserver(records=>{
+            if(records.some(record=>record.isIntersecting)){observer.disconnect();load();}
+          },{rootMargin:'240px'});
+          observer.observe(art);
+        }else load();
+      }
+      const copy=node('div','production-card-copy');
+      if(item.date)copy.append(node('p','service-date',item.date.slice(0,4)));
+      copy.append(node('h2',null,item.title));
+      if(item.summary)copy.append(node('p',null,item.summary));
+      const info=[item.photos.length?item.photos.length+' foto':'',item.video?'Video':''].filter(Boolean).join(' · ');
+      if(info)copy.append(node('p','production-card-info',info));
+      copy.append(node('span','production-card-more','Apri scheda'));
+      anchor.append(copy);card.append(anchor);grid.append(card);
+      window.artenautaRivela?.(card);
+      return {card,item,words:normalized([item.title,item.author,item.cast,item.summary].join(' '))};
+    });
+    controls.hidden=false;
+    const filter=()=>{
+      const terms=normalized(query.value).trim().split(/\s+/).filter(Boolean);
+      let count=0;
+      for(const {card,item,words} of cards){
+        card.hidden=!(terms.every(term=>words.includes(term))&&(!year.value||item.date.startsWith(year.value)));
+        if(!card.hidden)count++;
+      }
+      status.textContent=count===0?'Nessuno spettacolo corrisponde alla ricerca.':
+        count===1?'1 spettacolo':count+' spettacoli';
+    };
+    query.addEventListener('input',filter);
+    year.addEventListener('change',filter);
+    filter();
+  }
   function collections(data){
     const grid=document.querySelector('[data-service-entries]');
     if(!grid)return;
@@ -123,6 +184,19 @@
         area.append(copy);
       }
     });
+    const guideNav=document.querySelector('.diana-guide nav');
+    if(guideNav){
+      const chapters=[...guideNav.querySelectorAll('a')];
+      const highlight=()=>{
+        const current=chapters.find(link=>link.hash===location.hash)||chapters[0];
+        for(const link of chapters){
+          if(link===current)link.setAttribute('aria-current','location');
+          else link.removeAttribute('aria-current');
+        }
+      };
+      highlight();
+      window.addEventListener('hashchange',highlight);
+    }
     document.querySelector('[data-copy-address]')?.addEventListener('click',async()=>{
       const address='Teatro Comunale Diana, Piazza Luigi Guerritore 17, 84014 Nocera Inferiore (SA)';
       const status=document.querySelector('[data-copy-status]');
@@ -197,13 +271,16 @@
     dialog?.addEventListener('click',event=>{if(event.target===dialog)dialog.close();});
     guides(data);
     collections(data);
+    archive(data);
     search(data);
     if(page==='pagina'){
       const entry=cms.routedEntry(data.items);
       const box=document.querySelector('[data-article]');
-      if(entry?.kind==='video'&&box){
+      if(entry?.video&&box&&['video','production'].includes(entry.kind)){
         const featured=cover(entry,true);featured.classList.add('video-detail-cover');
-        box.prepend(featured);
+        if(entry.kind==='production'){
+          const section=node('section','production-film');section.append(node('h2',null,'Video dello spettacolo'),featured);box.append(section);
+        }else box.prepend(featured);
       }
     }
   });

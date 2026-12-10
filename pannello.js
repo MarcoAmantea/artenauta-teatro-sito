@@ -5,8 +5,8 @@
   const form=$('#editor');
   const login=$('#login');
   const preview=$('#anteprima-pagina');
-  const categories={overview:'Panoramica',news:'Notizie',press:'Rassegna stampa',photo:'Foto singole',album:'Album',section:'Sezioni e menu',staff:'Staff',video:'Video',guide:'Guide al Diana',presskit:'Area stampa',covers:'Foto delle pagine'};
-  const values=['title','body','summary','date','source','author','role','link','label','alt','visible','home','menu','zone'];
+  const categories={overview:'Panoramica',news:'Notizie',press:'Rassegna stampa',photo:'Foto singole',album:'Album',section:'Sezioni e menu',staff:'Staff',video:'Video',guide:'Guide al Diana',presskit:'Area stampa',covers:'Foto delle pagine',production:'Archivio spettacoli'};
+  const values=['title','body','summary','date','source','author','role','link','label','alt','visible','home','menu','zone','cast','credits'];
   const actions=['#nuovo','#salva-bozza','#pubblica','#cronologia'];
   const mediaCache=new Map();
   let adapter,state={items:[],featured:'',pageCovers:{}},published=new Map(),kind='overview',selection='',revision=0,dirty=false,busy=false;
@@ -165,8 +165,8 @@
     const box=$('#album-items');
     albumPreviewObserver?.disconnect();
     box.replaceChildren();
-    if(!['album','press'].includes(kind))return;
-    $('#album-title').textContent=kind==='press'?'Foto e ritagli di giornale':'Foto dell’album';
+    if(!['album','press','production'].includes(kind))return;
+    $('#album-title').textContent=kind==='press'?'Foto e ritagli di giornale':kind==='production'?'Fotografie di scena':'Foto dell’album';
     if('IntersectionObserver' in window)albumPreviewObserver=new IntersectionObserver(records=>records.forEach(record=>{
       if(!record.isIntersecting)return;
       albumPreviewObserver.unobserve(record.target);
@@ -220,6 +220,18 @@
   }
   coverSelector.value='prima-volta-al-diana';
 
+  const coverInputs=[...coverFields.querySelectorAll('[data-cover-focus]')];
+  function defaultFocus(page,mode) {
+    return cms.coverPages[page][mode]||(mode==='mobileFocus'?(page==='index'?[29,34]:[50,34]):[50,page==='index'?44:40]);
+  }
+  function showFraming(page,cover) {
+    for(const [mode,selector] of [['desktopFocus','#desk-cover-preview'],['mobileFocus','#desk-cover-mobile-preview']]){
+      const values=cover[mode]||defaultFocus(page,mode);
+      $(selector).style.objectPosition=values.map(value=>value+'%').join(' ');
+      coverInputs.filter(input=>input.dataset.coverFocus===mode).forEach(input=>{input.value=values[Number(input.dataset.axis)];});
+    }
+  }
+
   async function renderCover() {
     const key=coverSelector.value;
     const defaults=cms.coverPages[key];
@@ -227,10 +239,13 @@
     const active=override||defaults;
     const selected=Boolean(active.image);
     const thumbnail=$('#desk-cover-preview');
+    const phone=$('#desk-cover-mobile-preview');
+    const framing=$('#desk-cover-framing');
     const empty=$('#desk-cover-empty');
     const note=$('#desk-cover-status');
-    thumbnail.hidden=true;
+    framing.hidden=true;
     thumbnail.removeAttribute('src');
+    phone.removeAttribute('src');
     empty.hidden=false;
     empty.textContent=selected?'Caricamento anteprima…':'Nessuna foto in primo piano';
     note.textContent=selected?(override?'Foto personalizzata':'Foto originale'):'Intestazione solo testo';
@@ -244,12 +259,13 @@
     link.href=key+'.html'+(cms.local&&cms.readLocal('public')?'?anteprima=bozza':'');
     link.textContent=cms.local&&cms.readLocal('public')?'Apri la prova locale':'Apri la pagina pubblicata';
     if(!selected)return;
-    const source=await mediaSource(active.image);
-    if(coverSelector.value!==key||(state.pageCovers[key]||defaults).image!==active.image)return;
+    const [source,mobile]=await Promise.all([mediaSource(active.image),mediaSource(active.mobileImage||active.image)]);
+    if(coverSelector.value!==key||(state.pageCovers[key]||defaults)!==active)return;
     if(source){
-      thumbnail.src=source;
-      thumbnail.alt=active.alt||'';
-      thumbnail.hidden=false;
+      thumbnail.src=source;phone.src=mobile||source;
+      thumbnail.alt=active.alt||'';phone.alt=thumbnail.alt;
+      showFraming(key,active);
+      framing.hidden=false;
       empty.hidden=true;
     }else{
       empty.textContent='Anteprima della foto non disponibile';
@@ -264,18 +280,39 @@
     if(!file)return;
     run(async()=>{
       status('Ottimizzazione e caricamento della foto…');
-      const image=await adapter.upload(await compress(file));
-      state.pageCovers[key]={image,alt:'',credit:''};
+      const [image,mobileImage]=await Promise.all([
+        compress(file).then(content=>adapter.upload(content)),
+        compress(file,false,760).then(content=>adapter.upload(content)),
+      ]);
+      state.pageCovers[key]={image,mobileImage,alt:'',credit:''};
       mark('Foto selezionata. Salva la bozza o pubblica le modifiche.');
       renderCover();
     });
   });
+  coverInputs.forEach(input=>input.addEventListener('input',()=>{
+    const page=coverSelector.value;
+    const mode=input.dataset.coverFocus;
+    const cover=state.pageCovers[page]||{...cms.coverPages[page]};
+    const focus=[...(cover[mode]||defaultFocus(page,mode))];
+    focus[Number(input.dataset.axis)]=Number(input.value);
+    cover[mode]=focus;
+    state.pageCovers[page]=cover;
+    showFraming(page,cover);
+    $('#desk-cover-status').textContent='Inquadratura personalizzata';
+    if($('#desk-cover-details').hidden){
+      $('#desk-cover-alt').value=cover.alt||'';
+      $('#desk-cover-credit').value=cover.credit||'';
+      $('#desk-cover-details').hidden=false;
+    }
+    $('#desk-cover-reset').hidden=!cms.coverPages[page].image;
+    mark();
+  }));
   for(const [id,field] of [['#desk-cover-alt','alt'],['#desk-cover-credit','credit']]){
     $(id).addEventListener('input',event=>{
       const cover=state.pageCovers[coverSelector.value];
       if(!cover?.image)return;
       cover[field]=event.target.value;
-      if(field==='alt')$('#desk-cover-preview').alt=cover.alt;
+      if(field==='alt'){ $('#desk-cover-preview').alt=cover.alt; $('#desk-cover-mobile-preview').alt=cover.alt; }
       mark();
     });
   }
@@ -317,6 +354,7 @@
       else field.value=item[key]||'';
     }
     form.querySelectorAll('[data-fields]').forEach(node=>{node.hidden=!node.dataset.fields.split(' ').includes(kind);});
+    $('#label-author').textContent=kind==='production'?'Regia (facoltativa)':'Autore';
     $('#label-title').textContent=kind==='staff'?'Nome e cognome':kind==='album'?'Titolo album':'Titolo';
     $('#label-body').textContent=['video','presskit','guide'].includes(kind)?'Descrizione':kind==='staff'?'Breve biografia (facoltativa)':kind==='album'?'Presentazione album (facoltativa)':'Testo completo della pagina';
     $('#label-source').textContent=kind==='press'?'Testata (facoltativa)':'Credito fotografico (facoltativo)';
@@ -325,7 +363,7 @@
     $('#carica').value='';
     $('#carica-album').value='';
     renderImage(item);renderAlbum(item);renderLink(item);renderEditorialControls(item);
-    if(kind==='video')showVideoControls(item);
+    if(['video','production'].includes(kind))showVideoControls(item);
   }
   async function open(){
     await run(async()=>{
@@ -351,7 +389,7 @@
   }
   document.querySelectorAll('[data-kind]').forEach(tab=>tab.addEventListener('click',()=>changeArea(tab.dataset.kind)));
   for(const [section,entries] of [
-    ['', ['overview']],['Pubblicazioni',['news','press','video','presskit']],['Galleria',['photo','album']],['Il sito',['covers','staff','section','guide']]
+    ['', ['overview']],['Pubblicazioni',['news','press','video','presskit','production']],['Galleria',['photo','album']],['Il sito',['covers','staff','section','guide']]
   ]){
     const group=section?el('optgroup'):$('#desk-area');
     if(section)group.label=section;
@@ -462,12 +500,12 @@
     });
   }
 
-  async function compress(file,printedPage=false){
+  async function compress(file,printedPage=false,limit){
     if(!/^(image\/jpeg|image\/png|image\/webp|image\/avif)$/.test(file.type)||file.size>12000000)throw Error('Scegli una foto JPG, PNG, WebP o AVIF fino a 12 MB.');
     const bitmap=await createImageBitmap(file);
     try {
       const canvas=document.createElement('canvas'),context=canvas.getContext('2d');
-      for(const max of printedPage?[2100,1800,1500,1200,900]:[1500,1200,900,650]){
+      for(const max of limit?[limit,Math.round(limit*.8)]:printedPage?[2100,1800,1500,1200,900]:[1500,1200,900,650]){
         const ratio=Math.min(1,max/Math.max(bitmap.width,bitmap.height));
         canvas.width=Math.max(1,Math.round(bitmap.width*ratio));canvas.height=Math.max(1,Math.round(bitmap.height*ratio));
         context.drawImage(bitmap,0,0,canvas.width,canvas.height);
@@ -489,7 +527,7 @@
     });
   });
   $('#carica-album').addEventListener('change',event=>{
-    const files=[...event.target.files],item=chosen();if(!files.length||!item||!['album','press'].includes(item.kind))return;
+    const files=[...event.target.files],item=chosen();if(!files.length||!item||!['album','press','production'].includes(item.kind))return;
     run(async()=>{
       if(item.photos.length+files.length>50)throw Error('Ogni scheda può contenere fino a 50 foto. Seleziona un gruppo più piccolo.');
       const rejected=[];
@@ -518,6 +556,9 @@
       body.append(summary);
     }
     if(item.body)body.append(cms.formattedBody(item.body,'h3'));
+    for(const [label,value] of [['Regia',item.kind==='production'?item.author:''],['Cast',item.cast],['Crediti',item.credits]]){
+      if(value)body.append(el('h3',null,label),cms.formattedBody(value,'h4'));
+    }
     if(item.photos?.length)body.append(el('p',null,item.photos.length+' foto allegate'));
     const image=$('#anteprima-cover');image.hidden=true;
     preview.showModal();
@@ -660,7 +701,7 @@
     const file=event.target.files[0];
     const item=chosen();
     event.target.value='';
-    if(!file||!item||item.kind!=='video'||busy)return;
+    if(!file||!item||!['video','production'].includes(item.kind)||busy)return;
     run(async()=>{
       status('Verifica del file video…');
       const [extension,type]=await videoFormat(file);
@@ -684,7 +725,8 @@
   $('#togli-video').addEventListener('click',()=>{
     const item=chosen();
     if(!item?.video)return;
-    item.video=null;item.visible=false;delete item.scheduledAt;
+    item.video=null;
+    if(item.kind==='video'){item.visible=false;delete item.scheduledAt;}
     mark('Video rimosso dalla bozza. Pubblica per ritirarlo dal sito.');
     render();
   });
@@ -726,7 +768,7 @@
         item.kind==='press'&&!item.body&&!item.photos.length&&!item.link?'Aggiungi il testo, le foto del giornale o un link alla fonte.':
         item.kind==='guide'&&!item.body?'Aggiungi il testo della guida.':
         item.kind==='presskit'&&!item.document&&!item.link?'Carica un PDF oppure inserisci un collegamento.':
-        ['news','section'].includes(item.kind)&&!item.body?'Aggiungi il testo completo della pagina.':
+        ['news','section','production'].includes(item.kind)&&!item.body?'Aggiungi il testo completo della pagina.':
         item.image&&!item.alt?'Descrivi la foto per chi usa un lettore di schermo.':'';
       if(message){kind=item.kind;selection=item.id;render();throw Error((item.title||'Contenuto senza titolo')+' · '+message);}
     }

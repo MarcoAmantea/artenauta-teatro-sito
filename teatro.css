@@ -36,7 +36,7 @@
 .teatro-site .eyebrow { font-size:.75rem; letter-spacing:.13em; color:#f4b39e; }
 .stage-hero { position:relative; isolation:isolate; display:grid; grid-template-columns:minmax(0,1fr); overflow:hidden; min-height:calc(100vh - var(--masthead-height)); min-height:calc(100dvh - var(--masthead-height)); background:#10131a; }
 .stage-hero > [data-page-cover] { display:contents; }
-.stage-photo { position:absolute; inset:0; z-index:-2; width:100%; height:100%; object-fit:cover; object-position:50% 44%; }
+.stage-photo { position:absolute; inset:0; z-index:-2; width:100%; height:100%; object-fit:cover; object-position:var(--cover-desktop,50% 44%); }
 .stage-hero::before { content:''; position:absolute; z-index:-1; inset:0; background:linear-gradient(90deg,transparent 11%,#14101828 42%,#170e17e6 66%,#160d16 100%),linear-gradient(0deg,#150e15 0%,transparent 35%); }
 .stage-light { position:absolute; inset:0; pointer-events:none; background:radial-gradient(ellipse at 37% 35%,#d19c652b,transparent 55%); opacity:.63; }
 .stage-hero-layout { z-index:1; min-width:0; display:grid; grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr); align-content:center; padding-block:54px 75px; }
@@ -50,6 +50,7 @@
 .feature-shortcut:hover { background:#7b2b45; }
 @media (prefers-reduced-motion:no-preference) {
  .stage-photo { animation:scena-in 5.2s cubic-bezier(.17,.8,.25,1) both; }
+ .stage-light { animation:luce-di-scena 2.8s .18s cubic-bezier(.16,1,.3,1) both; }
  .stage-copy > * { animation:stage-copy .75s cubic-bezier(.16,1,.3,1) both; }
  html[data-intro] .stage-copy { --intro-delay:.38s; }
  .stage-copy > :nth-child(1) { animation-delay:var(--intro-delay,0s); }
@@ -58,8 +59,36 @@
  .stage-copy > :nth-child(4) { animation-delay:calc(var(--intro-delay,0s) + .32s); }
 }
 @keyframes scena-in { from { transform:scale(1.048); } to { transform:none; } }
+@keyframes luce-di-scena {
+  0% { opacity:.15; transform:translateX(-4%); }
+  52% { opacity:.88; }
+  100% { opacity:.63; transform:none; }
+}
 @keyframes stage-copy { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:none; } }
 /* /home:critical */
+.next-performance { background:#21131d; padding-block:clamp(24px,4.2vw,56px); }
+.next-ticket {
+  display:grid; grid-template-columns:clamp(88px,11vw,152px) minmax(0,1fr) auto; align-items:center;
+  gap:clamp(15px,3vw,39px); border-block:1px solid #bc79677b; padding-block:clamp(14px,2.4vw,27px);
+}
+.next-ticket-date {
+  display:grid; align-self:stretch; align-content:center; text-align:center;
+  border-right:1px dashed #c7857875; color:#f1b3a4; min-height:98px;
+}
+.next-ticket-date span:first-child { font:400 clamp(2.6rem,6vw,5.1rem)/.86 var(--serif); }
+.next-ticket-date span:last-child { font-size:.78rem; font-weight:750; text-transform:uppercase; letter-spacing:.12em; margin-top:9px; }
+.next-ticket-copy { min-width:0; }
+.next-ticket-copy .eyebrow { margin-bottom:8px; }
+.teatro-site .next-ticket h2 { font-size:clamp(2.35rem,5.2vw,4.55rem); overflow-wrap:anywhere; text-wrap:pretty; }
+.next-ticket-meta { display:flex; flex-wrap:wrap; gap:.3em .85em; margin-top:8px; color:#f6ddd1; font-size:.93rem; }
+.next-ticket-meta time::first-letter { text-transform:uppercase; }
+.next-ticket-meta span:not(:empty) { color:#ffd0a6; font-weight:650; }
+.next-ticket .button { margin-right:12px; }
+@media (max-width:680px) {
+  .next-ticket { grid-template-columns:62px minmax(0,1fr); align-items:start; gap:11px 13px; }
+  .next-ticket-date { grid-row:1 / 3; min-height:74px; }
+  .next-ticket .button { grid-column:2; margin-right:0; }
+}
 .teatro-site .feature-programme,.teatro-site .paper-block,.news-on-home { background:var(--theatre-paper); color:var(--theatre-ink); padding-block:clamp(45px,7vw,100px); }
 .feature-programme .eyebrow,.paper-block .eyebrow,.news-on-home .eyebrow { color:#7c2d40; }
 .feature-programme h2 :is(i,em),.paper-block h2 em,.news-on-home h2 em { color:#8d2e42; }
@@ -81,6 +110,12 @@
 .path-card strong { font:400 clamp(2.15rem,4vw,3.6rem)/1 var(--serif); }
 .path-card small { grid-column:1; color:#f1cbbb; }
 .path-card svg { grid-area:1/2 / 3/3; justify-self:center; color:#f4b29e; }
+@media (prefers-reduced-motion:no-preference) {
+  .teatro-site .feature-programme .programme-poster.enter { animation:locandina-in .75s .09s cubic-bezier(.16,1,.3,1) both; }
+  .home-paths .path-card.enter:nth-child(2) { animation-delay:65ms; }
+  .home-paths .path-card.enter:nth-child(3) { animation-delay:130ms; }
+  @keyframes locandina-in { from { opacity:.74; transform:translateY(14px) rotate(-1.3deg); } to { opacity:1; transform:none; } }
+}
 .visit-strip { background:#5a2635; padding-block:clamp(42px,6vw,75px); }
 .visit-grid { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:20px; }
 .visit-grid address { margin-top:12px; font-style:normal; color:#ffe2d4; }
@@ -89,24 +124,56 @@
 .page-intro h1 em { color:#edafa0; }
 .intro-lead { max-width:50ch; margin-top:17px; color:#efd3c7; font-size:clamp(1.03rem,1.5vw,1.23rem); }
 .page-intro .button { margin-top:19px; }
-.page-intro .shell:has(> .page-cover-photo:not([hidden])) {
-  display:grid; grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);
-  align-items:center; gap:clamp(20px,5vw,68px);
-}
 .page-intro-copy { min-width:0; }
-.page-cover-photo { position:relative; padding:7px; background:#1b121a; border:1px solid #e7aa9370; min-width:0; }
-.page-cover-photo img { width:100%; height:auto; aspect-ratio:3/2; object-fit:cover; }
-.page-cover-photo figcaption { color:#f9e3d8; font-size:.75rem; padding:6px 3px 1px; overflow-wrap:anywhere; }
-.workshop-landing .split-page:has(> [data-page-cover][hidden]) { grid-template-columns:minmax(0,1fr); }
-@media (max-width:760px) {
-  .page-intro .shell:has(> .page-cover-photo:not([hidden])) { grid-template-columns:minmax(0,1fr); }
+.page-intro:has(> .page-cover-photo) { position:relative; isolation:isolate; }
+.teatro-site .page-intro:has(> .page-cover-photo:not([hidden])) { color:#fff1e6; background:#181015; }
+.teatro-site .page-intro-scena {
+  display:grid; align-items:center; min-height:clamp(380px,58svh,590px); padding-block:clamp(65px,8vw,114px);
+}
+.page-intro-scena > .shell { min-width:0; }
+.page-intro-scena .page-intro-copy { max-width:min(100%,42vw,36rem); }
+.teatro-site .page-intro-scena h1 {
+  font-size:clamp(3.55rem,7.4vw,7rem); max-width:13ch; text-wrap:balance;
+}
+.page-cover-photo { position:absolute; inset:0; z-index:-1; overflow:hidden; }
+.page-cover-photo img { width:100%; height:100%; object-fit:cover; object-position:var(--cover-desktop,50% 40%); }
+.page-cover-photo::after {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(var(--cover-shade-angle,90deg),#181015f7 0%,#181015ed 33%,#181015c7 49%,#18101557 66%,#1810151f 82%),
+    linear-gradient(0deg,#181015d9,#18101500 28%);
+}
+.page-intro:not(.page-intro-scena) .page-cover-photo::after {
+  background:linear-gradient(90deg,#181015f2 0%,#181015da 67%,#1810155e 100%);
+}
+.page-cover-photo figcaption {
+  position:absolute; z-index:1; right:var(--pad); bottom:14px; max-width:calc(100% - var(--pad) * 2);
+  padding:4px 8px; background:#181015d9; color:#fff1e6;
+  font-size:.72rem; line-height:1.35; overflow-wrap:anywhere;
+}
+@media (min-width:901px) {
+  [data-page="prima-volta-al-diana"] .page-intro { --cover-shade-angle:270deg; }
+  [data-page="prima-volta-al-diana"] .page-intro-scena .page-intro-copy { margin-left:auto; }
+}
+@media (max-width:900px) {
+  .teatro-site .page-intro-scena {
+    min-height:clamp(410px,64svh,575px); align-items:end; padding-block:110px 65px;
+  }
+  .page-intro-scena .page-intro-copy { max-width:min(100%,36rem); }
+  .teatro-site .page-intro-scena h1 { font-size:clamp(3.2rem,12.5vw,5.75rem); }
+  .page-cover-photo img { object-position:var(--cover-mobile,50% 34%); }
+  .page-cover-photo::after { background:linear-gradient(0deg,#181015 0%,#181015ed 25%,#181015ae 60%,#18101524 100%); }
+  .page-intro:not(.page-intro-scena) .page-cover-photo::after {
+    background:linear-gradient(0deg,#181015f8 0%,#181015cf 73%,#18101561 100%);
+  }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .page-cover-photo:not([hidden]) img { animation:copertina-in .95s cubic-bezier(.16,1,.3,1) both; }
+  @keyframes copertina-in { from { transform:scale(1.035); } to { transform:none; } }
 }
 .split-page,.schedule-layout,.contacts-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,.86fr); gap:clamp(25px,6vw,83px); align-items:start; }
 .page-intro .split-page { align-items:center; }
 .split-page .frame-figure { max-width:460px; width:100%; justify-self:center; }
-.workshop-landing .frame-figure { max-width:415px; }
-.workshop-landing .frame-figure img { max-height:430px; object-fit:contain; }
-.workshop-landing figcaption { color:#ecc9bf; }
+
 .paper-block .sub-list { margin-top:19px; display:grid; grid-template-columns:1fr; gap:0; }
 .paper-block .sub-list > * { background:transparent; color:inherit; border:0; border-top:1px solid var(--theatre-line); padding-inline:0; }
 .paper-block .sub-list p,.reading p { color:#583943; }
@@ -265,7 +332,7 @@
 }
 @media (max-width:700px) {
  .stage-hero { background:#160e16; }
- .stage-photo { height:79%; object-position:29% 34%; mask-image:linear-gradient(#000 52%,transparent); }
+ .stage-photo { height:79%; object-position:var(--cover-mobile,29% 34%); mask-image:linear-gradient(#000 52%,transparent); }
  .stage-hero::before { background:linear-gradient(0deg,#160e16 15%,#160e16e8 27%,#160e1675 51%,transparent 77%); }
  .stage-hero-layout { display:grid; grid-template-columns:minmax(0,1fr); align-content:end; padding-block:clamp(140px,30dvh,360px) 80px; }
  .stage-copy { grid-column:1; }

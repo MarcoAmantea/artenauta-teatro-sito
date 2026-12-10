@@ -26,7 +26,9 @@ Il comando di build rigenera le pagine HTML da **pagine.mjs** e dai frammenti **
 
 ### Contenuti
 
-- **Foto delle pagine**. Scegli la pagina e carica, sostituisci o rimuovi la foto in primo piano. Nelle pagine con una foto originale puoi ripristinarla. Salva in bozza o pubblica dal pannello. La funzione `publishEditorialSchedule` aggiornata mantiene le foto pubbliche anche quando esce un contenuto programmato.
+- **Foto delle pagine**. Scegli la pagina e carica, sostituisci o rimuovi la foto in primo piano. Regola l’inquadratura nelle due anteprime, una per desktop e una per telefono. Ogni nuovo caricamento genera due misure WebP. La funzione `publishEditorialSchedule` aggiornata mantiene entrambe le versioni pubbliche quando esce un contenuto programmato.
+- **Archivio spettacoli**. Crea una scheda con titolo, descrizione, data, regia, cast e crediti. Puoi caricare foto di scena e un video facoltativo. Attiva la visibilità e pubblica la scheda.
+- **Prossimo al Diana**. La Home consulta le date future pubbliche nella stessa collection `spettacoli` della biglietteria. Il pulsante apre la replica tramite il suo ID.
 - **Notizie e rassegna stampa**. Scrivi titolo e testo completo, inserisci la data, l’autore e una foto di copertina. Per la stampa puoi aggiungere la testata e fino a 50 foto o scansioni, da riordinare e ingrandire sulla pagina pubblica. Il link alla fonte è facoltativo. La redazione genera l’indirizzo della pagina quando pubblichi. Puoi copiarlo con **Copia indirizzo**.
 - **Notizia in evidenza**. Seleziona **Mostra questa notizia dopo l’apertura del sipario** per farla apparire nel modale in home. Con **Mostra in evidenza fino al** puoi stabilire quando il modale smette di mostrarla. La notizia rimane leggibile nel suo archivio.
 - **Foto singole e album**. Le foto singole finiscono direttamente in Galleria. Per un album, carica fino a 50 foto insieme o in più riprese. Puoi riordinarle, descriverle e selezionare la copertina. L’album ha una propria pagina con foto ingrandibili.

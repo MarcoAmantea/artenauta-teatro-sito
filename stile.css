@@ -324,11 +324,6 @@ html[data-intro] .hero { --hero-enter-delay: .73s; }
 .sub-footer { padding-block: 23px; }
 
 [hidden] { display: none !important; }
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto; }
-}
-::view-transition-old(root) { animation-duration: .23s; }
-::view-transition-new(root) { animation-duration: .35s; }
 .news-open { min-height: 47px; background: transparent; color: #8d1d27; font-weight: 700; border: 0; padding-inline: 4px; cursor: pointer; text-decoration: underline; text-underline-offset: .27em; }
 .news-open:hover { color: #4d1a1b; }
 .journal { padding-block: clamp(51px,8vw,114px); background: #271315; }

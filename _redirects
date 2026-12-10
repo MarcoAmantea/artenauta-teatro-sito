@@ -18,3 +18,4 @@
 /album/:slug /pagina.html 200
 /sezioni/:slug /pagina.html 200
 /filmati/:slug /pagina.html 200
+/produzioni/:slug /pagina.html 200

@@ -4,7 +4,7 @@
   const base='https://www.gstatic.com/firebasejs/'+version+'/firebase-';
   const bytes=new TextEncoder();
   const mediaIds=data=>[...new Set([...data.items,...Object.values(data.pageCovers||{})]
-    .flatMap(entry=>[entry.image,...(entry.photos||[]).map(photo=>photo.image)])
+    .flatMap(entry=>[entry.image,entry.mobileImage,...(entry.photos||[]).map(photo=>photo.image)])
     .filter(ref=>ref?.startsWith('cms:')).map(ref=>ref.slice(4)))];
   const documentIds=data=>[...new Set(data.items.map(entry=>cms.documentRef(entry.document)).filter(Boolean).map(ref=>ref.slice(4)))];
   const videoPaths=data=>[...new Set(data.items.map(entry=>cms.videoRef(entry.video?.file)).filter(Boolean).map(ref=>ref.slice(6)))];

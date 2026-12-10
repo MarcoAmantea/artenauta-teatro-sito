@@ -1,29 +1,47 @@
 
-import {coverPages, pageCover, pageIntro} from './intestazione.mjs';
+import {coverPages, pageIntro} from './intestazione.mjs';
 
 const arrow = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>';
 const action = (url, label, style='ivory') => '<a href="'+url+'" class="button button-'+style+'">'+label+' '+arrow+'</a>';
 const maps='https://www.google.com/maps/dir/?api=1&amp;destination=Teatro+Comunale+Diana%2C+Piazza+Luigi+Guerritore+17%2C+Nocera+Inferiore';
 const booking='https://botteghino.artenautateatro.it/';
 const email='infoartenautateatro@gmail.com';
-const bands=(title,lead,page,actions='')=>'<section class="service-lead"><div class="shell service-lead-grid"><div class="service-lead-copy"><h1>'+title+'</h1><p>'+lead+'</p><div class="service-hero-actions">'+actions+'</div></div>'+pageCover(coverPages[page],'service-lead-photo')+'</div></section>';
 const links=(items)=>'<div class="service-jump">'+items.map(([href,label])=>action(href,label,'ink')).join('')+'</div>';
 const slots=(keys)=>keys.map(([key,title])=>'<section class="service-chapter" id="'+key+'" data-reveal><h2>'+title+'</h2><div data-guida="'+key+'"></div></section>').join('');
 const card=(url, title, lead, kind='wine')=>'<article class="service-quick"><h3>'+title+'</h3><p>'+lead+'</p>'+action(url,'Apri',kind)+'</article>';
 const gallery=(kind)=>'<div class="service-media-grid" data-service-entries="'+kind+'" aria-live="polite"></div>';
+const parkingPlaces=[
+  ['Via Canale','Via Giacomo Canale'],
+  ['Barbarulo','Via Attilio Barbarulo 90'],
+  ['Stazione','Piazzale XVIII Maggio'],
+];
+const parking='<section class="service-chapter diana-parking" id="parcheggi" data-reveal><h2>Dove parcheggiare</h2><ul>'+
+  parkingPlaces.map(([name,street])=>'<li><a href="https://www.google.com/maps/dir/?api=1&amp;destination='+
+    encodeURIComponent('Parcheggio '+name+', '+street+', Nocera Inferiore')+'"><strong>'+name+'</strong><span>'+street+'</span>'+arrow+'</a></li>').join('')+
+  '</ul><a class="diana-source" href="https://nocerainferiore.comune.digital/parcheggi/c/0">Elenco parcheggi del Comune</a></section>';
+const help='<section class="service-chapter diana-help" id="botteghino-diana" data-reveal><h2>Contatta il botteghino</h2>'+
+  '<p>Per informazioni su biglietti, accesso in sala e assistenza prima dello spettacolo.</p>'+
+  '<div class="service-hero-actions">'+action('tel:+393287892486','+39 328 789 2486','wine')+
+  action('https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=teatrocomunalediananocera%40gmail.com&amp;su=Informazioni%20Teatro%20Diana','Scrivi al botteghino','ink')+'</div></section>';
 const theaterAddress='<address><strong>Teatro Comunale Diana</strong><br>Piazza Luigi Guerritore 17<br>84014 Nocera Inferiore (SA)</address>';
 
 export const servicePages = {
   'prima-volta-al-diana': {
     title:'Prima volta al Diana | Artenauta Teatro',
     desc:'Come arrivare al Teatro Comunale Diana di Nocera Inferiore, informazioni sui biglietti, accessibilità e contatti.',
-    body:bands('Prima volta <em>al Diana?</em>','Organizza la tua serata, dall’arrivo in piazza al momento in cui si apre il sipario.','prima-volta-al-diana',action(maps,'Indicazioni stradali')+action(booking,'Biglietteria','ghost'))+
-      '<section class="paper-block"><div class="shell service-guide"><div class="service-address" data-reveal>'+theaterAddress+'<button type="button" class="button button-ink" data-copy-address>Copia indirizzo</button><p class="service-feedback" data-copy-status role="status"></p></div><div>'+links([['#arrivo','Arrivo'],['#biglietti','Biglietti'],['#accessibilita','Accessibilità']])+slots([['arrivo','Come arrivare'],['biglietti','Prima dello spettacolo'],['accessibilita','Accessibilità e assistenza']])+'</div></div></section>'
+    body:pageIntro('Prima volta <em>al Diana?</em>','Organizza la tua serata, dall’arrivo in piazza al momento in cui si apre il sipario.',{
+      cover:coverPages['prima-volta-al-diana'],
+      actions:'<div class="service-hero-actions">'+action(maps,'Indicazioni stradali')+action(booking,'Biglietteria','ghost')+'</div>',
+    })+
+      '<section class="paper-block"><div class="shell service-guide diana-guide"><aside class="diana-guide-side"><nav aria-label="Indice della guida">'+links([['#arrivo','Arrivo'],['#parcheggi','Parcheggi'],['#biglietti','Biglietti'],['#accessibilita','Accessibilità'],['#botteghino-diana','Botteghino']])+'</nav><div class="service-address">'+theaterAddress+'<button type="button" class="button button-ink" data-copy-address>Copia indirizzo</button><p class="service-feedback" data-copy-status role="status"></p></div></aside><div class="diana-chapters">'+slots([['arrivo','Come arrivare']])+parking+slots([['biglietti','Prima dello spettacolo'],['accessibilita','Accessibilità e assistenza']])+help+'</div></div></section>'
   },
   'scuole-famiglie-gruppi': {
     title:'Scuole, famiglie e gruppi | Artenauta Teatro',
     desc:'Civico Teatro, Famiglie a Teatro e proposte per gruppi e associazioni al Teatro Comunale Diana.',
-    body:bands('A teatro <em>insieme</em>','Scuole, famiglie e gruppi trovano al Diana modi diversi di incontrare il palcoscenico.','scuole-famiglie-gruppi',action('#visita','Scopri le proposte'))+
+    body:pageIntro('A teatro <em>insieme</em>','Scuole, famiglie e gruppi trovano al Diana modi diversi di incontrare il palcoscenico.',{
+      cover:coverPages['scuole-famiglie-gruppi'],
+      actions:action('#visita','Scopri le proposte'),
+    })+
       '<section class="paper-block"><div class="shell service-guide service-guide-audiences" id="visita"><aside data-reveal><h2>Organizza la visita</h2>'+links([['#scuole','Scuole'],['#famiglie','Famiglie'],['#gruppi','Gruppi']])+action('prima-volta-al-diana.html','Prima volta al Diana?','wine')+'</aside><div>'+slots([['scuole','Civico Teatro e scuole'],['famiglie','Famiglie a Teatro'],['gruppi','Gruppi e associazioni']])+'</div></div></section>'
   },
   'area-stampa': {
@@ -37,6 +55,12 @@ export const servicePages = {
     desc:'Estratti di spettacoli e momenti dietro le quinte, scelti dalla redazione di Artenauta Teatro.',
     body:pageIntro('Artenauta <em>in video</em>','Estratti di spettacoli, interviste e momenti dietro le quinte.',{actions:action('#archivio-video','Guarda i video')})+
       '<section class="paper-block" id="archivio-video"><div class="shell"><div class="heading-line" data-reveal><h2>Da <em>guardare</em></h2></div>'+gallery('video')+'</div></section>'
+  },
+  archivio: {
+    title:'Archivio degli spettacoli | Artenauta Teatro',
+    desc:'Le produzioni di Artenauta Teatro. Scopri le schede degli spettacoli con cast, crediti, foto di scena e video.',
+    body:pageIntro('Archivio <em>spettacoli</em>','Le produzioni della compagnia, raccontate attraverso cast, fotografie di scena e riprese.')+
+      '<section class="paper-block"><div class="shell production-archive"><div class="archive-tools" data-archive-tools hidden><label>Cerca nell’archivio<input type="search" data-archive-query maxlength="100" placeholder="Titolo, regia o interprete"></label><label>Anno<select data-archive-year><option value="">Tutti gli anni</option></select></label></div><p class="archive-status" role="status" data-archive-status></p><div class="production-grid" data-archive-entries></div></div></section>'
   },
   cerca: {
     title:'Cerca nel sito | Artenauta Teatro',

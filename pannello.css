@@ -141,15 +141,22 @@
 .desk-tabs [aria-pressed=true]:hover { background:#542b3e; }
 .desk .desk-nav-group+ .desk-nav-group { padding-top:7px; border-top:1px solid #4e3748; }
 .desk-workspace { min-width:0; }
-.desk .desk-cover-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:start; gap:clamp(15px,3vw,30px); border:0; margin:15px 0 0; padding:0; min-width:0; }
+.desk .desk-cover-layout { display:grid; grid-template-columns:minmax(210px,.75fr) minmax(0,1.25fr); align-items:start; gap:clamp(15px,3vw,30px); border:0; margin:15px 0 0; padding:0; min-width:0; }
 .desk-cover-controls,.desk-cover-details { display:grid; align-content:start; gap:10px; min-width:0; }
 .desk-cover-actions { margin-block:3px; }
+#desk-cover-page { width:100%; min-width:0; min-height:44px; padding:8px 11px; color:#37232c; background:#fff7ee; border:1px solid #a87e81; color-scheme:light; font:inherit; }
 .desk-cover-link { width:fit-content; color:#72283f; text-decoration:underline; text-underline-offset:.2em; }
-.desk-cover-preview { border:1px solid #a87a78; background:#efe0d5; overflow:hidden; }
-.desk-cover-preview-image { display:grid; place-items:center; background:#2e1d28; color:#f9e8dd; min-height:155px; aspect-ratio:3/2; }
-.desk-cover-preview-image img { width:100%; height:100%; min-height:0; object-fit:contain; }
-.desk-cover-preview-image p { margin:0; padding:14px; text-align:center; }
-.desk-cover-preview figcaption { padding:8px 11px; font-size:.84rem; color:#663a4d; }
+.desk-cover-preview { border:1px solid #a87a78; background:#efe0d5; padding:clamp(10px,2vw,17px); min-width:0; }
+.desk-cover-preview-pair { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(0,.82fr); gap:clamp(8px,2vw,15px); }
+.desk-cover-device { min-width:0; }
+.desk .desk-cover-device h3 { font:700 .88rem/1.35 var(--sans); margin:0 0 7px; color:#4e2639; }
+.desk-cover-preview-image { position:relative; background:#2e1d28; aspect-ratio:2.55; overflow:hidden; }
+.desk-cover-device:last-child .desk-cover-preview-image { aspect-ratio:.86; }
+.desk-cover-preview-image img { width:100%; height:100%; object-fit:cover; }
+.desk-cover-device label { margin-top:7px; font-size:.77rem; }
+.desk .desk-cover-device input[type=range] { accent-color:#8c3049; min-height:32px; padding:0; border:0; background:transparent; }
+#desk-cover-empty { min-height:115px; display:grid; place-items:center; color:#583545; text-align:center; }
+#desk-cover-status { padding:7px 0 0; font-size:.84rem; color:#663a4d; }
 @media (max-width:760px) {
   .desk .desk-cover-layout { grid-template-columns:minmax(0,1fr); }
 }

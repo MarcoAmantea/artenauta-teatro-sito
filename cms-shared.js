@@ -2,8 +2,8 @@
   const local=location.protocol==='file:' || ['localhost','127.0.0.1','[::1]'].includes(location.hostname);
   const config=window.artenautaFirebase || {};
   const coverPages=window.artenautaPagine||{};
-  const kinds=['news','press','photo','album','section','staff','guide','presskit','video'];
-  const routes={news:'notizie',press:'stampa',album:'album',section:'sezioni',video:'filmati'};
+  const kinds=['news','press','photo','album','section','staff','guide','presskit','video','production'];
+  const routes={news:'notizie',press:'stampa',album:'album',section:'sezioni',video:'filmati',production:'produzioni'};
   const storePrefix='artenauta-redazione-v3:';
   const previewKey=storePrefix+'preview-mode';
   let localPreview=location.protocol==='file:';
@@ -40,7 +40,7 @@
     value=text(value,720);
     if (!value || /[\\\s]/.test(value)) return '';
     if (/^#[\w-]+$|^[\w][\w/-]*\.html(?:[?#][^\s]*)?$/i.test(value)) return value;
-    if (/^\/(?:notizie|stampa|album|sezioni|filmati)\/[a-z0-9-]+$/i.test(value)) return value;
+    if (/^\/(?:notizie|stampa|album|sezioni|filmati|produzioni)\/[a-z0-9-]+$/i.test(value)) return value;
     try {
       const parsed=new URL(value);
       return parsed.protocol==='https:' && !parsed.username && !parsed.password ? parsed.href : '';
@@ -56,7 +56,7 @@
     ['famiglie','A teatro con i più piccoli','Famiglie a Teatro avvicina bambini e adulti alla scena. Per scegliere una proposta adatta, chiedici informazioni sulle fasce d’età e sui prossimi appuntamenti.','contatti.html?argomento=famiglie#contatto','Chiedi informazioni per la famiglia'],
     ['gruppi','Una visita per il tuo gruppo','Associazioni e gruppi possono contattare la compagnia per organizzare una serata. Indicaci quante persone partecipano e quali date ti interessano.','contatti.html?argomento=gruppi#contatto','Organizza la visita del gruppo']
   ];
-  const studioKinds=new Set(['news','press','video','presskit','section','guide']);
+  const studioKinds=new Set(['news','press','video','presskit','section','guide','production']);
   function isoDate(value){return typeof value==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(value)&&Number.isFinite(Date.parse(value))?value:'';}
   function documentRef(value){return typeof value==='string'&&/^doc:[a-z0-9-]{1,89}$/.test(value)?value:'';}
   const videoLimit=300*1024*1024;
@@ -113,7 +113,12 @@
       visible:value.visible===true,home:value.home===true,menu:value.menu===true,
     };
     if (routes[entry.kind]) entry.slug=uid(value.slug)?value.slug.toLowerCase():(entry.title?defaultSlug(entry.title,entry.id):'');
-    if(entry.kind==='album'||entry.kind==='press')entry.photos=photos(value.photos);
+    if(['album','press','production'].includes(entry.kind))entry.photos=photos(value.photos);
+    if(entry.kind==='production'){
+      entry.cast=text(value.cast,2600);
+      entry.credits=text(value.credits,4000);
+      entry.video=videoData(value.video);
+    }
     if(entry.kind==='press')entry.legacyPress=!entry.body&&!entry.photos.length&&!!entry.link;
     if(entry.kind==='video'){
       entry.video=videoData(value.video);
@@ -125,12 +130,19 @@
     if(entry.kind==='presskit')entry.document=documentRef(value.document);
     return entry;
   }
+  function coverFocus(value) {
+    return Array.isArray(value)&&value.length===2&&value.every(n=>Number.isFinite(n))?
+      value.map(n=>Math.max(0,Math.min(100,Math.round(n)))):null;
+  }
   function normalizeCovers(value) {
     const covers={};
     for(const key of Object.keys(coverPages)){
       const cover=value?.[key];
       const image=media(cover?.image);
-      if(image) covers[key]={image,alt:text(cover.alt,155),credit:text(cover.credit,100)};
+      if(image) covers[key]={
+        image,mobileImage:media(cover.mobileImage),alt:text(cover.alt,155),credit:text(cover.credit,100),
+        desktopFocus:coverFocus(cover.desktopFocus),mobileFocus:coverFocus(cover.mobileFocus),
+      };
       else if(cover?.hidden===true&&coverPages[key].image) covers[key]={hidden:true};
     }
     return covers;
@@ -226,24 +238,37 @@
     try{return await requestDocument(path,timeout);}catch{return null;}
   }
   let publishedRequest;
-  function publishedSnapshot(){
+  function publishedSnapshot(refresh=false){
     if(location.protocol==='file:')return Promise.resolve(null);
     const key='ultima-pubblicazione:'+config.projectId;
+    if(refresh){publishedRequest=null;delete window.artenautaPubblicazioneIniziale;}
     publishedRequest ||= (async()=>{
       try{
-        const fields=await requestDocument('editoriale/public',8500);
+        const early=window.artenautaPubblicazioneIniziale;
+        const result=early?await early:{fields:await requestDocument('editoriale/public',8500)};
+        if(!result)throw Error('Pubblicazione non disponibile.');
+        const fields=result.fields;
         if(!fields){
-          try{localStorage.removeItem(storePrefix+key);}catch{}
+          try{
+            localStorage.removeItem(storePrefix+key);
+            localStorage.removeItem(storePrefix+key+':revisione');
+          }catch{}
           return null;
         }
         const data=JSON.parse(fields.payload.stringValue);
         if(!Array.isArray(data.items))throw Error('La pubblicazione non è leggibile.');
         const snapshot={data,revision:Number(fields.revision?.integerValue)||0,updatedAt:Date.parse(fields.updatedAt?.timestampValue)||0};
-        try{setLocal(key,snapshot);}catch{}
+        try{
+          const marker=storePrefix+key+':revisione';
+          if(localStorage.getItem(marker)!==String(snapshot.revision)){
+            setLocal(key,snapshot);
+            localStorage.setItem(marker,String(snapshot.revision));
+          }
+        }catch{}
         return snapshot;
       }catch(error){
         const cached=readLocal(key);
-        if(cached?.data)return cached;
+        if(cached?.data)return {...cached,offline:true};
         throw error;
       }
     })();
@@ -258,6 +283,30 @@
     }catch{
       return {...sanitizePublished({version:3,items:seed().items.filter(item=>item.kind==='guide')}),unavailable:true};
     }
+  }
+  async function readPageCover(key,refresh=false) {
+    if(!Object.hasOwn(coverPages,key))return null;
+    const preview=localPreview&&readLocal('public');
+    const snapshot=preview?.data?preview:await publishedSnapshot(refresh);
+    if(snapshot?.offline)return null;
+    return normalizeCovers(snapshot?.data?.pageCovers)[key]||coverPages[key];
+  }
+
+  async function coverImage(ref) {
+    if(!media(ref)||!ref.startsWith('cms:')||local||!('caches' in window))return publicImage(ref);
+    const key=new URL('/.cache-artenauta/cover/'+ref.slice(4),location.origin).href;
+    const cache=await caches.open('artenauta-hero-v1').catch(()=>null);
+    const cached=cache&&await cache.match(key).catch(()=>null);
+    if(cached){
+      const source=await cached.text().catch(()=>'');
+      if(mime.test(source))return source;
+    }
+    const source=await publicImage(ref);
+    if(cache&&source)cache.put(key,new Response(source)).then(async()=>{
+      const keys=await cache.keys();
+      await Promise.all(keys.slice(0,Math.max(0,keys.length-32)).map(request=>cache.delete(request)));
+    }).catch(()=>{});
+    return source;
   }
   const images=new Map();
   async function publicImage(ref) {
@@ -381,6 +430,6 @@
     document.body.append(link);link.click();link.remove();
     setTimeout(()=>URL.revokeObjectURL(address),30000);
   }
-  window.ArtenautaCMS={coverPages,videoRef,videoLimit,videoSource,publishedSnapshot,local,config,kinds,routes,normalize,item,seed,sanitizePublished,readLocal,setLocal,localImage,readPublic,publicImage,downloadDocument,formattedBody,formattedInline,guideNames,isoDate,documentRef,uid,mime,media,url,entryUrl,routedEntry};
+  window.ArtenautaCMS={coverPages,readPageCover,coverImage,videoRef,videoLimit,videoSource,publishedSnapshot,local,config,kinds,routes,normalize,item,seed,sanitizePublished,readLocal,setLocal,localImage,readPublic,publicImage,downloadDocument,formattedBody,formattedInline,guideNames,isoDate,documentRef,uid,mime,media,url,entryUrl,routedEntry};
 })();
 

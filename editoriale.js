@@ -280,16 +280,17 @@
     metadata(entry);
     title.textContent=entry.title;
     const category=document.querySelector('[data-article-category]');
-    category.textContent={section:'Approfondimenti',album:'Galleria fotografica',press:'Rassegna stampa',news:'Notizie',video:'Video'}[entry.kind];
+    category.textContent={section:'Approfondimenti',album:'Galleria fotografica',press:'Rassegna stampa',news:'Notizie',video:'Video',production:'Archivio spettacoli'}[entry.kind];
     category.hidden=false;
     const meta=document.querySelector('[data-article-meta]');
-    meta.textContent=entry.kind==='album'?[details(entry),countPhotos(entry)].filter(Boolean).join(' · '):details(entry);
+    meta.textContent=entry.kind==='production'?dateLabel(entry.date):
+      entry.kind==='album'?[details(entry),countPhotos(entry)].filter(Boolean).join(' · '):details(entry);
     meta.hidden=!meta.textContent;
     const summary=document.querySelector('[data-article-summary]');
     summary.replaceChildren(cms.formattedInline(entry.summary));
     summary.hidden=!entry.summary;
     const back=document.querySelector('.page-back');
-    const path={section:['Home','index.html'],album:['Tutti gli album','galleria.html'],press:['Rassegna stampa','rassegna-stampa.html'],video:['Video','video.html']}[entry.kind];
+    const path={section:['Home','index.html'],album:['Tutti gli album','galleria.html'],press:['Rassegna stampa','rassegna-stampa.html'],video:['Video','video.html'],production:['Archivio spettacoli','archivio.html']}[entry.kind];
     if(path){back.textContent=path[0];back.href=path[1];}
     if(entry.kind==='album'){
       if(entry.body)box.append(cms.formattedBody(entry.body));
@@ -299,9 +300,17 @@
     }
     if(entry.image&&entry.kind!=='video'&&!entry.photos?.some(photo=>photo.image===entry.image))box.append(visual(entry,'single',false));
     if(entry.body)box.append(cms.formattedBody(entry.body));
-    if(entry.kind==='press'&&entry.photos.length){
+    if(entry.kind==='production'&&(entry.cast||entry.credits||entry.author)){
+      const credits=make('section','production-credits');
+      credits.append(make('h2',null,'Cast e crediti'));
+      if(entry.author)credits.append(make('h3',null,'Regia'),make('p',null,entry.author));
+      if(entry.cast)credits.append(make('h3',null,'Interpreti'),cms.formattedBody(entry.cast,'h4'));
+      if(entry.credits)credits.append(make('h3',null,'Crediti'),cms.formattedBody(entry.credits,'h4'));
+      box.append(credits);
+    }
+    if(['press','production'].includes(entry.kind)&&entry.photos.length){
       const section=make('section','press-scans');
-      section.append(make('h2',null,'Ritagli e fotografie'));
+      section.append(make('h2',null,entry.kind==='production'?'Fotografie di scena':'Ritagli e fotografie'));
       const grid=make('div','press-scan-grid');
       entry.photos.forEach((photo,index)=>{
         const description=photo.alt||entry.title+' · Immagine '+(index+1);
@@ -351,36 +360,6 @@
       setTimeout(()=>{if(scrollY<=100&&!document.querySelector('.site-header[data-open=true], dialog[open]'))open();},650);
     });
   }
-  async function renderPageCover(covers) {
-    const cover=covers?.[document.body.dataset.page];
-    const slot=document.querySelector('[data-page-cover]');
-    if(!cover||!slot)return;
-    const credit=slot.querySelector('figcaption')||document.querySelector('[data-cover-credit]');
-    if(cover.hidden){
-      slot.hidden=true;
-      if(credit)credit.hidden=true;
-      return;
-    }
-    const source=await cms.publicImage(cover.image);
-    if(!source)return;
-    const loaded=new Image();
-    loaded.src=source;
-    try{await loaded.decode();}catch{return;}
-    const image=slot.querySelector('img');
-    image.removeAttribute('srcset');
-    image.removeAttribute('sizes');
-    image.src=source;
-    image.alt=cover.alt;
-    image.width=loaded.naturalWidth;
-    image.height=loaded.naturalHeight;
-    if(credit){credit.textContent=cover.credit;credit.hidden=!cover.credit;}
-    const frame=image.closest('.stage-frame');
-    if(frame){
-      frame.href=source;
-      frame.setAttribute('aria-label','Ingrandisci '+(cover.alt||'la foto'));
-    }
-    slot.hidden=false;
-  }
 
   const publicContent=cms.readPublic();
   window.ArtenautaPubblici=publicContent;
@@ -391,7 +370,6 @@
       }
       return;
     }
-    renderPageCover(data.pageCovers);
     const sorted=[...data.items].sort((a,b)=>b.date.localeCompare(a.date));
     const news=sorted.filter(entry=>entry.kind==='news');
     const press=sorted.filter(entry=>entry.kind==='press');

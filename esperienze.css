@@ -1,26 +1,72 @@
 /* Pagine di servizio e archivio multimediale */
-.service-lead { color:#fff3e8; background:radial-gradient(ellipse at 68% 12%,#542432 0%,#251723 48%,#171016 79%); padding-block:clamp(28px,6vw,80px); }
-.service-lead-grid { display:grid; grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr); gap:clamp(26px,5vw,75px); align-items:center; }
-.service-lead-grid:has(> [data-page-cover][hidden]) { grid-template-columns:minmax(0,1fr); }
-.service-lead-copy { min-width:0; }
-.teatro-site :is(.service-lead,.service-search) h1 { font-size:clamp(3.2rem,7.3vw,7.1rem); line-height:.91; letter-spacing:-.043em; text-wrap:balance; overflow-wrap:anywhere; }
-.service-lead h1 em,.service-search h1 em { color:#f0a791; }
-.service-lead p { max-width:42ch; margin-block:clamp(14px,2.4vw,27px); color:#f3dbd1; font-size:clamp(1rem,1.5vw,1.18rem); line-height:1.55; }
-.service-hero-actions { display:flex; flex-wrap:wrap; gap:7px; }
+.teatro-site .service-search h1 { font-size:clamp(3.2rem,7.3vw,7.1rem); line-height:.91; letter-spacing:-.043em; text-wrap:balance; overflow-wrap:anywhere; }
+.service-search h1 em { color:#f0a791; }
+.service-hero-actions { display:flex; flex-wrap:wrap; gap:7px; margin-top:19px; }
+.page-intro .service-hero-actions .button { margin-top:0; }
 #visita { scroll-margin-top:calc(var(--masthead-height) + 10px); }
 
-@media (prefers-reduced-motion:no-preference) {
-}
-
-.service-lead-photo { position:relative; margin:0; border:1px solid #e7aa9370; padding:7px; background:#1b121a; }
-.service-lead-photo::after { content:''; position:absolute; inset:12px; outline:1px solid #ffe4c749; pointer-events:none; }
-.service-lead-photo img { display:block; width:100%; height:auto; aspect-ratio:1.2; object-fit:cover; }
-.service-lead-photo figcaption { position:absolute; right:14px; bottom:14px; padding:3px 7px; font-size:.68rem; background:#181015e8; color:#f9e3d8; }
 .service-guide { display:grid; grid-template-columns:minmax(165px,.6fr) minmax(0,1.4fr); align-items:start; gap:clamp(18px,5vw,68px); }
 .service-address,.service-guide-audiences aside { padding:clamp(16px,2.8vw,31px); border:1px solid #af736c68; background:#f6e5d7; }
 .service-address address { font-style:normal; margin-bottom:15px; }
 .teatro-site .service-guide-audiences aside h2 { font-size:clamp(1.95rem,3vw,2.8rem); margin-bottom:10px; }
 .service-jump { margin-bottom:17px; }
+.diana-guide-side { position:sticky; top:calc(var(--masthead-height) + 18px); min-width:0; }
+.diana-guide .service-jump { display:grid; gap:6px; margin-bottom:12px; }
+.diana-guide .service-jump a { width:100%; }
+.diana-guide .service-jump a[aria-current="location"] { color:#fff1e6; background:#782d43; border-color:#782d43; }
+.diana-chapters { min-width:0; }
+.diana-parking ul { list-style:none; margin:16px 0 10px; padding:0; display:grid; gap:7px; }
+.diana-parking li a { display:grid; grid-template-columns:minmax(0,1fr) 21px; gap:2px 14px; padding:10px 12px; min-height:58px; align-items:center; background:#fff6ea; border:1px solid #ab726e82; color:#593044; }
+.diana-parking li a:is(:hover,:focus-visible) { background:#7b3047; color:#fff1e6; border-color:#7b3047; }
+.diana-parking li a strong { font-size:1rem; }
+.diana-parking li a span { grid-row:2; font-size:.84rem; overflow-wrap:anywhere; }
+.diana-parking li svg { grid-area:1/2 / 3/3; width:19px; }
+.diana-source { color:#792d43; font-size:.82rem; padding-block:8px; text-decoration:underline; text-underline-offset:.2em; }
+.diana-help p { margin-top:12px; color:#5f3d48; }
+.diana-help .service-hero-actions { margin-top:13px; }
+.archive-tools { display:grid; grid-template-columns:minmax(0,1fr) minmax(130px,.38fr); gap:12px; margin-bottom:15px; }
+.archive-tools label { display:grid; gap:5px; font-size:.87rem; font-weight:750; color:#5c2c3f; }
+.archive-tools :is(input,select) { width:100%; min-width:0; min-height:45px; font:inherit; font-size:1rem; padding:9px 10px; color:#261b1a; background:#fff7ef; border:1px solid #a87665; color-scheme:light; }
+.archive-tools :is(input,select):focus-visible { outline:2px solid #8e2436; outline-offset:3px; }
+.archive-status { color:#64394c; margin-bottom:14px; }
+.production-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(13px,3vw,34px); }
+.production-card { min-width:0; border-block:1px solid #a876657d; }
+.production-card > a { display:grid; height:100%; min-width:0; color:#342129; background:#f9ecdf; }
+.production-card > a:is(:hover,:focus-visible) { background:#fff5e8; }
+.production-image { overflow:hidden; aspect-ratio:1.75; background:#2a1b22; }
+.production-image img { width:100%; height:100%; object-fit:cover; object-position:50% 40%; }
+.production-card-copy { display:grid; gap:9px; align-content:center; padding:clamp(15px,3vw,35px); min-width:0; }
+.teatro-site .production-card h2 { font-size:clamp(2.2rem,4.6vw,4.35rem); overflow-wrap:anywhere; }
+.production-card-copy p:not(.service-date) { max-width:52ch; color:#5f3d48; overflow-wrap:anywhere; }
+.production-card-info { font-size:.84rem; font-weight:700; }
+.production-card-more { color:#782d43; width:fit-content; border-bottom:1px solid #a87665; padding-block:3px; font-size:.87rem; font-weight:700; }
+.production-card:first-child:has(.production-image) { grid-column:1 / -1; }
+.production-card:first-child:has(.production-image) > a { grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr); }
+.production-card:first-child:has(.production-image) .production-image { align-self:stretch; }
+.production-credits,.production-film { grid-column:1 / -1; padding-block:23px; border-top:1px solid #a8766582; }
+.production-credits h2,.production-film h2 { margin-bottom:14px; }
+.production-credits h3 { margin-top:14px; }
+.production-film .video-cover { width:min(840px,100%); }
+@media (prefers-reduced-motion:no-preference) {
+  .production-image img { transition:transform .65s cubic-bezier(.16,1,.3,1); }
+  .production-card > a:is(:hover,:focus-visible) img { transform:scale(1.045); }
+}
+@media (max-width:680px) {
+  .production-grid,.production-card:first-child:has(.production-image) > a { grid-template-columns:minmax(0,1fr); }
+  .archive-tools { grid-template-columns:minmax(0,1fr) minmax(90px,.55fr); gap:8px; }
+}
+.diana-guide .service-chapter { position:relative; padding-inline:clamp(12px,2.1vw,27px); }
+.diana-guide .service-chapter::before {
+  content:''; position:absolute; inset:0 auto auto 0; width:clamp(40px,7vw,100px); height:1px;
+  background:#893547; transform-origin:left;
+}
+.diana-guide .service-chapter:target { background:#fff5e96e; }
+.diana-guide .service-chapter:target::before { width:100%; }
+@media (prefers-reduced-motion:no-preference) {
+  .diana-guide .service-chapter.enter::before { animation:guida-linea .6s cubic-bezier(.16,1,.3,1) both; }
+  .diana-guide .service-chapter { transition:background .22s ease-out; }
+  @keyframes guida-linea { from { transform:scaleX(.18); } to { transform:scaleX(1); } }
+}
 .service-chapter { padding:clamp(20px,3vw,34px) 0; border-top:1px solid #a87a7860; scroll-margin-top:calc(var(--masthead-height) + 10px); }
 .teatro-site :is(.service-chapter,.search-output) h2 { font-size:clamp(2.2rem,4.2vw,3.8rem); line-height:1.02; text-wrap:balance; }
 .teatro-site .service-guide-copy h3 { font-size:clamp(1.48rem,2.7vw,2.3rem); color:#78293d; margin-block:7px; }
@@ -52,18 +98,19 @@
 .search-hit { padding:13px 0 17px; border-top:1px solid #ab7f7a68; max-width:850px; overflow-wrap:anywhere; }
 .teatro-site .search-hit h2 { margin-block:4px; font-size:clamp(1.65rem,3vw,2.6rem); }
 .search-hit a:hover { color:#8a2740; text-decoration:underline; text-underline-offset:.12em; }
-.teatro-site :is(.service-lead,.service-guide,.service-media-grid,.service-search,.search-output) :focus-visible { outline:2px solid #b4364e; outline-offset:3px; }
-.teatro-site :is(.service-lead,.service-search) :focus-visible { outline-color:#ffd0b6; }
+.teatro-site :is(.service-guide,.service-media-grid,.service-search,.search-output) :focus-visible { outline:2px solid #b4364e; outline-offset:3px; }
+.teatro-site :is(.page-intro,.service-search) :focus-visible { outline-color:#ffd0b6; }
 @media (max-width:680px) {
-  .service-lead-grid,.service-guide { grid-template-columns:1fr; }
-  .service-lead-photo img { aspect-ratio:1.65; }
-  .service-lead-grid { gap:19px; }
+  .service-guide { grid-template-columns:minmax(0,1fr); }
+  .diana-guide-side { position:static; }
+  .diana-guide .service-jump { grid-template-columns:repeat(auto-fit,minmax(85px,1fr)); }
+  .diana-guide .service-jump a { justify-content:center; padding-inline:5px; font-size:.79rem; }
+  .diana-guide .service-jump svg { display:none; }
   .service-hero-actions .button { padding-inline:11px; gap:7px; }
   .service-guide { gap:18px; }
 }
 @media (prefers-reduced-motion:no-preference) {
-  .service-lead-copy,.service-search .shell { animation:service-arrive .6s cubic-bezier(.16,1,.3,1) both; }
-  .service-lead-photo { animation:service-arrive .85s .09s cubic-bezier(.16,1,.3,1) both; }
+  .service-search .shell { animation:service-arrive .6s cubic-bezier(.16,1,.3,1) both; }
   .service-media-card,.search-hit { animation:service-arrive .32s ease-out both; }
   .service-media-card:nth-child(3n+2),.search-hit:nth-child(3n+2) { animation-delay:.045s; }
   .service-media-card:nth-child(3n+3),.search-hit:nth-child(3n+3) { animation-delay:.09s; }
