@@ -1,2 +1,5 @@
 dist/
+/home.css
 *.log
+.env
+.env.*

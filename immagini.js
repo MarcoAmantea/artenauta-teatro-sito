@@ -3,11 +3,16 @@
   document.querySelectorAll('[data-photo]').forEach(image => {
     const photo = config[image.dataset.photo];
     if (!photo) return;
-    if (photo.file && image.getAttribute('src') !== photo.file) image.src = photo.file;
+    const frame = image.closest('.stage-frame');
+    const original = frame?.getAttribute('href') || image.getAttribute('src');
+    if (photo.file && original !== photo.file) {
+      image.removeAttribute('srcset');
+      image.removeAttribute('sizes');
+      image.src = photo.file;
+      if (frame) frame.href = photo.file;
+    }
     if (typeof photo.alt === 'string') image.alt = photo.alt;
     if (photo.posizione) image.style.objectPosition = photo.posizione;
-    const frame = image.closest('.stage-frame');
-    if (frame) frame.href = image.src;
   });
 
   function caption(selector, value) {
@@ -34,14 +39,14 @@
     zoom.setAttribute('aria-pressed', String(enlarged));
     zoom.textContent = enlarged ? 'Adatta allo schermo' : 'Ingrandisci';
     viewport.tabIndex = enlarged ? 0 : -1;
-    if (enlarged) viewport.setAttribute('aria-label', 'Scorri la locandina ingrandita');
+    if (enlarged) viewport.setAttribute('aria-label', 'Scorri l’immagine ingrandita');
     else viewport.removeAttribute('aria-label');
     viewport.scrollTo(0,0);
   }
 
-  function displayImage(image) {
+  function displayImage(image, original) {
     const large = dialog.querySelector('img');
-    large.src = image.currentSrc || image.src;
+    large.src = original || image.currentSrc || image.src;
     large.alt = image.alt;
     dialog.querySelector('figcaption').textContent = image.alt;
   }
@@ -50,7 +55,8 @@
     const photos = galleryPhotos();
     if (!photos.length) return;
     selected = (index + photos.length) % photos.length;
-    displayImage(photos[selected].querySelector('img'));
+    displayImage(photos[selected].querySelector('img'), photos[selected].href);
+    if(dialog.dataset.zoom==='true')setZoom(false);
     dialog.querySelector('output').textContent = (selected + 1) + ' / ' + photos.length;
   }
 
@@ -66,10 +72,10 @@
     dialog.dataset.view = mode;
     dialog.setAttribute('aria-label', labels[mode] || labels.single);
     controls.hidden = mode !== 'gallery';
-    zoom.hidden = mode !== 'poster';
+    zoom.hidden = mode !== 'poster' && !trigger.closest('.press-scans');
     setZoom(false);
     if (mode === 'gallery') select(galleryPhotos().indexOf(trigger));
-    else displayImage(image);
+    else displayImage(image, trigger.href);
     dialog.showModal();
     close.focus();
   });

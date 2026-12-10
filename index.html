@@ -20,9 +20,268 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" sizes="96x96" href="media/favicon.png">
   <link rel="apple-touch-icon" sizes="180x180" href="media/apple-touch-icon.png">
-  <link rel="stylesheet" href="stile.css">
-  <link rel="stylesheet" href="teatro.css">
-  <script src="apertura.js"></script>
+  <link rel="preload" href="media/galleria-2.webp" as="image" fetchpriority="high">
+  <link rel="preload" href="media/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="media/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="media/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <style>@font-face { font-family: "DM Sans"; src: url("media/dm-sans.woff2") format("woff2"); font-display: block; font-weight: 400 700; }
+@font-face { font-family: "Instrument Serif"; src: url("media/instrument-serif.woff2") format("woff2"); font-display: block; font-weight: 400; }
+@font-face { font-family: "Instrument Serif"; src: url("media/instrument-serif-italic.woff2") format("woff2"); font-style: italic; font-display: block; font-weight: 400; }
+
+:root {
+  color-scheme: dark;
+  --bg: #150d0e;
+  --paper: #f3eadc;
+  --ink: #261b1a;
+  --type: #fff1e6;
+  --muted: #d3bdb5;
+  --red: #7d171e;
+  --accent: #ff9a8d;
+  --hairline: #ffffff30;
+  --serif: "Instrument Serif", Georgia, serif;
+  --sans: "DM Sans", system-ui, sans-serif;
+  --pad: clamp(20px, 5.4vw, 92px);
+  --progress: 0;
+  background: var(--bg);
+  color: var(--type);
+  font: 16px/1.55 var(--sans);
+  scroll-behavior: smooth;
+  scroll-padding-top: 85px;
+}
+* { box-sizing: border-box; }
+body, h1, h2, h3, p, figure, address { margin: 0; }
+body:has(dialog[open]) { overflow: hidden; }
+img { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid #ee6f66; outline-offset: 5px; }
+::selection { color: #fff5ec; background: #8d2932; }
+.sr, .skip:not(:focus) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip:focus { position: fixed; top: 8px; left: 8px; z-index: 20; padding: 10px 15px; background: var(--paper); color: var(--ink); }
+.wrap { width: min(100% - var(--pad) * 2, 1160px); margin-inline: auto; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 400; line-height: .96; }
+h2 { font-size: clamp(2.95rem, 5.5vw, 5.55rem); letter-spacing: -.037em; }
+h3 { font-size: clamp(2.35rem, 4vw, 4.5rem); }
+h2 em, h1 em { font-weight: inherit; }
+.eyebrow {
+  display: flex; align-items: center; gap: 11px; margin-bottom: 16px; font-size: .82rem;
+  font-weight: 650; letter-spacing: .115em; text-transform: uppercase;
+}
+.eyebrow span { background: currentColor; width: 25px; height: 1px; flex: none; }
+.masthead {
+  position: fixed; inset: 0 0 auto; z-index: 10; display: flex; justify-content: space-between;
+  align-items: center; gap: 22px; padding: 9px var(--pad); height: 75px; background: #1b1113f5;
+  border-bottom: 1px solid #ffffff26; backdrop-filter: blur(12px); transition: background .3s;
+}
+.masthead[data-scrolled=true], .masthead[data-open=true] { background: #180e10f7; }
+.brand { display: grid; align-items: center; min-width: 75px; min-height: 44px; }
+.brand img, .footer-end img { object-fit: contain; width: 96px; height: auto; }
+.masthead nav { display: flex; gap: clamp(16px,3vw,44px); align-items: center; }
+.masthead nav a { position: relative; font-size: .91rem; font-weight: 600; padding-block: 10px; white-space: nowrap; }
+.masthead nav a::after { content: ''; position: absolute; bottom: 4px; inset-inline: 0; height: 1px; background: #f79b88; transform: scaleX(0); transform-origin: left; transition: transform .24s; }
+.masthead nav a:hover::after, .masthead nav a[aria-current]::after { transform: scaleX(1); }
+.nav-booking { background: transparent; color: var(--type); border-color: #f6e1d88c; min-height: 43px; padding-inline: 15px; }
+.nav-booking:hover { color: var(--ink); }
+.menu-button { display: none; }
+html[data-intro] { overflow:hidden; }
+.curtain { display:none; position:fixed; inset:0; z-index:40; overflow:hidden; isolation:isolate; }
+[data-intro] .curtain { display:block; }
+.curtain-leaf {
+  position:absolute; inset-block:-2%; width:52%;
+  background:var(--velvet) center / 100% 100% no-repeat,
+    repeating-linear-gradient(90deg,#2c0816 0%,#67192d 3%,#93384b 5%,#320a1c 8%);
+}
+.curtain-left {
+  inset-inline-start:0; transform-origin:left top;
+  --velvet:url("media/velluto-sinistro.webp"); --gather:-24%; --travel:-108%; --sway:-3deg;
+}
+.curtain-right {
+  inset-inline-end:0; transform-origin:right top; --draw-delay:24ms;
+  --velvet:url("media/velluto-destro.webp"); --gather:24%; --travel:108%; --sway:3deg;
+}
+.curtain-mark { position:absolute; top:48%; left:50%; width:clamp(125px,14vw,200px); height:auto; transform:translate(-50%,-50%); pointer-events:none; filter:drop-shadow(0 6px 12px #100507d9); }
+.curtain-skip { position:absolute; inset:auto var(--pad) max(18px,env(safe-area-inset-bottom)) auto; color:#fff3e9; background:#1c1012ed; border:1px solid #ecb2a380; min-height:44px; padding:8px 14px; cursor:pointer; font-size:.83rem; transition:background .2s,border-color .2s; }
+.curtain-skip:hover,.curtain-skip:focus-visible { background:#58232a; border-color:#f3bbab; }
+[data-intro=apertura] .curtain-leaf { animation:apri-sipario 1.28s cubic-bezier(.27,.18,.23,1) var(--draw-delay,0s) both; }
+[data-intro=apertura] .curtain-mark { animation:logo-sipario .67s ease-out both; }
+@keyframes apri-sipario {
+  0% { transform:translateX(0) skewX(0) scaleX(1); }
+  36% { transform:translateX(var(--gather)) skewX(var(--sway)) scaleX(.85); }
+  100% { transform:translateX(var(--travel)) skewX(0) scaleX(.62); }
+}
+@keyframes logo-sipario { 0%,18% { opacity:1; } 100% { opacity:0; transform:translate(-50%,-49%) scale(.98); } }
+@media (max-width: 760px) {
+  .masthead { height: 66px; gap: 10px; }
+  .brand { margin-right: auto; }
+  .brand img { width: 78px; }
+  .nav-booking { order: 2; min-height: 42px; font-size: .82rem; padding-inline: 11px; }
+  .menu-button { order: 3; display: grid; place-content: center; gap: 5px; min-width: 44px; min-height: 44px; padding: 0; border: 1px solid #f6e1d845; background: #29151a; cursor: pointer; }
+  .menu-button span:not(.sr) { display: block; height: 1px; width: 18px; background: #fff3ef; transition: transform .23s; }
+  .menu-button[aria-expanded=true] span:first-child { transform: translateY(3px) rotate(45deg); }
+  .menu-button[aria-expanded=true] span:nth-child(2) { transform: translateY(-3px) rotate(-45deg); }
+  .masthead nav { display: none; position: absolute; inset: 65px 0 auto; background: #180e10; padding: 9px var(--pad) 18px; flex-direction: column; align-items: stretch; gap: 2px; border-bottom: 1px solid var(--hairline); }
+  .masthead[data-open=true] nav { display: flex; }
+  .masthead nav a { min-height: 44px; border-bottom: 1px solid #ffffff21; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
+  .curtain { display: none !important; }
+  .motion .reveal { opacity: 1; transform: none; }
+}
+:root { --theatre-dark:#181015; --theatre-ink:#2a1b22; --theatre-paper:#f2e8d9; --theatre-red:#8e2436; --theatre-ruby:#bf2e48; --theatre-gold:#e9b9a2; --theatre-line:#a8766557; }
+.teatro-site { --masthead-height:76px; background:var(--theatre-dark); color:#ffefe4; }
+.teatro-site .shell { width:min(calc(100% - var(--pad) * 2), 1180px); margin-inline:auto; }
+.site-header { position:sticky; top:0; height:var(--masthead-height); background:#181015; backdrop-filter:none; padding-inline:max(var(--pad), calc((100% - 1350px)/2)); border-color:#c9957d30; gap:18px; }
+.site-header nav { gap:clamp(10px, 2.15vw, 29px); }
+@media (min-width:981px) and (max-width:1130px) { .site-header nav { gap:12px; } }
+.site-header nav :is(a,summary) { color:#f8e6da; font-size:.88rem; font-weight:650; }
+.site-header nav a[aria-current],.nav-group[data-current] > summary { color:#eca893; }
+.nav-group { position:relative; }
+.site-header .nav-search { display:inline-flex; gap:7px; align-items:center; }
+.nav-search svg { width:20px; height:20px; flex:none; }
+@media (min-width:981px) { .nav-search span { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; } }
+.nav-group summary { display:flex; align-items:center; gap:7px; cursor:pointer; padding-block:10px; white-space:nowrap; list-style:none; }
+.nav-group summary::-webkit-details-marker { display:none; }
+.nav-group summary::after { content:''; width:6px; height:6px; border:solid currentColor; border-width:0 1px 1px 0; transform:translateY(-2px) rotate(45deg); }
+.nav-group[open] summary::after { transform:translateY(2px) rotate(225deg); }
+.nav-group > div { position:absolute; z-index:12; left:-13px; top:100%; min-width:155px; padding:6px 12px; background:#25151d; border:1px solid #bc806b65; box-shadow:0 16px 27px #0e070e75; }
+.site-header .nav-group > div > a { display:block; min-height:40px; padding:9px 3px; white-space:normal; }
+.site-header .nav-group [aria-current]::after { display:none; }
+.button { display:inline-flex; align-items:center; justify-content:space-between; gap:11px; padding:10px 17px; width:fit-content; min-height:45px; font-size:.89rem; font-weight:700; border:1px solid transparent; transition:background .22s,color .22s,border-color .22s,transform .28s cubic-bezier(.16,1,.3,1); }
+.button svg,.path-card svg { width:17px; height:17px; flex:none; transition:transform .28s cubic-bezier(.16,1,.3,1); }
+.button:hover svg,.path-card:hover svg { transform:translateX(4px); }
+.button:hover { transform:translateY(-2px); }
+.button-ticket,.button-wine { background:#94273b; color:#fff6ee; border-color:#a53c4a; }
+.button-ticket:hover,.button-wine:hover { background:#b6354a; }
+.button-ivory,.button-paper { background:#f4dfce; border-color:#f4dfce; color:#2c1822; }
+.button-ivory:hover,.button-paper:hover { background:#ffefe2; }
+.button-ghost { background:#221520aa; border-color:#e1b09a90; color:#fff0e1; }
+.button-ghost:hover { background:#673445; }
+.button-ink { color:#652234; border-color:#8f59666b; background:transparent; }
+.button-ink:hover { color:#fff5e8; background:#7b293e; border-color:#7b293e; }
+.teatro-site :is(h1,h2,h3) { line-height:.97; }
+.teatro-site h2 { font-size:clamp(2.85rem,5.3vw,5.65rem); }
+.teatro-site h3 { font-size:clamp(2.05rem,3.8vw,3.45rem); }
+.teatro-site .eyebrow { font-size:.75rem; letter-spacing:.13em; color:#f4b39e; }
+.stage-hero { position:relative; isolation:isolate; display:grid; grid-template-columns:minmax(0,1fr); overflow:hidden; min-height:calc(100vh - var(--masthead-height)); min-height:calc(100dvh - var(--masthead-height)); background:#10131a; }
+.stage-hero > [data-page-cover] { display:contents; }
+.stage-photo { position:absolute; inset:0; z-index:-2; width:100%; height:100%; object-fit:cover; object-position:50% 44%; }
+.stage-hero::before { content:''; position:absolute; z-index:-1; inset:0; background:linear-gradient(90deg,transparent 11%,#14101828 42%,#170e17e6 66%,#160d16 100%),linear-gradient(0deg,#150e15 0%,transparent 35%); }
+.stage-light { position:absolute; inset:0; pointer-events:none; background:radial-gradient(ellipse at 37% 35%,#d19c652b,transparent 55%); opacity:.63; }
+.stage-hero-layout { z-index:1; min-width:0; display:grid; grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr); align-content:center; padding-block:54px 75px; }
+.stage-copy { grid-column:2; justify-self:stretch; }
+.stage-copy h1 { font-size:clamp(4.5rem,9.3vw,9.3rem); letter-spacing:-.048em; text-wrap:nowrap; }
+.stage-copy h1 em { display:block; color:#f4b3a5; }
+.stage-lead { color:#f7d9cd; margin-top:21px; font-size:clamp(1.05rem,1.3vw,1.24rem); max-width:32ch; }
+.stage-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:23px; }
+.stage-credit { position:absolute; left:var(--pad); bottom:17px; font-size:.72rem; color:#e4c4bf; }
+.feature-shortcut { position:absolute; right:var(--pad); bottom:13px; z-index:2; padding:7px 10px; min-height:40px; color:#ffccb7; border:1px solid #e3b2a072; background:#1b1020b8; font-size:.84rem; cursor:pointer; }
+.feature-shortcut:hover { background:#7b2b45; }
+@media (prefers-reduced-motion:no-preference) {
+ .stage-photo { animation:scena-in 5.2s cubic-bezier(.17,.8,.25,1) both; }
+ .stage-copy > * { animation:stage-copy .75s cubic-bezier(.16,1,.3,1) both; }
+ html[data-intro] .stage-copy { --intro-delay:.38s; }
+ .stage-copy > :nth-child(1) { animation-delay:var(--intro-delay,0s); }
+ .stage-copy > :nth-child(2) { animation-delay:calc(var(--intro-delay,0s) + .11s); }
+ .stage-copy > :nth-child(3) { animation-delay:calc(var(--intro-delay,0s) + .23s); }
+ .stage-copy > :nth-child(4) { animation-delay:calc(var(--intro-delay,0s) + .32s); }
+}
+@keyframes scena-in { from { transform:scale(1.048); } to { transform:none; } }
+@keyframes stage-copy { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:none; } }
+@media (max-width:980px) {
+ .teatro-site { --masthead-height:66px; }
+ .site-header { padding-inline:var(--pad); gap:9px; }
+ .site-header .menu-button { order:3; display:grid; place-content:center; gap:5px; min-width:43px; min-height:43px; border:1px solid #e3a58b60; background:#25141e; cursor:pointer; }
+ .site-header .menu-button span:not(.sr) { display:block; width:17px; height:1px; background:#ffeadc; }
+ .site-header .brand { margin-right:auto; }
+ .site-header .button-ticket { order:2; min-height:43px; padding-inline:10px; }
+ .site-header nav { display:none; position:absolute; inset:65px 0 auto; max-height:calc(100dvh - 65px); overflow:auto; background:#1e111a; padding:8px var(--pad) 14px; border-bottom:1px solid #b7846955; flex-direction:column; align-items:stretch; gap:0; }
+ .site-header[data-open=true] nav { display:flex; }
+ .site-header nav > a,.site-header nav > .nav-group { border-bottom:1px solid #c28c7630; }
+ .site-header nav :is(a,summary) { min-height:44px; }
+ .nav-group > div { position:static; box-shadow:none; border:0; padding:0 12px 2px; background:#261622; }
+ .stage-copy h1 { font-size:clamp(4.25rem,10vw,6.55rem); }
+}
+@media (max-width:700px) {
+ .stage-hero { background:#160e16; }
+ .stage-photo { height:79%; object-position:29% 34%; mask-image:linear-gradient(#000 52%,transparent); }
+ .stage-hero::before { background:linear-gradient(0deg,#160e16 15%,#160e16e8 27%,#160e1675 51%,transparent 77%); }
+ .stage-hero-layout { display:grid; grid-template-columns:minmax(0,1fr); align-content:end; padding-block:clamp(140px,30dvh,360px) 80px; }
+ .stage-copy { grid-column:1; }
+ .stage-copy h1 { text-wrap:balance; font-size:clamp(3.35rem,12.7vw,5.75rem); }
+ .stage-copy h1 em { display:inline; }
+ .stage-copy .eyebrow { margin-bottom:9px; font-size:.68rem; }
+ .stage-lead { margin-top:12px; }
+ .stage-actions { margin-top:16px; }
+ .stage-credit { bottom:20px; font-size:.67rem; }
+ .feature-shortcut { min-height:42px; bottom:14px; }
+}
+@media (max-width:365px) { .stage-copy h1 { font-size:clamp(3.1rem,12.7vw,3.55rem); } .button { padding-inline:12px; } }</style>
+  <link rel="stylesheet" href="home.css" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="home.css"></noscript>
+  <script>(() => {
+  const root = document.documentElement;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const home = () => !location.hash || location.hash === '#inizio';
+
+  function alreadyEntered() {
+    try {
+      const seen = sessionStorage.getItem('artenauta:ingresso') === '1';
+      sessionStorage.setItem('artenauta:ingresso', '1');
+      if (seen) return true;
+    } catch {}
+    const navigation = performance.getEntriesByType('navigation')[0];
+    if (navigation?.type === 'reload' || navigation?.type === 'back_forward') return true;
+    return document.referrer && new URL(document.referrer).origin === location.origin;
+  }
+
+  if (reduced.matches || !home() || alreadyEntered()) {
+    window.artenautaApertura = Promise.resolve(false);
+    return;
+  }
+
+  root.dataset.intro = 'attesa';
+  window.artenautaApertura = new Promise(resolve => {
+    const listeners = new AbortController();
+    const options = {signal: listeners.signal};
+    let blocked = [];
+    let skip;
+    let closed = false;
+    const safety = setTimeout(close, 2400);
+
+    function close(skipped = false) {
+      if (closed) return;
+      closed = true;
+      const restoreFocus = document.activeElement === skip;
+      clearTimeout(safety);
+      listeners.abort();
+      delete root.dataset.intro;
+      delete window.artenautaAvviaSipario;
+      blocked.forEach(element => { element.inert = false; });
+      if (restoreFocus) document.querySelector('.hero-action')?.focus({preventScroll:true});
+      resolve(skipped);
+    }
+
+    window.addEventListener('pagehide', () => close(true), options);
+    window.addEventListener('hashchange', () => { if (!home()) close(true); }, options);
+    reduced.addEventListener('change', event => { if (event.matches) close(); }, options);
+    window.artenautaAvviaSipario = () => {
+      if (closed) return;
+      const curtain = document.querySelector('.curtain');
+      if (!curtain) { close(); return; }
+      skip = curtain.querySelector('[data-skip-intro]');
+      blocked = [...document.querySelectorAll('.skip,.masthead,#contenuto,.site-footer')].filter(element => !element.inert);
+      blocked.forEach(element => { element.inert = true; });
+      skip.addEventListener('click', () => close(true), options);
+      document.addEventListener('keydown', event => { if (event.key === 'Escape') close(true); }, options);
+      curtain.querySelector('.curtain-right').addEventListener('animationend', event => {
+        if (event.animationName === 'apri-sipario') close();
+      }, options);
+      root.dataset.intro = 'apertura';
+    };
+  });
+})();
+</script>
   <script type="application/ld+json">{
     "@context": "https://schema.org",
     "@graph": [
@@ -52,8 +311,7 @@
         "telephone": "+39 339 421 2114",
         "sameAs": [
           "https://www.facebook.com/artenauta.teatro",
-          "https://www.instagram.com/artenauta_teatro/",
-          "https://www.youtube.com/@artenauta_teatro6580"
+          "https://www.instagram.com/artenauta_teatro/"
         ],
         "location": {
           "@type": "Place",
@@ -74,20 +332,21 @@
   <script src="foto.js" defer></script>
   <script src="cms-config.js" defer></script>
   <script src="contenuti.js" defer></script>
+  <script src="copertine-pagine.js" defer></script>
   <script src="cms-shared.js" defer></script>
   <script src="navigazione.js" defer></script>
   <script src="immagini.js" defer></script>
   <script src="editoriale.js" defer></script>
 </head>
 <body class="teatro-site" data-page="index">
-<div class="curtain"><div class="curtain-leaf curtain-left" aria-hidden="true"></div><div class="curtain-leaf curtain-right" aria-hidden="true"></div><canvas class="curtain-fabric" aria-hidden="true"></canvas><img class="curtain-mark" src="media/logo.png" width="172" height="110" alt=""><button class="curtain-skip" type="button" data-skip-intro>Salta l’apertura</button></div>
+<div class="curtain"><div class="curtain-leaf curtain-left" aria-hidden="true"></div><div class="curtain-leaf curtain-right" aria-hidden="true"></div><img src="media/logo-160w.webp" srcset="media/logo-160w.webp 160w, media/logo-224w.webp 224w, media/logo-360w.webp 360w" sizes="clamp(125px,14vw,200px)" width="1065" height="673" class="curtain-mark" alt="" fetchpriority="low" decoding="async"><button class="curtain-skip" type="button" data-skip-intro>Salta l’apertura</button></div>
 <a href="#contenuto" class="skip">Vai al contenuto</a>
-<header class="site-header masthead"><a class="brand" href="index.html" aria-label="Artenauta Teatro, home"><img src="media/logo.png" width="100" height="62" alt="Artenauta Teatro"></a><nav id="navigazione" aria-label="Navigazione principale"><a href="index.html" aria-current="page">Home</a><a href="rassegna.html">Rassegna</a><a href="laboratori.html">Laboratori</a><details class="nav-group"><summary>Compagnia</summary><div><a href="storia.html">Storia</a><a href="staff.html">Staff</a><a href="compagnia.html">Progetti</a><a href="galleria.html">Galleria</a></div></details><details class="nav-group"><summary>Notizie</summary><div><a href="notizie.html">Dal teatro</a><a href="rassegna-stampa.html">Rassegna stampa</a></div></details><a href="contatti.html">Contatti</a><details class="nav-group" data-extra-menu hidden><summary>Altro</summary><div data-cms-menu></div></details></nav><a class="button button-ticket" href="https://botteghino.artenautateatro.it/">Biglietteria <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a><button type="button" class="menu-button" aria-expanded="false" aria-controls="navigazione"><span></span><span></span><span class="sr">Menu</span></button></header>
+<header class="site-header masthead"><a class="brand" href="index.html" aria-label="Artenauta Teatro, home"><img src="media/logo-160w.webp" srcset="media/logo-160w.webp 160w, media/logo-224w.webp 224w, media/logo-360w.webp 360w" sizes="(max-width:760px) 78px, 96px" width="1065" height="673" alt="Artenauta Teatro"></a><nav id="navigazione" aria-label="Navigazione principale"><a href="index.html" aria-current="page">Home</a><a href="rassegna.html">Rassegna</a><a href="laboratori.html">Laboratori</a><details class="nav-group"><summary>Compagnia</summary><div><a href="storia.html">Storia</a><a href="staff.html">Staff</a><a href="compagnia.html">Progetti</a><a href="galleria.html">Galleria</a></div></details><details class="nav-group"><summary>Dal teatro</summary><div><a href="notizie.html">Notizie</a><a href="video.html">Video</a><a href="rassegna-stampa.html">Rassegna stampa</a><a href="area-stampa.html">Area stampa</a></div></details><details class="nav-group"><summary>Visita il Diana</summary><div><a href="prima-volta-al-diana.html">Prima volta al Diana?</a><a href="scuole-famiglie-gruppi.html">Scuole, famiglie e gruppi</a></div></details><a href="contatti.html">Contatti</a><a class="nav-search" href="cerca.html" aria-label="Cerca nel sito" title="Cerca nel sito"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10" cy="10" r="5.5"/><path d="m14 14 5 5"/></svg><span>Cerca</span></a><details class="nav-group" data-extra-menu hidden><summary>Altro</summary><div data-cms-menu></div></details></nav><a class="button button-ticket" href="https://botteghino.artenautateatro.it/">Biglietteria <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a><button type="button" class="menu-button" aria-expanded="false" aria-controls="navigazione"><span></span><span></span><span class="sr">Menu</span></button></header>
 <main id="contenuto">
-<section class="stage-hero" id="inizio"><img class="stage-photo" src="media/galleria-2.webp" alt="" width="1600" height="1064" fetchpriority="high"><div class="stage-light" aria-hidden="true"></div><div class="shell stage-hero-layout"><div class="stage-copy"><p class="eyebrow">Teatro Comunale Diana · Nocera Inferiore</p><h1>Artenauta <em>Teatro</em></h1><p class="stage-lead">Spettacoli, formazione e ricerca scenica.<br>Direzione artistica di Simona Tortora.</p><div class="stage-actions"><a class="button button-ivory hero-action" href="rassegna.html">Scopri la rassegna <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a><a class="button button-ghost" href="https://botteghino.artenautateatro.it/">Prenota un posto <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div></div></div><span class="stage-credit">© Massimiliano Marolda</span><button type="button" class="feature-shortcut" data-feature-open hidden>In evidenza</button></section><section class="feature-programme" id="rassegna"><div class="shell programme-editorial"><div class="programme-teaser" data-reveal><p class="eyebrow">XI edizione · Gennaio–Giugno 2027</p><h2>L’essere <i>&amp;</i><br><em>l’umano</em></h2><p>Otto appuntamenti al Diana, dalla prosa al musical. Scopri i titoli, le date e la locandina ufficiale.</p><div class="stage-actions"><a class="button button-wine" href="rassegna.html">Programma completo <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a><a class="button button-ink" href="https://botteghino.artenautateatro.it/">Biglietteria <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div></div><div class="programme-poster" data-reveal><figure class="frame-figure"><a href="media/platea.webp" class="stage-frame poster-link" data-photo-open="poster" aria-label="Ingrandisci la locandina ufficiale della rassegna"><img src="media/platea.webp" alt="la locandina ufficiale della rassegna" width="934" height="1320" data-photo="rassegna" loading="lazy"><span class="frame-zoom" aria-hidden="true"></span></a></figure></div></div></section><section class="home-paths"><div class="shell"><div class="heading-line" data-reveal><h2>Vivere <em>il teatro</em></h2></div><div class="path-grid"><a class="path-card" href="laboratori.html" data-reveal><img src="media/galleria-1.webp" width="1600" height="1064" alt="" loading="lazy"><span><strong>Laboratori</strong><small>Recitazione, movimento e dizione</small><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></span></a><a class="path-card" href="storia.html" data-reveal><img src="media/dietro-le-quinte.webp" width="1103" height="1161" alt="" loading="lazy"><span><strong>La compagnia</strong><small>La storia e le persone</small><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></span></a><a class="path-card" href="galleria.html" data-reveal><img src="media/galleria-3.webp" width="2048" height="1363" alt="" loading="lazy"><span><strong>Galleria</strong><small>Fotografie di scena</small><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></span></a></div></div></section><section class="news-on-home" id="notizie"><div class="shell"><div class="heading-line" data-reveal><h2>Dal <em>teatro</em></h2><a class="button button-ink" href="notizie.html">Tutte le notizie <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div><div class="entry-grid" data-cms-list="home" aria-live="polite"></div></div></section><div data-home-sections></div><section class="visit-strip"><div class="shell visit-grid"><div><h2>Vieni al <em>Diana</em></h2><address><strong>Teatro Comunale Diana</strong><br>Piazza Luigi Guerritore 17<br>84014 Nocera Inferiore (SA)</address></div><a class="button button-ivory" href="contatti.html">Contatti e indicazioni <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div></section>
+<section class="stage-hero" id="inizio"><div data-page-cover><img class="stage-photo" src="media/galleria-2.webp" alt="" width="1600" height="1064" fetchpriority="high"></div><div class="stage-light" aria-hidden="true"></div><div class="shell stage-hero-layout"><div class="stage-copy"><p class="eyebrow">Teatro Comunale Diana · Nocera Inferiore</p><h1>Artenauta <em>Teatro</em></h1><p class="stage-lead">Spettacoli, formazione e ricerca scenica.<br>Direzione artistica di Simona Tortora.</p><div class="stage-actions"><a class="button button-ivory hero-action" href="rassegna.html">Scopri la rassegna <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a><a class="button button-ghost" href="https://botteghino.artenautateatro.it/">Prenota un posto <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div></div></div><span class="stage-credit" data-cover-credit>© Massimiliano Marolda</span><button type="button" class="feature-shortcut" data-feature-open hidden>In evidenza</button></section><section class="feature-programme" id="rassegna"><div class="shell programme-editorial"><div class="programme-teaser" data-reveal><p class="eyebrow">XI edizione · Gennaio–Giugno 2027</p><h2>L’essere <i>&amp;</i><br><em>l’umano</em></h2><p>Otto appuntamenti al Diana, dalla prosa al musical. Scopri i titoli, le date e la locandina ufficiale.</p><div class="stage-actions"><a class="button button-wine" href="rassegna.html">Programma completo <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a><a class="button button-ink" href="https://botteghino.artenautateatro.it/">Biglietteria <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div></div><div class="programme-poster" data-reveal><figure class="frame-figure"><a href="media/platea.webp" class="stage-frame poster-link" data-photo-open="poster" aria-label="Ingrandisci la locandina ufficiale della rassegna"><img src="media/platea-340w.webp" srcset="media/platea-150w.webp 150w, media/platea-340w.webp 340w, media/platea-576w.webp 576w, media/platea.webp 934w" sizes="(max-width:700px) min(84vw, 325px), 345px" alt="la locandina ufficiale della rassegna" width="934" height="1320" data-photo="rassegna" loading="lazy" decoding="async"><span class="frame-zoom" aria-hidden="true"></span></a></figure></div></div></section><section class="home-paths"><div class="shell"><div class="heading-line" data-reveal><h2>Vivere <em>il teatro</em></h2></div><div class="path-grid"><a class="path-card" href="laboratori.html" data-reveal><img src="media/galleria-1-384w.webp" srcset="media/galleria-1-384w.webp 384w, media/galleria-1-640w.webp 640w, media/galleria-1-960w.webp 960w" sizes="(max-width:700px) 88vw, 380px" width="1600" height="1064" alt="" loading="lazy" decoding="async"><span><strong>Laboratori</strong><small>Recitazione, movimento e dizione</small><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></span></a><a class="path-card" href="storia.html" data-reveal><img src="media/dietro-le-quinte-256w.webp" srcset="media/dietro-le-quinte-256w.webp 256w, media/dietro-le-quinte-336w.webp 336w, media/dietro-le-quinte-768w.webp 768w" sizes="(max-width:700px) 43vw, 380px" width="1103" height="1161" alt="" loading="lazy" decoding="async"><span><strong>La compagnia</strong><small>La storia e le persone</small><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></span></a><a class="path-card" href="galleria.html" data-reveal><img src="media/galleria-3-256w.webp" srcset="media/galleria-3-256w.webp 256w, media/galleria-3-448w.webp 448w, media/galleria-3-768w.webp 768w" sizes="(max-width:700px) 43vw, 380px" width="2048" height="1363" alt="" loading="lazy" decoding="async"><span><strong>Galleria</strong><small>Fotografie di scena</small><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></span></a></div></div></section><section class="news-on-home" id="notizie"><div class="shell"><div class="heading-line" data-reveal><h2>Dal <em>teatro</em></h2><a class="button button-ink" href="notizie.html">Tutte le notizie <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div><div class="entry-grid" data-cms-list="home" aria-live="polite"></div></div></section><div data-home-sections></div><section class="visit-strip"><div class="shell visit-grid"><div><h2>Vieni al <em>Diana</em></h2><address><strong>Teatro Comunale Diana</strong><br>Piazza Luigi Guerritore 17<br>84014 Nocera Inferiore (SA)</address></div><a class="button button-ivory" href="contatti.html">Contatti e indicazioni <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div></section>
 </main>
-<footer class="site-footer"><div class="shell footer-main"><div class="footer-office"><a href="index.html" aria-label="Artenauta Teatro"><img class="footer-logo" src="media/logo.png" alt="Artenauta Teatro" width="115" height="74" loading="lazy"></a><address><strong>Teatro Comunale Diana</strong><br>Piazza Luigi Guerritore 17<br>84014 Nocera Inferiore (SA)</address></div><nav class="footer-links" aria-label="Esplora il sito"><h2>Esplora</h2><a href="rassegna.html">Rassegna</a><a href="laboratori.html">Laboratori</a><a href="storia.html">Storia</a><a href="staff.html">Staff</a></nav><nav class="footer-links" aria-label="Dal teatro"><h2>Dal teatro</h2><a href="notizie.html">Notizie</a><a href="rassegna-stampa.html">Rassegna stampa</a><a href="galleria.html">Galleria</a><a href="contatti.html">Contatti</a></nav><div class="footer-follow"><h2>Seguici</h2><div class="footer-social"><a href="https://www.instagram.com/artenauta_teatro/"><img src="media/instagram.svg" alt="" width="20" height="20">Instagram</a><a href="https://www.facebook.com/artenauta.teatro"><img src="media/facebook.svg" alt="" width="20" height="20">Facebook</a><a href="https://www.youtube.com/@artenauta_teatro6580"><img src="media/youtube.svg" alt="" width="20" height="20">YouTube</a></div></div></div><div class="shell footer-base"><div class="footer-legal"><a href="privacy.html">Privacy</a><a href="redazione.html">Area redazione</a></div><a class="credit" href="https://marcoamantea.it/"><span>Sito interamente realizzato da<strong>Marco Amantea <small>Web Developer</small></strong></span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div></footer>
-<dialog class="news-dialog" data-feature aria-labelledby="titolo-notizia"><article><button type="button" class="news-close" data-feature-close aria-label="Chiudi notizia">×</button><div class="feature-layout"><img class="feature-cover" alt="" hidden><div class="news-content"><p class="eyebrow">In evidenza</p><h2 id="titolo-notizia"></h2><p class="news-text"></p><a class="button button-paper" data-feature-link hidden></a></div></div></article></dialog>
+<footer class="site-footer"><div class="shell footer-main"><div class="footer-office"><a href="index.html" aria-label="Artenauta Teatro"><img src="media/logo-160w.webp" srcset="media/logo-160w.webp 160w, media/logo-224w.webp 224w, media/logo-360w.webp 360w" sizes="115px" width="1065" height="673" class="footer-logo" alt="Artenauta Teatro" loading="lazy" decoding="async"></a><address><strong>Teatro Comunale Diana</strong><br>Piazza Luigi Guerritore 17<br>84014 Nocera Inferiore (SA)</address></div><nav class="footer-links" aria-label="Esplora il sito"><h2>Esplora</h2><a href="rassegna.html">Rassegna</a><a href="laboratori.html">Laboratori</a><a href="storia.html">Storia</a><a href="staff.html">Staff</a></nav><nav class="footer-links" aria-label="Dal teatro"><h2>Dal teatro</h2><a href="notizie.html">Notizie</a><a href="rassegna-stampa.html">Rassegna stampa</a><a href="galleria.html">Galleria</a><a href="contatti.html">Contatti</a></nav><div class="footer-follow"><h2>Seguici</h2><div class="footer-social"><a href="https://www.instagram.com/artenauta_teatro/"><img src="media/instagram.svg" alt="" width="20" height="20">Instagram</a><a href="https://www.facebook.com/artenauta.teatro"><img src="media/facebook.svg" alt="" width="20" height="20">Facebook</a></div></div></div><div class="shell footer-base"><div class="footer-legal"><a href="privacy.html">Privacy</a><a href="redazione.html">Area redazione</a></div><a class="credit" href="https://marcoamantea.it/"><span>Sito interamente realizzato da<strong>Marco Amantea <small>Web Developer</small></strong></span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div></footer>
+<dialog class="news-dialog" data-feature aria-labelledby="titolo-notizia"><article><button type="button" class="news-close" data-feature-close aria-label="Chiudi notizia">×</button><div class="feature-layout"><img class="feature-cover" alt="" width="934" height="1320" loading="lazy" decoding="async" hidden><div class="news-content"><p class="eyebrow">In evidenza</p><h2 id="titolo-notizia"></h2><p class="news-text"></p><a class="button button-paper" data-feature-link hidden></a></div></div></article></dialog>
 <dialog class="lightbox" aria-label="Ingrandimento immagine"><div class="lightbox-bar"><button type="button" data-poster-zoom aria-pressed="false" hidden>Ingrandisci</button><button type="button" data-close aria-label="Chiudi immagine">×</button></div><div class="lightbox-viewport"><figure><img alt=""><figcaption></figcaption></figure></div><div class="lightbox-bar controls"><button type="button" data-prev aria-label="Foto precedente">‹</button><output aria-live="polite"></output><button type="button" data-next aria-label="Foto successiva">›</button></div></dialog>
 <script>window.artenautaAvviaSipario?.()</script>
 </body>

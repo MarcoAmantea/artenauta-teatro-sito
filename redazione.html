@@ -5,43 +5,86 @@
   <meta name="robots" content="noindex"><meta name="theme-color" content="#20121a">
   <title>Redazione | Artenauta Teatro</title>
   <link rel="icon" type="image/png" href="media/favicon.png"><link rel="stylesheet" href="stile.css"><link rel="stylesheet" href="pannello.css">
-  <script src="cms-config.js" defer></script><script src="contenuti.js" defer></script><script src="cms-shared.js" defer></script><script src="cms-desk.js" defer></script><script src="pannello.js" defer></script>
+  <script src="cms-config.js" defer></script><script src="contenuti.js" defer></script><script src="copertine-pagine.js" defer></script><script src="cms-shared.js" defer></script><script src="cms-desk.js" defer></script><script src="pannello.js" defer></script>
 </head>
 <body class="desk">
-  <header class="desk-header"><a href="index.html"><img src="media/logo.png" width="93" height="59" alt="Artenauta Teatro"></a><a href="index.html" target="_blank" rel="noopener">Apri il sito</a><button type="button" id="esci" hidden>Esci</button></header>
+  <header class="desk-header"><a href="index.html"><img src="media/logo.png" width="93" height="59" alt="Artenauta Teatro"></a><a id="desk-site" href="index.html" target="_blank" rel="noopener">Apri il sito</a><button type="button" id="esci" hidden>Esci</button></header>
   <main>
     <section class="desk-login" id="accesso">
       <h1>Redazione</h1><p id="accesso-testo">Caricamento dell’area riservata…</p>
       <form id="login" hidden><label>Email<input name="email" type="email" autocomplete="username" required></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label><button class="desk-primary" type="submit">Accedi</button></form>
     </section>
     <div id="redazione" hidden>
-      <div class="desk-heading"><div><h1>Redazione</h1><p id="desk-mode"></p></div></div>
-      <nav class="desk-tabs" aria-label="Contenuti da gestire">
-        <button type="button" data-kind="news" aria-pressed="true">Notizie</button>
-        <button type="button" data-kind="press" aria-pressed="false">Rassegna stampa</button>
-        <button type="button" data-kind="photo" aria-pressed="false">Foto singole</button>
-        <button type="button" data-kind="album" aria-pressed="false">Album</button>
-        <button type="button" data-kind="section" aria-pressed="false">Sezioni e menu</button>
-        <button type="button" data-kind="staff" aria-pressed="false">Staff</button>
-      </nav>
-      <div class="desk-save-actions" role="group" aria-label="Salvataggio e pubblicazione"><div class="desk-actions"><button type="button" id="salva-bozza">Salva bozza</button><button type="button" class="desk-primary" id="pubblica">Pubblica sul sito</button></div></div>
-      <div class="desk-grid">
-        <section class="desk-index" aria-labelledby="desk-index-title"><div class="desk-index-top"><h2 id="desk-index-title">Notizie</h2><button type="button" id="nuovo">Aggiungi</button></div><p id="staff-order-guide" class="desk-order-guide" hidden>Usa le frecce accanto ai nomi. I badge seguono questo ordine sul sito dopo la pubblicazione.</p><div id="elementi"></div></section>
+      <aside class="desk-sidebar">
+        <div class="desk-brand"><strong>Redazione</strong><span>Artenauta Teatro</span></div>
+        <nav class="desk-tabs" aria-label="Contenuti da gestire">
+          <section class="desk-nav-group"><button type="button" data-kind="overview" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Panoramica</span></button></section>
+          <section class="desk-nav-group"><h2>Pubblicazioni</h2><button type="button" data-kind="news" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14v18H5zM8 8h8M8 12h8M8 16h6"/></svg><span>Notizie</span></button><button type="button" data-kind="press" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h4v11a2 2 0 0 1-4 0zM7 3h14v14a2 2 0 0 1-2 2H5M10 7h8M10 11h8M10 15h5"/></svg><span>Rassegna stampa</span></button><button type="button" data-kind="video" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></svg><span>Video</span></button><button type="button" data-kind="presskit" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h10l4 4v14H5zM14 3v5h5M8 12h8M8 16h6"/></svg><span>Area stampa</span></button></section>
+          <section class="desk-nav-group"><h2>Galleria</h2><button type="button" data-kind="photo" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="9" r="1.5"/><path d="m4 18 5-5 3 3 4-5 4 5"/></svg><span>Foto singole</span></button><button type="button" data-kind="album" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7V4h15v12h-2"/><rect x="2.5" y="7" width="15" height="13" rx="2"/><path d="m4 18 4-4 3 3 2-2 3 3"/></svg><span>Album</span></button></section>
+          <section class="desk-nav-group"><h2>Il sito</h2><button type="button" data-kind="covers" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1.5"/><path d="m3 17 5-4 4 3 4-5 5 5"/></svg><span>Foto delle pagine</span></button><button type="button" data-kind="staff" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3"/><path d="M5 20v-1a7 7 0 0 1 14 0v1"/></svg><span>Staff</span></button><button type="button" data-kind="section" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M10 9v11"/></svg><span>Sezioni e menu</span></button><button type="button" data-kind="guide" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 14 4 10 6 4 4v14l6 2 4-2 6 2zM10 6v14m4-16v14"/></svg><span>Guide al Diana</span></button></section>
+        </nav>
+      </aside>
+      <div class="desk-workspace">
+        <div class="desk-heading"><h1 id="desk-heading-title">Panoramica</h1><p id="desk-mode"></p><a id="desk-preview-site" class="desk-preview-link" href="index.html?anteprima=bozza" target="_blank" rel="noopener" hidden>Apri la prova locale</a></div>
+        <label class="desk-mobile-nav" for="desk-area">Sezione della redazione<select id="desk-area"></select></label>
+        <div class="desk-save-actions" role="group" aria-label="Salvataggio e pubblicazione"><span id="desk-dirty" role="status"></span><div class="desk-actions"><button type="button" id="cronologia">Cronologia</button><button type="button" id="salva-bozza">Salva bozza</button><button type="button" class="desk-primary" id="pubblica">Pubblica sul sito</button></div></div>
+        <section id="desk-overview" aria-label="Panoramica">
+          <div class="desk-overview-primary">
+            <h2>Crea un contenuto</h2>
+            <div class="desk-quick-actions">
+              <button type="button" data-create="news">Scrivi una notizia <span aria-hidden="true">→</span></button>
+              <button type="button" data-create="video">Carica un video <span aria-hidden="true">→</span></button>
+              <button type="button" data-create="press">Aggiungi alla rassegna <span aria-hidden="true">→</span></button>
+            </div>
+          </div>
+          <div class="desk-overview-status"><h2>Stato del sito</h2><dl id="desk-counts"></dl><div id="desk-upcoming"></div></div>
+        </section>
+        <section class="desk-edit desk-covers" id="desk-covers" aria-labelledby="desk-covers-title" hidden>
+          <h2 id="desk-covers-title">Foto in primo piano</h2>
+          <fieldset id="desk-cover-fields" class="desk-cover-layout">
+            <div class="desk-cover-controls">
+              <label for="desk-cover-page">Pagina del sito</label>
+              <select id="desk-cover-page"></select>
+              <div class="desk-actions desk-cover-actions">
+                <label class="upload-button"><span id="desk-cover-upload-label">Carica una foto</span><input id="desk-cover-upload" type="file" accept="image/jpeg,image/png,image/webp,image/avif"></label>
+                <button type="button" id="desk-cover-remove" hidden>Rimuovi foto</button>
+                <button type="button" id="desk-cover-reset" hidden>Ripristina l’originale</button>
+              </div>
+              <div class="desk-cover-details" id="desk-cover-details" hidden>
+                <label>Descrizione della foto <small>Facoltativa. Aiuta chi usa un lettore di schermo.</small><input type="text" id="desk-cover-alt" maxlength="155"></label>
+                <label>Credito fotografico <small>Facoltativo</small><input type="text" id="desk-cover-credit" maxlength="100"></label>
+              </div>
+              <a class="desk-cover-link" id="desk-cover-link" target="_blank" rel="noopener">Apri la pagina pubblicata</a>
+            </div>
+            <figure class="desk-cover-preview">
+              <div class="desk-cover-preview-image"><img id="desk-cover-preview" alt="" hidden><p id="desk-cover-empty">Nessuna foto in primo piano</p></div>
+              <figcaption id="desk-cover-status" role="status"></figcaption>
+            </figure>
+          </fieldset>
+        </section>
+      <div class="desk-grid" id="desk-editor-grid" hidden>
+        <section class="desk-index" aria-labelledby="desk-index-title"><div class="desk-index-top"><h2 id="desk-index-title">Notizie</h2><button type="button" id="nuovo">Aggiungi</button></div><label class="desk-list-search">Cerca in questa sezione<input id="cerca-elemento" type="search" placeholder="Cerca per titolo o nome" autocomplete="off"></label><p id="staff-order-guide" class="desk-order-guide" hidden>Usa le frecce accanto ai nomi. I badge seguono questo ordine sul sito dopo la pubblicazione.</p><div id="elementi"></div></section>
         <section class="desk-edit" aria-labelledby="desk-edit-title">
           <h2 id="desk-edit-title">Modifica contenuto</h2><p id="vuoto">Seleziona un contenuto o aggiungine uno.</p>
+          <section id="trasferimento-video" class="desk-upload-progress" hidden><p id="video-progresso" role="status">Caricamento…</p><progress id="video-barra" max="100" value="0" aria-label="Avanzamento del caricamento"></progress><button type="button" id="annulla-video">Annulla caricamento</button></section>
           <form id="editor" hidden novalidate>
             <fieldset>
               <label><span id="label-title">Titolo</span><input name="title" maxlength="130"></label>
+              <section class="desk-tools-box desk-video-upload" data-fields="video">
+                <div><h3>File video</h3><p>MP4 (consigliato in H.264) o WebM, fino a 300 MB.</p><p id="video-file-stato" role="status"></p></div>
+                <div class="desk-actions"><label class="upload-button"><span id="video-upload-label">Scegli un video</span><input id="carica-video" type="file" accept="video/mp4,video/webm,.mp4,.webm"></label><button type="button" id="prova-video" hidden>Riproduci anteprima</button><button type="button" id="togli-video" hidden>Rimuovi video</button></div>
+              </section>
+              <label data-fields="guide">Sezione della guida <select name="zone" id="guida-sezione"></select></label>
               <label data-fields="staff">Ruolo<input name="role" maxlength="130"></label>
-              <div class="desk-fields" data-fields="news press album">
+              <div class="desk-fields" data-fields="news press album video presskit">
                 <label>Data<input name="date" type="date"></label>
-                <label data-fields="news press">Autore<input name="author" maxlength="120"></label>
+                <label data-fields="news press video presskit guide">Autore<input name="author" maxlength="120"></label>
               </div>
-              <label data-fields="news press section">Sommario per la scheda <small>(facoltativo)</small><textarea name="summary" maxlength="330" rows="2"></textarea></label>
-              <div data-fields="news press section album staff" class="desk-body-editor">
+              <label data-fields="news press section video presskit">Sommario per la scheda <small>(facoltativo)</small><textarea name="summary" maxlength="330" rows="2"></textarea></label>
+              <div data-fields="news press section album staff video presskit guide" class="desk-body-editor">
                 <label><span id="label-body">Testo completo</span><textarea name="body" maxlength="16000" rows="8"></textarea></label>
 
-                <div class="desk-actions desk-format desk-inline-format" role="group" aria-label="Formattazione del testo" data-fields="news press">
+                <div class="desk-actions desk-format desk-inline-format" role="group" aria-label="Formattazione del testo" data-fields="news press video presskit guide">
                   <button type="button" data-inline="**"><strong>Grassetto</strong></button>
                   <button type="button" data-inline="*"><em>Corsivo</em></button>
                   <button type="button" data-inline="++"><u>Sottolineato</u></button>
@@ -55,39 +98,51 @@
                     <option value="serif">Instrument Serif</option><option value="georgia">Georgia</option>
                   </select>
                 </div>
-                <div class="desk-actions desk-format" data-fields="news press section album">
+                <div class="desk-actions desk-format" data-fields="news press section album video presskit guide">
                   <button type="button" id="sottotitolo">Inserisci sottotitolo</button><button type="button" id="elenco">Inserisci elenco</button>
                 </div>
               </div>
-              <div class="desk-fields" data-fields="press news photo section album">
+              <div class="desk-fields" data-fields="press news photo section album video presskit guide">
                 <label data-fields="press photo album"><span id="label-source">Fonte / Credito</span><input name="source" maxlength="100"></label>
-                <label data-fields="press news section">Link esterno o di approfondimento <small>(facoltativo)</small><input name="link" maxlength="720" placeholder="https://…"></label>
-                <label data-fields="news section">Testo del pulsante <small>(facoltativo)</small><input name="label" maxlength="76"></label>
+                <label data-fields="press news section presskit guide"><span id="label-link">Link esterno o di approfondimento</span> <small>(facoltativo)</small><input name="link" maxlength="720" placeholder="https://…"></label>
+                <label data-fields="news section guide presskit">Testo del pulsante <small>(facoltativo)</small><input name="label" maxlength="76"></label>
               </div>
-              <section class="desk-image">
+              <section class="desk-tools-box" data-fields="presskit">
+                <h3>Documento PDF</h3><p>Puoi caricare un file fino a 600 KB. Per documenti più grandi, incolla il link al PDF nel campo precedente.</p>
+                <div class="desk-actions"><label class="upload-button">Carica PDF<input id="carica-documento" type="file" accept="application/pdf,.pdf"></label><button type="button" id="prova-documento" hidden>Scarica prova</button><button type="button" id="togli-documento" hidden>Rimuovi PDF</button></div>
+                <p id="documento-stato" role="status"></p>
+              </section>
+              <section class="desk-image" data-fields="news press photo album section staff video presskit">
                 <div><strong id="label-photo">Foto in primo piano</strong><p id="image-status">Nessuna immagine selezionata</p>
                   <label class="upload-button">Carica una foto<input id="carica" type="file" accept="image/jpeg,image/png,image/webp,image/avif"></label><button type="button" id="togli-foto" hidden>Rimuovi foto</button>
                 </div><img id="image-preview" alt="" hidden>
               </section>
-              <label id="campo-alt">Descrizione dell’immagine<input name="alt" maxlength="155"></label>
-              <section class="desk-album" data-fields="album">
-                <div class="desk-index-top"><div><h3>Foto dell’album</h3><p id="album-count"></p></div>
+              <label id="campo-alt" data-fields="news press photo album section staff video presskit">Descrizione dell’immagine<input name="alt" maxlength="155"></label>
+              <section class="desk-album" data-fields="press album">
+                <div class="desk-index-top"><div><h3 id="album-title">Foto dell’album</h3><p id="album-count"></p></div>
                   <label class="upload-button">Carica più foto<input id="carica-album" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple></label>
                 </div>
                 <div id="album-items"></div>
               </section>
               <label class="desk-check"><input name="visible" type="checkbox"> Mostra sul sito alla prossima pubblicazione</label>
               <label class="desk-check" data-fields="news"><input id="in-evidenza" type="checkbox"> Mostra questa notizia dopo l’apertura del sipario</label>
+              <label data-fields="news">Mostra in evidenza fino al <small>(facoltativo)</small><input type="datetime-local" id="scadenza-evidenza"></label>
+              <section class="desk-tools-box" data-fields="news press section video guide presskit">
+                <h3>Programma la pubblicazione</h3><p id="programma-stato" role="status"></p>
+                <label>Data e ora <input id="programma-data" type="datetime-local"></label>
+                <div class="desk-actions"><button type="button" id="programma">Programma</button><button type="button" id="annulla-programma" hidden>Annulla programmazione</button></div>
+              </section>
               <label class="desk-check" data-fields="section"><input name="home" type="checkbox"> Mostra nella home</label>
               <label class="desk-check" data-fields="section"><input name="menu" type="checkbox"> Aggiungi al menu (voce Altro)</label>
-              <div class="desk-publication" data-fields="news press album section">
+              <div class="desk-publication" data-fields="news press album section video">
                 <div><strong>Pagina pubblica</strong><p id="pagina-stato"></p></div>
                 <div class="desk-actions"><button type="button" id="prova-pagina">Anteprima bozza</button><a id="apri-pagina" href="#" rel="noopener" target="_blank" hidden>Apri pagina</a><button type="button" id="copia-pagina" hidden>Copia indirizzo</button></div>
               </div>
-              <div class="desk-actions desk-item-actions"><button type="button" id="piu-su" data-fields="news press photo album section">Sposta su</button><button type="button" id="piu-giu" data-fields="news press photo album section">Sposta giù</button><button type="button" class="desk-danger" id="rimuovi">Rimuovi dalla bozza</button></div>
+              <div class="desk-actions desk-item-actions"><button type="button" id="piu-su" data-fields="news press photo album section video presskit guide">Sposta su</button><button type="button" id="piu-giu" data-fields="news press photo album section video presskit guide">Sposta giù</button><button type="button" class="desk-danger" id="rimuovi">Rimuovi dalla bozza</button></div>
             </fieldset>
           </form>
         </section>
+      </div>
       </div>
     </div>
     <p id="messaggio" class="desk-status" role="status" aria-live="polite"></p>
@@ -96,6 +151,14 @@
     <div class="desk-preview-bar"><span>Anteprima bozza</span><button type="button" id="chiudi-anteprima">Chiudi</button></div>
     <h2 id="anteprima-titolo"></h2><p id="anteprima-meta"></p><img id="anteprima-cover" alt="" hidden><div id="anteprima-corpo"></div>
   </dialog>
+  <dialog id="desk-video-dialog" class="desk-preview desk-video-dialog" aria-labelledby="desk-video-title">
+    <div class="desk-preview-bar"><h2 id="desk-video-title">Anteprima del video</h2><form method="dialog"><button type="submit" autofocus>Chiudi</button></form></div>
+    <div id="desk-video-screen"></div><p id="desk-video-status" role="status"></p>
+  </dialog>
+  <dialog id="desk-cronologia" class="desk-preview" aria-labelledby="cronologia-titolo">
+    <div class="desk-preview-bar"><span id="cronologia-titolo">Cronologia delle pubblicazioni</span><form method="dialog"><button type="submit">Chiudi</button></form></div>
+    <p>Apri una versione precedente come bozza. Potrai rivederla e pubblicarla.</p>
+    <div id="lista-versioni" role="status"></div>
+  </dialog>
 </body>
 </html>
-

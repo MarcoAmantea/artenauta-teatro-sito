@@ -17,3 +17,4 @@
 /stampa/:slug /pagina.html 200
 /album/:slug /pagina.html 200
 /sezioni/:slug /pagina.html 200
+/filmati/:slug /pagina.html 200

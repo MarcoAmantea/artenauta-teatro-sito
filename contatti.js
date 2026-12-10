@@ -31,13 +31,17 @@
     const active = subject.value === workshopTopic;
     courseGroup.hidden = !active;
     courseField.disabled = !active;
+    const group=form.querySelector('#organizza-gruppo');
+    group.hidden=!['Civico Teatro e scuole','Gruppi e associazioni'].includes(subject.value);
+    group.querySelectorAll('input').forEach(field=>{field.disabled=group.hidden;});
   }
 
   document.querySelectorAll('[data-contact-topic]').forEach(link => link.addEventListener('click', () => {
     subject.value = link.dataset.contactTopic;
     updateWorkshop();
   }));
-  if (args.get('argomento') === 'scuole') subject.value = 'Civico Teatro e scuole';
+  const topic={scuole:'Civico Teatro e scuole',famiglie:'Famiglie a Teatro',gruppi:'Gruppi e associazioni',stampa:'Stampa e media',accessibilita:'Accessibilità al Diana'}[args.get('argomento')];
+  if(topic)subject.value=topic;
   if (args.get('argomento') === 'laboratori') {
     subject.value = workshopTopic;
     const course = args.get('corso');

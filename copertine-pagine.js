@@ -1,0 +1,16 @@
+globalThis.artenautaPagine = {
+  index:{label:'Home', image:'media/galleria-2.webp', credit:'© Massimiliano Marolda'},
+  rassegna:{label:'Rassegna'},
+  laboratori:{label:'Laboratori', image:'media/laboratorio.webp', alt:'Locandina dei laboratori di Artenauta Teatro', credit:'Laboratori Artenauta'},
+  compagnia:{label:'Compagnia e progetti'},
+  storia:{label:'Storia'},
+  staff:{label:'Staff'},
+  galleria:{label:'Galleria'},
+  notizie:{label:'Notizie'},
+  video:{label:'Video'},
+  'rassegna-stampa':{label:'Rassegna stampa'},
+  'area-stampa':{label:'Area stampa'},
+  'prima-volta-al-diana':{label:'Prima volta al Diana?', image:'media/galleria-2.webp', credit:'© Massimiliano Marolda'},
+  'scuole-famiglie-gruppi':{label:'Scuole, famiglie e gruppi', image:'media/galleria-3.webp', credit:'© Massimiliano Marolda'},
+  contatti:{label:'Contatti'},
+};

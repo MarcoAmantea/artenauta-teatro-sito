@@ -1,9 +1,19 @@
 (() => {
   const local=location.protocol==='file:' || ['localhost','127.0.0.1','[::1]'].includes(location.hostname);
   const config=window.artenautaFirebase || {};
-  const kinds=['news','press','photo','album','section','staff'];
-  const routes={news:'notizie',press:'stampa',album:'album',section:'sezioni'};
+  const coverPages=window.artenautaPagine||{};
+  const kinds=['news','press','photo','album','section','staff','guide','presskit','video'];
+  const routes={news:'notizie',press:'stampa',album:'album',section:'sezioni',video:'filmati'};
   const storePrefix='artenauta-redazione-v3:';
+  const previewKey=storePrefix+'preview-mode';
+  let localPreview=location.protocol==='file:';
+  if(local&&location.protocol!=='file:'){
+    const mode=new URLSearchParams(location.search).get('anteprima');
+    try{
+      if(mode==='bozza'||mode==='pubblico')sessionStorage.setItem(previewKey,mode);
+      localPreview=sessionStorage.getItem(previewKey)==='bozza';
+    }catch{localPreview=mode==='bozza';}
+  }
   const uid=value=>/^[a-z0-9][a-z0-9-]{0,88}$/i.test(value || '');
   const mime=/^data:image\/webp;base64,[A-Za-z0-9+/=]+$/;
   const initialGallery=[
@@ -30,12 +40,51 @@
     value=text(value,720);
     if (!value || /[\\\s]/.test(value)) return '';
     if (/^#[\w-]+$|^[\w][\w/-]*\.html(?:[?#][^\s]*)?$/i.test(value)) return value;
-    if (/^\/(?:notizie|stampa|album|sezioni)\/[a-z0-9-]+$/i.test(value)) return value;
+    if (/^\/(?:notizie|stampa|album|sezioni|filmati)\/[a-z0-9-]+$/i.test(value)) return value;
     try {
       const parsed=new URL(value);
       return parsed.protocol==='https:' && !parsed.username && !parsed.password ? parsed.href : '';
     } catch {return '';}
   }
+
+  const guideNames={arrivo:'Come arrivare',biglietti:'Prima dello spettacolo',accessibilita:'Accessibilità',scuole:'Scuole',famiglie:'Famiglie',gruppi:'Gruppi'};
+  const initialGuides=[
+    ['arrivo','Piazza Luigi Guerritore 17','Il Teatro Comunale Diana si trova nel centro di Nocera Inferiore. Apri le indicazioni dal punto in cui ti trovi e considera il tempo per raggiungere il teatro a piedi dopo aver parcheggiato.','https://www.google.com/maps/dir/?api=1&destination=Teatro+Comunale+Diana%2C+Piazza+Luigi+Guerritore+17%2C+Nocera+Inferiore','Apri le indicazioni'],
+    ['biglietti','Organizza la serata','Controlla data, orario e posti nella biglietteria. Porta con te il riepilogo della prenotazione. Per informazioni sul ritiro o per esigenze particolari, contatta il botteghino prima della serata.','contatti.html','Contatta il botteghino'],
+    ['accessibilita','Prima di venire','Per informazioni su accesso alla sala, posti riservati e accompagnatori, scrivi al botteghino. Indicaci lo spettacolo e la data per cui ti serve assistenza.','contatti.html?argomento=accessibilita#contatto','Chiedi informazioni sull’accesso'],
+    ['scuole','Un percorso per la classe','Civico Teatro propone un incontro con la scena per le scuole. Scrivici indicando istituto, fascia d’età, numero di studenti e periodo di interesse.','contatti.html?argomento=scuole#contatto','Scrivi per una classe'],
+    ['famiglie','A teatro con i più piccoli','Famiglie a Teatro avvicina bambini e adulti alla scena. Per scegliere una proposta adatta, chiedici informazioni sulle fasce d’età e sui prossimi appuntamenti.','contatti.html?argomento=famiglie#contatto','Chiedi informazioni per la famiglia'],
+    ['gruppi','Una visita per il tuo gruppo','Associazioni e gruppi possono contattare la compagnia per organizzare una serata. Indicaci quante persone partecipano e quali date ti interessano.','contatti.html?argomento=gruppi#contatto','Organizza la visita del gruppo']
+  ];
+  const studioKinds=new Set(['news','press','video','presskit','section','guide']);
+  function isoDate(value){return typeof value==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(value)&&Number.isFinite(Date.parse(value))?value:'';}
+  function documentRef(value){return typeof value==='string'&&/^doc:[a-z0-9-]{1,89}$/.test(value)?value:'';}
+  const videoLimit=300*1024*1024;
+  function videoRef(value){
+    return typeof value==='string'&&/^video:[a-f0-9-]{36}\/video\.(mp4|webm)$/.test(value)?value:'';
+  }
+  function videoData(value){
+    const file=videoRef(value?.file);
+    if(!file)return null;
+    const size=Number.isInteger(value.size)&&value.size>0&&value.size<=videoLimit?value.size:0;
+    return {file,name:text(value.name,150),size};
+  }
+  async function videoSource(ref){
+    const file=videoRef(ref);
+    if(!file)return null;
+    const preview=localPreview?await localImage(file).catch(()=>null):null;
+    if(preview instanceof Blob){
+      const src=URL.createObjectURL(preview);
+      return {src,dispose:()=>URL.revokeObjectURL(src)};
+    }
+    const bucket=config.storageBucket;
+    if(!/^[a-z0-9.-]+$/.test(bucket||''))return null;
+    return {
+      src:'https://firebasestorage.googleapis.com/v0/b/'+encodeURIComponent(bucket)+'/o/'+encodeURIComponent('editorialVideos/'+file.slice(6))+'?alt=media',
+      dispose:()=>{}
+    };
+  }
+
   function media(value) {
     value=text(value,160);
     return /^(?:media\/[\w.-]+\.(?:webp|jpe?g|png|avif)|cms:[a-z0-9-]{1,89})$/i.test(value)?value:'';
@@ -58,22 +107,42 @@
     if (!value || !uid(value.id) || !kinds.includes(value.kind)) return null;
     const entry={
       id:value.id,kind:value.kind,title:text(value.title,130),body:text(value.body,16000),
-      summary:text(value.summary,330),date:/^\d{4}-\d{2}-\d{2}$/.test(value.date || '')?value.date:'',
+      summary:text(value.summary,330),date:/^\d{4}-\d{2}-\d{2}$/.test(value.date || '')&&Number.isFinite(Date.parse(value.date))?value.date:'',
       author:text(value.author,120),source:text(value.source,100),role:text(value.role,130),
       image:media(value.image),alt:text(value.alt,155),link:url(value.link),label:text(value.label,76),
       visible:value.visible===true,home:value.home===true,menu:value.menu===true,
     };
     if (routes[entry.kind]) entry.slug=uid(value.slug)?value.slug.toLowerCase():(entry.title?defaultSlug(entry.title,entry.id):'');
-    if (entry.kind==='press') entry.legacyPress=value.legacyPress===true || (!Object.hasOwn(value,'slug') && !entry.body && !!entry.link);
-    if (entry.kind==='album') entry.photos=photos(value.photos);
+    if(entry.kind==='album'||entry.kind==='press')entry.photos=photos(value.photos);
+    if(entry.kind==='press')entry.legacyPress=!entry.body&&!entry.photos.length&&!!entry.link;
+    if(entry.kind==='video'){
+      entry.video=videoData(value.video);
+      entry.link='';entry.label='';
+      if(!entry.video&&value.link)entry.visible=false;
+    }
+    if(studioKinds.has(entry.kind)&&isoDate(value.scheduledAt)&&(entry.kind!=='video'||entry.video))entry.scheduledAt=value.scheduledAt;
+    if(entry.kind==='guide')entry.zone=Object.hasOwn(guideNames,value.zone)?value.zone:'arrivo';
+    if(entry.kind==='presskit')entry.document=documentRef(value.document);
     return entry;
   }
+  function normalizeCovers(value) {
+    const covers={};
+    for(const key of Object.keys(coverPages)){
+      const cover=value?.[key];
+      const image=media(cover?.image);
+      if(image) covers[key]={image,alt:text(cover.alt,155),credit:text(cover.credit,100)};
+      else if(cover?.hidden===true&&coverPages[key].image) covers[key]={hidden:true};
+    }
+    return covers;
+  }
+
   function normalize(value) {
     const seen=new Set();
     const seenRoutes=new Set();
     const items=[];
-    const values=Array.isArray(value?.items)?value.items.slice(0,150):[];
-    if (value?.version!==2) values.push(...initialStaff.map(([id,title,role])=>({id:'staff-'+id,kind:'staff',title,role,visible:true})));
+    const values=Array.isArray(value?.items)?value.items.slice(0,180):[];
+    if (value?.version!==2&&value?.version!==3) values.push(...initialStaff.map(([id,title,role])=>({id:'staff-'+id,kind:'staff',title,role,visible:true})));
+    if(value?.version!==3)values.push(...initialGuides.map(([zone,title,body,link,label])=>({id:'guida-'+zone,kind:'guide',zone,title,body,link,label,visible:true})));
     for (const raw of values) {
       const entry=item(raw);
       if (!entry || seen.has(entry.id)) continue;
@@ -86,11 +155,11 @@
       items.push(entry);
     }
     const featured=items.some(entry=>entry.kind==='news' && entry.id===value?.featured)?value.featured:'';
-    return {version:2,featured,items};
+    return {version:3,featured,featuredUntil:isoDate(value?.featuredUntil),items,pageCovers:normalizeCovers(value?.pageCovers)};
   }
   function sanitizePublished(value) {
     const normalized=normalize(value);
-    return normalize({...normalized,items:normalized.items.filter(item=>item.visible)});
+    return normalize({...normalized,items:normalized.items.filter(item=>item.visible&&!item.scheduledAt&&(item.kind!=='video'||item.video)).map(item=>item.video?{...item,video:{file:item.video.file}}:item)});
   }
   function seed() {
     const source=window.artenautaContenuti || {};
@@ -145,20 +214,50 @@
     });
   }
   const database=config.projectId?'https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(config.projectId)+'/databases/(default)/documents/':'';
-  async function remote(path,timeout=4200) {
-    if(!database)return null;
-    const controller=new AbortController();
-    const timeoutId=setTimeout(()=>controller.abort(),timeout);
-    try {
-      const response=await fetch(database+path+'?key='+encodeURIComponent(config.apiKey||''),{signal:controller.signal});
-      return response.ok?(await response.json()).fields||null:null;
-    } catch {return null;} finally {clearTimeout(timeoutId);}
+  async function requestDocument(path,timeout=6500) {
+    if(!database)throw Error('Configurazione Firebase assente.');
+    const address=database+path+'?key='+encodeURIComponent(config.apiKey||'');
+    const response=await fetch(address,{signal:AbortSignal.timeout(timeout)});
+    if(response.status===404)return null;
+    if(!response.ok)throw Error('Firebase non disponibile ('+response.status+').');
+    return (await response.json()).fields||null;
+  }
+  async function remote(path,timeout=6500) {
+    try{return await requestDocument(path,timeout);}catch{return null;}
+  }
+  let publishedRequest;
+  function publishedSnapshot(){
+    if(location.protocol==='file:')return Promise.resolve(null);
+    const key='ultima-pubblicazione:'+config.projectId;
+    publishedRequest ||= (async()=>{
+      try{
+        const fields=await requestDocument('editoriale/public',8500);
+        if(!fields){
+          try{localStorage.removeItem(storePrefix+key);}catch{}
+          return null;
+        }
+        const data=JSON.parse(fields.payload.stringValue);
+        if(!Array.isArray(data.items))throw Error('La pubblicazione non è leggibile.');
+        const snapshot={data,revision:Number(fields.revision?.integerValue)||0,updatedAt:Date.parse(fields.updatedAt?.timestampValue)||0};
+        try{setLocal(key,snapshot);}catch{}
+        return snapshot;
+      }catch(error){
+        const cached=readLocal(key);
+        if(cached?.data)return cached;
+        throw error;
+      }
+    })();
+    return publishedRequest;
   }
   async function readPublic() {
-    if(local)return sanitizePublished(readLocal('public')?.data||seed());
-    const fields=await remote('editoriale/public',2300);
-    try{return sanitizePublished(fields?.payload?.stringValue?JSON.parse(fields.payload.stringValue):seed());}
-    catch{return sanitizePublished(seed());}
+    const preview=localPreview&&readLocal('public');
+    if(preview?.data)return sanitizePublished(preview.data);
+    try{
+      const latest=await publishedSnapshot();
+      return sanitizePublished(latest?.data||seed());
+    }catch{
+      return {...sanitizePublished({version:3,items:seed().items.filter(item=>item.kind==='guide')}),unavailable:true};
+    }
   }
   const images=new Map();
   async function publicImage(ref) {
@@ -167,7 +266,9 @@
     if(images.has(ref))return images.get(ref);
     const id=ref.slice(4);
     const request=(async()=>{
-      const image=local?(await localImage(id).catch(()=>null)||readLocal('image:'+id)):(await remote('editorialMedia/'+id))?.image?.stringValue;
+      const cached=local?(await localImage(id).catch(()=>null)||readLocal('image:'+id)):'';
+      if(mime.test(cached||''))return cached;
+      const image=(await remote('editorialMedia/'+id))?.image?.stringValue;
       return mime.test(image||'')?image:'';
     })();
     images.set(ref,request);
@@ -260,6 +361,26 @@
     }
     return content;
   }
-  window.ArtenautaCMS={local,config,kinds,routes,normalize,item,seed,sanitizePublished,readLocal,setLocal,localImage,readPublic,publicImage,formattedBody,formattedInline,uid,mime,media,url,entryUrl,routedEntry};
+  async function publicDocument(ref) {
+    if(!documentRef(ref))return '';
+    const id=ref.slice(4);
+    const cached=local?await localImage('document:'+id).catch(()=>null):'';
+    if(cached)return cached;
+    const fields=await remote('editorialDocuments/'+id,10000);
+    return fields?.pdf?.stringValue||'';
+  }
+  async function downloadDocument(ref,title,load=publicDocument){
+    const content=await load(ref);
+    if(!/^JVBERi0[A-Za-z0-9+/=]+$/.test(content))throw Error('Documento al momento non disponibile.');
+    const data=Uint8Array.from(atob(content),byte=>byte.charCodeAt(0));
+    const blob=new Blob([data],{type:'application/pdf'});
+    const address=URL.createObjectURL(blob);
+    const link=document.createElement('a');
+    link.href=address;
+    link.download=(slugify(title)||'artenauta')+'.pdf';
+    document.body.append(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(address),30000);
+  }
+  window.ArtenautaCMS={coverPages,videoRef,videoLimit,videoSource,publishedSnapshot,local,config,kinds,routes,normalize,item,seed,sanitizePublished,readLocal,setLocal,localImage,readPublic,publicImage,downloadDocument,formattedBody,formattedInline,guideNames,isoDate,documentRef,uid,mime,media,url,entryUrl,routedEntry};
 })();
 

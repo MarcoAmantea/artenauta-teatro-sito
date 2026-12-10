@@ -4,12 +4,13 @@ import { fileURLToPath } from 'node:url';
 import { extname, resolve, sep } from 'node:path';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
-const types = {'.xml':'application/xml; charset=utf-8','.txt':'text/plain; charset=utf-8','.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.png':'image/png','.svg':'image/svg+xml','.avif':'image/avif','.woff2':'font/woff2','.webp':'image/webp','.jpeg':'image/jpeg','.jpg':'image/jpeg'};
+const types = {'.json':'application/json; charset=utf-8','.xml':'application/xml; charset=utf-8','.txt':'text/plain; charset=utf-8','.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.png':'image/png','.svg':'image/svg+xml','.avif':'image/avif','.woff2':'font/woff2','.webp':'image/webp','.jpeg':'image/jpeg','.jpg':'image/jpeg'};
 
 createServer(async (request, response) => {
   try {
-    const pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
-    const routed = /^\/(?:notizie|stampa|album|sezioni)\/[a-z0-9-]+\/?$/.test(pathname);
+    const address = new URL(request.url, 'http://localhost');
+    const pathname = decodeURIComponent(address.pathname);
+    const routed = /^\/(?:notizie|stampa|album|sezioni|filmati)\/[a-z0-9-]+\/?$/.test(pathname);
     const asset = pathname === '/' ? '/index.html' : pathname;
     const builtAsset = routed ? '/pagina.html' : asset;
     const base = routed || asset === '/stile.css' ? resolve(root,'dist') : root;

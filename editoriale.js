@@ -22,11 +22,23 @@
   function countPhotos(entry) { return entry.photos.length+' foto'; }
   const coverOf=entry=>entry.image||entry.photos?.[0]?.image||'';
 
-  function loadVisual(entry,node,img,link,reference) {
+  function setImageSource(image,src,sizes) {
+    const poster=document.querySelector('[data-photo="rassegna"]');
+    const original=poster?.closest('.stage-frame')?.href;
+    if(sizes&&poster?.srcset&&original===new URL(src,document.baseURI).href){
+      image.sizes=sizes;
+      image.srcset=poster.srcset;
+      image.src=poster.src;
+    }else{
+      image.src=src;
+    }
+  }
+
+  function loadVisual(entry,node,img,link,reference,sizes) {
     async function load() {
       const src=await cms.publicImage(reference);
       if(!src || !node.isConnected){if(!src)node.remove();return;}
-      img.src=src;
+      setImageSource(img,src,sizes);
       if(link){link.href=src;link.removeAttribute('aria-disabled');}
       node.classList.add('visual-ready');
     }
@@ -55,14 +67,14 @@
     queueMicrotask(()=>loadVisual(entry,frame,img,anchor,entry.image));
     return frame;
   }
-  function tileImage(entry,reference) {
+  function tileImage(entry,reference,sizes) {
     const frame=make('div','entry-cover');
     const img=make('img');
     img.alt=entry.alt||'';
     img.loading='lazy';
     img.addEventListener('load',()=>frame.classList.toggle('is-portrait',img.naturalHeight>img.naturalWidth),{once:true});
     frame.append(img);
-    queueMicrotask(()=>loadVisual(entry,frame,img,null,reference));
+    queueMicrotask(()=>loadVisual(entry,frame,img,null,reference,sizes));
     return frame;
   }
   function intro(entry,length=205) {
@@ -85,8 +97,8 @@
       article.style.setProperty('--entry-delay',Math.min(index,2)*65+'ms');
       const link=make('a','entry-link');
       link.href=cms.entryUrl(entry);
-      if(entry.image){
-        const cover=tileImage(entry,entry.image);
+      if(coverOf(entry)){
+        const cover=tileImage(entry,coverOf(entry),compact?'(max-width:720px) 73px, 84px':undefined);
         // Il titolo identifica già la destinazione del collegamento.
         cover.querySelector('img').alt='';
         link.append(cover);
@@ -189,6 +201,7 @@
 
     const cards=people.map((entry,index)=>{
       const badge=make('article','person-badge');
+      badge.id=entry.id;
       const initials=entry.title.split(/\s+/).slice(0,2).map(name=>name[0]).join('').toUpperCase();
       const portrait=make('div','person-portrait');
       const img=make('img');
@@ -235,6 +248,8 @@
     grid.replaceChildren(...cards);
     if(!cards.length)grid.append(make('p','entry-empty','Le schede dello staff saranno pubblicate qui.'));
     else if(appear)cards.forEach(card=>appear.observe(card));
+    const linked=cards.find(card=>'#'+card.id===location.hash);
+    if(linked)linked.scrollIntoView({block:'center'});
   }
   function metadata(entry) {
     document.title=entry.title+' | Artenauta Teatro';
@@ -265,7 +280,7 @@
     metadata(entry);
     title.textContent=entry.title;
     const category=document.querySelector('[data-article-category]');
-    category.textContent={section:'Approfondimenti',album:'Galleria fotografica',press:'Rassegna stampa',news:'Notizie'}[entry.kind];
+    category.textContent={section:'Approfondimenti',album:'Galleria fotografica',press:'Rassegna stampa',news:'Notizie',video:'Video'}[entry.kind];
     category.hidden=false;
     const meta=document.querySelector('[data-article-meta]');
     meta.textContent=entry.kind==='album'?[details(entry),countPhotos(entry)].filter(Boolean).join(' · '):details(entry);
@@ -274,7 +289,7 @@
     summary.replaceChildren(cms.formattedInline(entry.summary));
     summary.hidden=!entry.summary;
     const back=document.querySelector('.page-back');
-    const path={section:['Home','index.html'],album:['Tutti gli album','galleria.html'],press:['Rassegna stampa','rassegna-stampa.html']}[entry.kind];
+    const path={section:['Home','index.html'],album:['Tutti gli album','galleria.html'],press:['Rassegna stampa','rassegna-stampa.html'],video:['Video','video.html']}[entry.kind];
     if(path){back.textContent=path[0];back.href=path[1];}
     if(entry.kind==='album'){
       if(entry.body)box.append(cms.formattedBody(entry.body));
@@ -282,9 +297,21 @@
       const photos=entry.photos.map((photo,index)=>visual({...photo,title:photo.alt||entry.title+' · Foto '+(index+1)},'gallery'));
       grid.append(...photos);box.append(grid);return;
     }
-    if(entry.image)box.append(visual(entry,'single',false));
+    if(entry.image&&entry.kind!=='video'&&!entry.photos?.some(photo=>photo.image===entry.image))box.append(visual(entry,'single',false));
     if(entry.body)box.append(cms.formattedBody(entry.body));
-    if(entry.link){
+    if(entry.kind==='press'&&entry.photos.length){
+      const section=make('section','press-scans');
+      section.append(make('h2',null,'Ritagli e fotografie'));
+      const grid=make('div','press-scan-grid');
+      entry.photos.forEach((photo,index)=>{
+        const description=photo.alt||entry.title+' · Immagine '+(index+1);
+        const frame=visual({...photo,title:description},'gallery');
+        if(photo.alt)frame.append(make('figcaption',null,photo.alt));
+        grid.append(frame);
+      });
+      section.append(grid);box.append(section);
+    }
+    if(entry.link&&entry.kind!=='video'){
       const info=make('aside','original-link');
       info.append(button(entry.kind==='press'?'Apri la pubblicazione originale':entry.label||'Scopri di più',entry.link,'wine'));
       box.append(info);
@@ -302,7 +329,12 @@
     cta.textContent='Leggi la notizia completa';
     cta.hidden=false;
     const cover=dialog.querySelector('.feature-cover');
-    if(entry.image)cms.publicImage(entry.image).then(src=>{if(src){cover.src=src;cover.alt=entry.alt;cover.hidden=false;}});
+    if(entry.image)cms.publicImage(entry.image).then(src=>{
+      if(!src)return;
+      setImageSource(cover,src,'(max-width:700px) 55vw, 290px');
+      cover.alt=entry.alt;
+      cover.hidden=false;
+    });
     let previousFocus;
     function open(){if(!dialog.open&&!document.querySelector('dialog[open]')){previousFocus=document.activeElement;dialog.showModal();close.focus();}}
     close.addEventListener('click',()=>dialog.close());
@@ -319,7 +351,47 @@
       setTimeout(()=>{if(scrollY<=100&&!document.querySelector('.site-header[data-open=true], dialog[open]'))open();},650);
     });
   }
-  cms.readPublic().then(data=>{
+  async function renderPageCover(covers) {
+    const cover=covers?.[document.body.dataset.page];
+    const slot=document.querySelector('[data-page-cover]');
+    if(!cover||!slot)return;
+    const credit=slot.querySelector('figcaption')||document.querySelector('[data-cover-credit]');
+    if(cover.hidden){
+      slot.hidden=true;
+      if(credit)credit.hidden=true;
+      return;
+    }
+    const source=await cms.publicImage(cover.image);
+    if(!source)return;
+    const loaded=new Image();
+    loaded.src=source;
+    try{await loaded.decode();}catch{return;}
+    const image=slot.querySelector('img');
+    image.removeAttribute('srcset');
+    image.removeAttribute('sizes');
+    image.src=source;
+    image.alt=cover.alt;
+    image.width=loaded.naturalWidth;
+    image.height=loaded.naturalHeight;
+    if(credit){credit.textContent=cover.credit;credit.hidden=!cover.credit;}
+    const frame=image.closest('.stage-frame');
+    if(frame){
+      frame.href=source;
+      frame.setAttribute('aria-label','Ingrandisci '+(cover.alt||'la foto'));
+    }
+    slot.hidden=false;
+  }
+
+  const publicContent=cms.readPublic();
+  window.ArtenautaPubblici=publicContent;
+  publicContent.then(data=>{
+    if(data.unavailable){
+      for(const area of document.querySelectorAll('[data-cms-list],[data-cms-staff],[data-article]')){
+        area.replaceChildren(make('p','entry-empty','I contenuti pubblicati sono temporaneamente irraggiungibili. Riprova tra poco.'));
+      }
+      return;
+    }
+    renderPageCover(data.pageCovers);
     const sorted=[...data.items].sort((a,b)=>b.date.localeCompare(a.date));
     const news=sorted.filter(entry=>entry.kind==='news');
     const press=sorted.filter(entry=>entry.kind==='press');
@@ -331,7 +403,7 @@
     staff(data.items);
     sections(data.items.filter(entry=>entry.kind==='section'));
     article(data.items);
-    if(document.body.dataset.page==='index')spotlight(news.find(entry=>entry.id===data.featured));
+    if(document.body.dataset.page==='index'&&(!data.featuredUntil||Date.parse(data.featuredUntil)>Date.now()))spotlight(news.find(entry=>entry.id===data.featured));
   });
 })();
 
