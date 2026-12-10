@@ -176,7 +176,7 @@
   }
   function sanitizePublished(value) {
     const normalized=normalize(value);
-    return normalize({...normalized,items:normalized.items.filter(item=>item.visible&&!item.scheduledAt&&(item.kind!=='video'||item.video)).map(item=>item.video?{...item,video:{file:item.video.file}}:item)});
+    return normalize({...normalized,items:normalized.items.filter(item=>item.visible&&item.kind!=='presskit'&&!item.scheduledAt&&(item.kind!=='video'||item.video)).map(item=>item.video?{...item,video:{file:item.video.file}}:item)});
   }
   function seed() {
     const source=window.artenautaContenuti || {};

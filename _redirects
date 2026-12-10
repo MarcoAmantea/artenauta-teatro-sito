@@ -19,3 +19,5 @@
 /sezioni/:slug /pagina.html 200
 /filmati/:slug /pagina.html 200
 /produzioni/:slug /pagina.html 200
+/area-stampa /rassegna-stampa.html 301!
+/area-stampa.html /rassegna-stampa.html 301!

@@ -10,7 +10,6 @@ globalThis.artenautaPagine = {
   notizie:{label:'Notizie'},
   video:{label:'Video'},
   'rassegna-stampa':{label:'Rassegna stampa'},
-  'area-stampa':{label:'Area stampa'},
   'prima-volta-al-diana':{label:'Prima volta al Diana?', image:'media/galleria-2.webp', mobileImage:'media/galleria-2-1000w.webp', credit:'© Massimiliano Marolda', mobileFocus:[30,34]},
   'scuole-famiglie-gruppi':{label:'Scuole, famiglie e gruppi', image:'media/galleria-3.webp', mobileImage:'media/galleria-3-768w.webp', credit:'© Massimiliano Marolda'},
   contatti:{label:'Contatti'},

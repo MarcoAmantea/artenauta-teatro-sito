@@ -1,6 +1,6 @@
 (() => {
   const cms=window.ArtenautaCMS;
-  const types={news:['articoli','Notizia'],press:['articoli','Rassegna stampa'],photo:['media','Foto'],album:['media','Album'],video:['media','Video'],production:['pagine','Spettacolo'],staff:['persone','Staff'],section:['pagine','Approfondimento'],guide:['pagine','Guida'],presskit:['documenti','Materiale stampa']};
+  const types={news:['articoli','Notizia'],press:['articoli','Rassegna stampa'],photo:['media','Foto'],album:['media','Album'],video:['media','Video'],production:['pagine','Spettacolo'],staff:['persone','Staff'],section:['pagine','Approfondimento'],guide:['pagine','Guida']};
   const page=document.body.dataset.page;
   const node=(name,cls,value)=>{const el=document.createElement(name);if(cls)el.className=cls;if(value)el.textContent=value;return el;};
   const button=(label,cls='button-ink')=>{const el=node('button','button '+cls,label);el.type='button';return el;};
@@ -62,9 +62,8 @@
     }
     return area;
   }
-  function mediaCard(item,kind){
-    const isVideo=kind==='video';
-    const card=node('article',isVideo?'screening-card':'service-media-card');
+  function mediaCard(item){
+    const card=node('article','screening-card');
     card.id=item.id;
     const copy=node('div','service-card-copy');
     copy.append(node('h3',null,item.title));
@@ -72,28 +71,10 @@
       const time=node('time','service-date',new Intl.DateTimeFormat('it-IT',{dateStyle:'long',timeZone:'UTC'}).format(new Date(item.date+'T12:00:00Z')));
       time.dateTime=item.date;copy.append(time);
     }
-    if(isVideo){
-      const summary=item.summary||cms.formattedInline(item.body||'').textContent.trim();
-      if(summary)copy.append(node('p','video-summary',summary));
-      copy.append(link('Apri la scheda',cms.entryUrl(item)));
-    }else{
-      const body=item.summary||item.body;
-      if(body)copy.append(cms.formattedBody(body));
-      if(item.document){
-        const download=button('Scarica PDF');
-        const status=node('p','service-feedback');status.setAttribute('role','status');
-        download.addEventListener('click',async()=>{
-          download.disabled=true;status.textContent='Preparazione del PDF…';
-          try{await cms.downloadDocument(item.document,item.title);status.textContent='Download avviato.';}
-          catch{status.textContent='Download non riuscito. Riprova tra poco.';}
-          finally{download.disabled=false;}
-        });
-        copy.append(download,status);
-      }
-      if(item.link)copy.append(link(item.label||'Apri materiale',item.link));
-    }
-    if(isVideo||item.image)card.append(cover(item,isVideo));
-    card.append(copy);
+    const summary=item.summary||cms.formattedInline(item.body||'').textContent.trim();
+    if(summary)copy.append(node('p','video-summary',summary));
+    copy.append(link('Apri la scheda',cms.entryUrl(item)));
+    card.append(cover(item,true),copy);
     return card;
   }
   function archive(data){
@@ -163,7 +144,7 @@
     const kind=grid.dataset.serviceEntries;
     const entries=data.items.filter(item=>item.kind===kind);
     if(kind==='video')entries.sort((a,b)=>b.date.localeCompare(a.date));
-    grid.replaceChildren(...entries.map(item=>mediaCard(item,kind)));
+    grid.replaceChildren(...entries.map(mediaCard));
     if(!entries.length&&kind==='video'){
       const copy=node('p','service-empty','I video della compagnia saranno pubblicati qui.');
       grid.append(copy);
@@ -208,7 +189,7 @@
   const snippet=value=>String(value||'').replace(/[*_]+/g,'').trim();
   function itemHref(item){
     return cms.entryUrl(item)||({
-      staff:'staff.html#'+item.id,photo:'galleria.html',presskit:'area-stampa.html#'+item.id,
+      staff:'staff.html#'+item.id,photo:'galleria.html',
       guide: (['arrivo','biglietti','accessibilita'].includes(item.zone)?'prima-volta-al-diana.html':'scuole-famiglie-gruppi.html')+'#'+(item.zone||'arrivo')
     })[item.kind];
   }
@@ -222,7 +203,7 @@
     const suggestions=document.querySelector('[data-search-suggestions]');
     const args=new URLSearchParams(location.search);
     input.value=(args.get('q')||'').slice(0,120);select.value=args.get('tipo')||'';
-    const dynamic=data.items.map(item=>({href:itemHref(item),title:item.title,description:snippet(item.summary||item.role||item.body).slice(0,178),body:item.body,type:types[item.kind][0],label:types[item.kind][1]})).filter(item=>item.href);
+    const dynamic=data.items.filter(item=>Object.hasOwn(types,item.kind)).map(item=>({href:itemHref(item),title:item.title,description:snippet(item.summary||item.role||item.body).slice(0,178),body:item.body,type:types[item.kind][0],label:types[item.kind][1]})).filter(item=>item.href);
     const pages=await fetch('indice-ricerca.json').then(res=>res.ok?res.json():[]).catch(()=>[]);
     const rows=[...pages.map(item=>({...item,type:'pagine',label:'Pagina'})),...dynamic];
     let matches=[];

@@ -1,6 +1,6 @@
 # Artenauta Teatro
 
-Il sito istituzionale e la biglietteria sono due progetti diversi. Il sito ha pagine per rassegna, laboratori, storia, staff, progetti, notizie, rassegna stampa, galleria, contatti, video, guide al Diana e area stampa. L’icona della lente apre la ricerca nelle pagine e nei contenuti pubblicati.
+Il sito istituzionale e la biglietteria sono due progetti diversi. Il sito ha pagine per rassegna, laboratori, storia, staff, progetti, notizie, rassegna stampa, galleria, contatti, video e guide al Diana. L’icona della lente apre la ricerca nelle pagine e nei contenuti pubblicati.
 
 ## Anteprima dal computer
 
@@ -36,7 +36,6 @@ Il comando di build rigenera le pagine HTML da **pagine.mjs** e dai frammenti **
 - **Sezioni e menu**. Puoi inserire una sezione nella home e aggiungere il link alla sua pagina nel menu **Altro**.
 - **Video**. Carica un MP4 o WebM fino a 300 MB, aggiungi titolo, descrizione, data ed eventuale copertina. L’anteprima riproduce il file caricato. Dopo la pubblicazione la scheda è condivisibile e il video si riproduce al clic.
 - **Guide al Diana**. Scegli dove inserire il contenuto, tra arrivo, biglietti, accessibilità, scuole, famiglie e gruppi. Puoi riordinare e aggiornare le informazioni.
-- **Area stampa**. Pubblica risorse con descrizione e allega un PDF fino a 600 KB oppure usa un link HTTPS. I PDF appena caricati sono riservati alla Redazione fino alla pubblicazione.
 - **Programmazione**. Dopo la prima pubblicazione puoi scegliere data e ora per una nuova scheda. Puoi annullare la programmazione e conservare la bozza. La funzione Firebase pubblica solo le schede in scadenza. La prova locale salva la programmazione senza eseguirla.
 - **Cronologia**. Apri una delle ultime otto versioni precedenti come bozza. Il pubblico vedrà il ripristino quando premerai di nuovo **Pubblica sul sito**.
 - **Anteprima bozza** apre la pagina in redazione. **Salva bozza** conserva le modifiche per gli editor. **Pubblica sul sito** aggiorna le voci contrassegnate come visibili.

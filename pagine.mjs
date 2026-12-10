@@ -35,7 +35,7 @@ const icon = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="cu
 const nav = [
   ['index','Home'],['rassegna','Rassegna'],['laboratori','Laboratori'],
   ['compagnia','Compagnia',[['storia','Storia'],['staff','Staff'],['compagnia','Progetti'],['archivio','Archivio spettacoli'],['galleria','Galleria']]],
-  ['notizie','Dal teatro',[['notizie','Notizie'],['video','Video'],['rassegna-stampa','Rassegna stampa'],['area-stampa','Area stampa']]],
+  ['notizie','Artenauta racconta',[['notizie','Notizie'],['video','Video'],['rassegna-stampa','Rassegna stampa']]],
   ['prima-volta-al-diana','Visita il Diana',[['prima-volta-al-diana','Prima volta al Diana?'],['dietro-il-sipario','Dietro il sipario'],['scuole-famiglie-gruppi','Scuole, famiglie e gruppi']]],
   ['contatti','Contatti'],
 ];
@@ -84,8 +84,8 @@ const socialLinks = socials.map(([key,url,label])=>'<a href="'+url+'"><img src="
 
 function footer() {
  return '<footer class="site-footer"><div class="shell footer-main"><div class="footer-office"><a href="index.html" aria-label="Artenauta Teatro">'+logo('115px',' class="footer-logo" alt="Artenauta Teatro" loading="lazy" decoding="async"')+'</a>'+theatreDetails+'</div>'+
- '<nav class="footer-links" aria-label="Esplora il sito"><h2>Esplora</h2>'+[['rassegna','Rassegna'],['laboratori','Laboratori'],['storia','Storia'],['staff','Staff']].map(([key,name])=>link(key,name)).join('')+'</nav>'+
- '<nav class="footer-links" aria-label="Dal teatro"><h2>Dal teatro</h2>'+[['notizie','Notizie'],['rassegna-stampa','Rassegna stampa'],['galleria','Galleria'],['archivio','Archivio spettacoli'],['contatti','Contatti']].map(([key,name])=>link(key,name)).join('')+'</nav>'+
+ '<nav class="footer-links" aria-label="Esplora il sito"><h2>Esplora</h2>'+[['rassegna','Rassegna'],['laboratori','Laboratori'],['storia','Storia'],['staff','Staff'],['galleria','Galleria'],['archivio','Archivio spettacoli'],['contatti','Contatti']].map(([key,name])=>link(key,name)).join('')+'</nav>'+
+ '<nav class="footer-links" aria-label="Artenauta racconta"><h2>Artenauta racconta</h2>'+[['notizie','Notizie'],['video','Video'],['rassegna-stampa','Rassegna stampa']].map(([key,name])=>link(key,name)).join('')+'</nav>'+
  '<div class="footer-follow"><h2>Seguici</h2><div class="footer-social">'+socialLinks+'</div></div></div>'+
  '<div class="shell footer-base"><div class="footer-legal"><a href="privacy.html">Privacy</a><a href="redazione.html">Area redazione</a></div>'+
  '<a class="credit" href="https://marcoamantea.it/"><span>Sito interamente realizzato da<strong>Marco Amantea <small>Web Developer</small></strong></span>'+icon+'</a></div></footer>';
@@ -135,7 +135,7 @@ index: {
  '<section class="next-performance" data-next-performance data-reveal hidden aria-labelledby="titolo-prossimo"><div class="shell next-ticket"><div class="next-ticket-date" aria-hidden="true"><span data-show-day></span><span data-show-month></span></div><div class="next-ticket-copy"><p class="eyebrow">Prossimo al Diana</p><h2 id="titolo-prossimo" data-show-title></h2><p class="next-ticket-meta"><time data-show-date></time><span data-show-status></span></p></div><div class="next-ticket-links"><a class="button button-ivory" data-show-programme>Programma di sala '+icon+'</a><a class="button button-ghost" data-show-link><span>Scegli i posti</span> '+icon+'</a></div></div></section>'+
  '<section class="feature-programme" id="rassegna"><div class="shell programme-editorial"><div class="programme-teaser" data-reveal><p class="eyebrow">XI edizione · Gennaio–Giugno 2027</p><h2>L’essere <i>&amp;</i><br><em>l’umano</em></h2><p>Otto appuntamenti al Diana, dalla prosa al musical. Scopri i titoli, le date e la locandina ufficiale.</p><div class="stage-actions">'+button('rassegna.html','Programma completo','wine')+button(tickets,'Biglietteria','ink')+'</div></div><div class="programme-poster" data-reveal>'+poster()+'</div></div></section>'+
  '<section class="home-paths"><div class="shell"><div class="heading-line" data-reveal><h2>Vivere <em>il teatro</em></h2></div><div class="path-grid"><a class="path-card" href="laboratori.html" data-reveal>'+pathPhoto('galleria-1.webp','(max-width:700px) 88vw, 380px')+'<span><strong>Laboratori</strong><small>Recitazione, movimento e dizione</small>'+icon+'</span></a><a class="path-card" href="storia.html" data-reveal>'+pathPhoto('dietro-le-quinte.webp','(max-width:700px) 43vw, 380px')+'<span><strong>La compagnia</strong><small>La storia e le persone</small>'+icon+'</span></a><a class="path-card" href="galleria.html" data-reveal>'+pathPhoto('galleria-3.webp','(max-width:700px) 43vw, 380px')+'<span><strong>Galleria</strong><small>Fotografie di scena</small>'+icon+'</span></a></div></div></section>'+
- '<section class="news-on-home" id="notizie"><div class="shell"><div class="heading-line" data-reveal><h2>Dal <em>teatro</em></h2>'+button('notizie.html','Tutte le notizie','ink')+'</div>'+newsList('home')+'</div></section><div data-home-sections></div>'+
+ '<section class="news-on-home" id="notizie"><div class="shell"><div class="heading-line" data-reveal><h2>Notizie <em>di Artenauta</em></h2>'+button('notizie.html','Tutte le notizie','ink')+'</div>'+newsList('home')+'</div></section><div data-home-sections></div>'+
  tourTeaser+
  '<section class="visit-strip"><div class="shell visit-grid"><div><h2>Vieni al <em>Diana</em></h2>'+theatreDetails+'</div>'+button('contatti.html','Contatti e indicazioni','ivory')+'</div></section>'
 },
@@ -159,7 +159,7 @@ staff: {title:'Staff e direzione artistica | Artenauta Teatro',desc:'Simona Tort
  body:pageIntro('Lo <em>staff</em>','Le persone che lavorano alla scena, alla formazione e all’organizzazione.')+
  '<section class="paper-block staff-section"><div class="shell"><div class="people-grid" data-cms-staff aria-live="polite"></div></div></section>'+profileDialog},
 notizie: {title:'Notizie e aggiornamenti | Artenauta Teatro',desc:'Le notizie di Artenauta Teatro su spettacoli, rassegna, laboratori e iniziative al Teatro Comunale Diana.',
- body:pageIntro('Dal <em>teatro</em>','Notizie sugli spettacoli, i laboratori e le iniziative di Artenauta Teatro.')+
+ body:pageIntro('Notizie <em>di Artenauta</em>','Notizie sugli spettacoli, i laboratori e le iniziative di Artenauta Teatro.')+
  '<section class="paper-block"><div class="shell">'+newsList('news')+'</div></section>'},
 'rassegna-stampa': {title:'Rassegna stampa | Artenauta Teatro',desc:'Articoli, interviste e recensioni dedicati ad Artenauta Teatro e alle attività del Teatro Diana.',
  body:pageIntro('Rassegna <em>stampa</em>','Articoli, interviste e recensioni dedicati alla compagnia e ai suoi progetti.')+
@@ -174,8 +174,8 @@ contatti: {title:'Contatti e come arrivare | Artenauta Teatro',desc:'Recapiti di
  contactPhone('+393394212114','+39 339 421 2114')+contactPhone('+393205591797','+39 320 559 1797')+'</div>'+
  '<div class="contact-group"><h3>Botteghino Diana</h3>'+contactMail('teatrocomunalediananocera@gmail.com','Informazioni · Botteghino Teatro Diana','Buongiorno,')+
  contactPhone('+393287892486','+39 328 789 2486')+'</div></div>'+contact+'</div></section>'},
-pagina: {title:'Dal teatro | Artenauta Teatro',desc:'Notizie, approfondimenti e contenuti di Artenauta Teatro.',dynamic:true,
- body:'<section class="page-intro article-intro"><div class="shell"><a class="page-back" href="notizie.html">Notizie</a><p class="eyebrow article-category" data-article-category hidden></p><h1 data-article-title>Dal teatro</h1><p class="intro-lead" data-article-summary hidden></p><p class="article-byline" data-article-meta hidden></p></div></section><section class="paper-block"><div class="shell article-page" data-article aria-live="polite"><p>Caricamento del contenuto…</p></div></section>'}
+pagina: {title:'Artenauta racconta | Artenauta Teatro',desc:'Notizie, approfondimenti e contenuti di Artenauta Teatro.',dynamic:true,
+ body:'<section class="page-intro article-intro"><div class="shell"><a class="page-back" href="notizie.html">Notizie</a><p class="eyebrow article-category" data-article-category hidden></p><h1 data-article-title>Artenauta racconta</h1><p class="intro-lead" data-article-summary hidden></p><p class="article-byline" data-article-meta hidden></p></div></section><section class="paper-block"><div class="shell article-page" data-article aria-live="polite"><p>Caricamento del contenuto…</p></div></section>'}
 };
 
 const videoDialog='<dialog class="video-dialog" data-video-dialog aria-labelledby="video-dialog-title"><div class="video-dialog-bar"><h2 id="video-dialog-title">Video</h2><button class="button button-ghost" type="button" data-video-close>Chiudi</button></div><div data-video-screen></div><p data-video-status role="status" class="service-feedback"></p></dialog>';

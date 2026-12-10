@@ -46,12 +46,6 @@ export const servicePages = {
     })+
       '<section class="paper-block"><div class="shell service-guide service-guide-audiences" id="visita"><aside data-reveal><h2>Organizza la visita</h2>'+links([['#scuole','Scuole'],['#famiglie','Famiglie'],['#gruppi','Gruppi']])+action('prima-volta-al-diana.html','Prima volta al Diana?','wine')+'</aside><div>'+slots([['scuole','Civico Teatro e scuole'],['famiglie','Famiglie a Teatro'],['gruppi','Gruppi e associazioni']])+'</div></div></section>'
   },
-  'area-stampa': {
-    title:'Area stampa | Artenauta Teatro',
-    desc:'Contatti, materiali ufficiali e risorse per giornalisti, redazioni e organizzatori.',
-    body:pageIntro('Area <em>stampa</em>','Materiali della compagnia e contatti per interviste, articoli e richieste editoriali.',{actions:action('contatti.html?argomento=stampa#contatto','Contatta la compagnia')})+
-      '<section class="paper-block"><div class="shell"><div class="heading-line" data-reveal><h2>Materiali <em>ufficiali</em></h2>'+action('rassegna-stampa.html','Rassegna stampa','ink')+'</div><div class="service-media-grid"><article class="service-media-card service-brand-card"><img src="media/logo.png" alt="Logo Artenauta Teatro" loading="lazy"><div class="service-card-copy"><h3>Logo ufficiale</h3><a class="button button-ink" href="media/logo.png" download>Scarica il logo PNG</a></div></article><article class="service-media-card"><div class="service-card-copy"><h3>Profilo della compagnia</h3><p>La storia di Artenauta e i progetti al Teatro Comunale Diana.</p>'+action('storia.html','Storia di Artenauta','ink')+'</div></article></div>'+gallery('presskit')+'</div></section>'
-  },
   video: {
     title:'Video | Artenauta Teatro',
     desc:'Estratti di spettacoli e momenti dietro le quinte, scelti dalla redazione di Artenauta Teatro.',
@@ -66,8 +60,8 @@ export const servicePages = {
   },
   cerca: {
     title:'Cerca nel sito | Artenauta Teatro',
-    desc:'Cerca spettacoli, corsi, staff, notizie, fotografie, video e documenti di Artenauta Teatro.',
-    body:'<section class="service-search"><div class="shell"><h1>Cerca <em>nel sito</em></h1><form action="cerca.html" role="search" data-site-search><label for="ricerca-sito">Cosa stai cercando?</label><div class="service-search-fields"><input id="ricerca-sito" name="q" type="search" placeholder="Spettacoli, laboratori, persone…" maxlength="120"><button class="button button-ivory" type="submit">Cerca</button></div><label class="sr" for="ricerca-categoria">Categoria dei risultati</label><select id="ricerca-categoria" name="tipo"><option value="">Tutti i contenuti</option><option value="pagine">Pagine</option><option value="articoli">Notizie e stampa</option><option value="persone">Staff</option><option value="media">Foto e video</option><option value="documenti">Documenti</option></select></form></div></section>'+
+    desc:'Cerca spettacoli, corsi, staff, notizie, fotografie e video di Artenauta Teatro.',
+    body:'<section class="service-search"><div class="shell"><h1>Cerca <em>nel sito</em></h1><form action="cerca.html" role="search" data-site-search><label for="ricerca-sito">Cosa stai cercando?</label><div class="service-search-fields"><input id="ricerca-sito" name="q" type="search" placeholder="Spettacoli, laboratori, persone…" maxlength="120"><button class="button button-ivory" type="submit">Cerca</button></div><label class="sr" for="ricerca-categoria">Categoria dei risultati</label><select id="ricerca-categoria" name="tipo"><option value="">Tutti i contenuti</option><option value="pagine">Pagine</option><option value="articoli">Notizie e stampa</option><option value="persone">Staff</option><option value="media">Foto e video</option></select></form></div></section>'+
       '<section class="paper-block"><div class="shell search-output"><div data-search-suggestions><h2>Inizia da qui</h2><div class="service-media-grid">'+card('rassegna.html','Rassegna','Programma e locandina.')+card('laboratori.html','Laboratori','Corsi e percorsi per età.')+card('prima-volta-al-diana.html','Prima volta al Diana?','Indicazioni e informazioni per la tua serata.')+'</div></div><p data-search-status role="status"></p><ol data-search-results></ol><button class="button button-ink" type="button" data-search-more hidden>Mostra altri risultati</button></div></section>'
   }
 };
