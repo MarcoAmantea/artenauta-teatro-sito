@@ -1,4 +1,5 @@
 
+import {tourPage} from './diana.mjs';
 import {coverPages, pageIntro} from './intestazione.mjs';
 
 const arrow = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>';
@@ -26,12 +27,13 @@ const help='<section class="service-chapter diana-help" id="botteghino-diana" da
 const theaterAddress='<address><strong>Teatro Comunale Diana</strong><br>Piazza Luigi Guerritore 17<br>84014 Nocera Inferiore (SA)</address>';
 
 export const servicePages = {
+  'dietro-il-sipario':tourPage,
   'prima-volta-al-diana': {
     title:'Prima volta al Diana | Artenauta Teatro',
     desc:'Come arrivare al Teatro Comunale Diana di Nocera Inferiore, informazioni sui biglietti, accessibilità e contatti.',
     body:pageIntro('Prima volta <em>al Diana?</em>','Organizza la tua serata, dall’arrivo in piazza al momento in cui si apre il sipario.',{
       cover:coverPages['prima-volta-al-diana'],
-      actions:'<div class="service-hero-actions">'+action(maps,'Indicazioni stradali')+action(booking,'Biglietteria','ghost')+'</div>',
+      actions:'<div class="service-hero-actions">'+action(maps,'Indicazioni stradali')+action(booking,'Biglietteria','ghost')+action('dietro-il-sipario.html','Dietro il sipario','ghost')+'</div>',
     })+
       '<section class="paper-block"><div class="shell service-guide diana-guide"><aside class="diana-guide-side"><nav aria-label="Indice della guida">'+links([['#arrivo','Arrivo'],['#parcheggi','Parcheggi'],['#biglietti','Biglietti'],['#accessibilita','Accessibilità'],['#botteghino-diana','Botteghino']])+'</nav><div class="service-address">'+theaterAddress+'<button type="button" class="button button-ink" data-copy-address>Copia indirizzo</button><p class="service-feedback" data-copy-status role="status"></p></div></aside><div class="diana-chapters">'+slots([['arrivo','Come arrivare']])+parking+slots([['biglietti','Prima dello spettacolo'],['accessibilita','Accessibilità e assistenza']])+help+'</div></div></section>'
   },

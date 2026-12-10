@@ -265,10 +265,131 @@
     more.addEventListener('click',()=>{const next=limit;limit+=10;results();list.children[next]?.querySelector('a')?.focus();});
     run();
   }
+
+  function setupTour(){
+    const root=document.querySelector('[data-diana-tour]');
+    if(!root)return;
+    const stops=[...root.querySelectorAll('[data-tour-stop]')];
+    const byId=new Map(stops.map(stop=>[stop.id,stop]));
+    const entries=[...root.querySelectorAll('.tour-step,.tour-pin')];
+    const visited=new Set();
+    const progress=root.querySelector('[data-tour-progress]');
+    const motion=matchMedia('(prefers-reduced-motion: reduce)');
+    let current;
+
+    function select(id,{scroll=false,animate=false}={}){
+      const scene=byId.get(id);
+      if(!scene)return;
+      const changed=current!==id;
+      const firstVisit=!visited.has(id);
+      current=id;
+      root.dataset.active=id;
+      if(scroll||location.hash==='#'+id)visited.add(id);
+      for(const stop of stops){
+        stop.hidden=stop!==scene;
+        stop.classList.remove('tour-entering');
+      }
+      for(const entry of entries){
+        const selected=entry.dataset.tourGo===id;
+        entry.classList.toggle('tour-visited',visited.has(entry.dataset.tourGo));
+        if(selected)entry.setAttribute('aria-current','step');
+        else entry.removeAttribute('aria-current');
+      }
+      progress.hidden=visited.size===0;
+      progress.textContent=visited.size===stops.length?'Hai esplorato tutte le tappe.':visited.size+' di '+stops.length+' tappe esplorate';
+      if(animate&&(changed||firstVisit)&&!motion.matches)scene.classList.add('tour-entering');
+      if(scroll){
+        scene.querySelector('h2').focus({preventScroll:true});
+        scene.scrollIntoView({block:'start',behavior:motion.matches?'instant':'smooth'});
+      }
+    }
+    function sync(){
+      const id=location.hash.slice(1);
+      if(byId.has(id))select(id,{scroll:true});
+      else if(!id)select(stops[0].id);
+    }
+    root.addEventListener('click',event=>{
+      const trigger=event.target.closest('a[data-tour-go]');
+      if(!trigger||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+      event.preventDefault();
+      const id=trigger.dataset.tourGo;
+      if(location.hash!=='#'+id)history.pushState(null,'','#'+id);
+      select(id,{scroll:true,animate:true});
+    });
+    root.querySelector('.tour-route').addEventListener('keydown',event=>{
+      const dir=event.key==='ArrowRight'?1:event.key==='ArrowLeft'?-1:0;
+      const steps=entries.slice(0,stops.length);
+      const index=steps.indexOf(event.target);
+      if(!dir||index<0)return;
+      event.preventDefault();
+      steps[(index+dir+steps.length)%steps.length].focus();
+    });
+    const map=root.querySelector('.tour-map');
+    const rowControl=root.querySelector('[data-tour-rows]');
+    const rowPicker=rowControl.querySelector('select');
+    rowControl.hidden=false;
+    map.classList.add('is-interactive');
+    const rows=[...map.querySelectorAll('[data-tour-row]')];
+    const sightline=map.querySelector('.tour-sightline');
+    function viewRow(label){
+      rowPicker.value=label;
+      const row=rows.find(entry=>entry.dataset.tourRow===label);
+      for(const entry of rows)entry.classList.toggle('tour-row-active',entry===row);
+      map.classList.toggle('tour-row-highlight',!!row);
+      if(row)sightline.setAttribute('d','M1068 '+(Number(row.querySelector('rect').getAttribute('y'))+19)+' Q1125 220 1068 65');
+    }
+    rowPicker.addEventListener('change',()=>viewRow(rowPicker.value));
+    map.addEventListener('click',event=>{
+      if(!event.target.matches('.tour-plan-seat,.tour-plan-accessible'))return;
+      viewRow(event.target.closest('[data-tour-row]').dataset.tourRow);
+    });
+    const chapter=byId.get('palcoscenico');
+    const lights=[...chapter.querySelectorAll('[data-tour-light]')];
+    chapter.querySelector('.tour-light-controls').hidden=false;
+    for(const light of lights)light.addEventListener('click',()=>{
+      chapter.dataset.light=chapter.dataset.light===light.dataset.tourLight?'':light.dataset.tourLight;
+      for(const control of lights)control.setAttribute('aria-pressed',String(control.dataset.tourLight===chapter.dataset.light));
+    });
+    window.addEventListener('hashchange',sync);
+    const initial=location.hash.slice(1);
+    select(byId.has(initial)?initial:stops[0].id);
+    if(byId.has(initial))requestAnimationFrame(()=>{
+      if(location.hash==='#'+initial)byId.get(initial).scrollIntoView({block:'start',behavior:'instant'});
+    });
+    return data=>{
+      for(const [id,scene] of byId){
+        const item=data.items.find(entry=>entry.kind==='tour'&&entry.zone===id&&entry.visible);
+        if(!item)continue;
+        if(item.title)scene.querySelector('h2').textContent=item.title;
+        if(item.body)scene.querySelector('[data-tour-copy]').replaceChildren(cms.formattedBody(item.body,'h3'));
+        if(item.image){
+          const image=scene.querySelector('img');
+          cms.publicImage(item.image).then(src=>{
+            if(!src)return;
+            const candidate=new Image();
+            candidate.src=src;
+            return candidate.decode().then(()=>{
+              image.src=src;
+              image.alt=item.alt;
+              scene.querySelector('figcaption').textContent=item.source;
+            });
+          }).catch(()=>{});
+        }
+        if(item.video){
+          const media=scene.querySelector('[data-tour-media]');
+          const play=button('Riproduci dal dietro le quinte','button-ghost');
+          play.addEventListener('click',()=>playback(item,play));
+          media.append(play);media.hidden=false;
+        }
+      }
+    };
+  }
+  const updateTour=setupTour();
   (window.ArtenautaPubblici||cms.readPublic()).then(data=>{
     const dialog=document.querySelector('[data-video-dialog]');
     dialog?.querySelector('[data-video-close]').addEventListener('click',()=>dialog.close());
     dialog?.addEventListener('click',event=>{if(event.target===dialog)dialog.close();});
+    updateTour?.(data);
     guides(data);
     collections(data);
     archive(data);

@@ -2,7 +2,7 @@
   const local=location.protocol==='file:' || ['localhost','127.0.0.1','[::1]'].includes(location.hostname);
   const config=window.artenautaFirebase || {};
   const coverPages=window.artenautaPagine||{};
-  const kinds=['news','press','photo','album','section','staff','guide','presskit','video','production'];
+  const kinds=['news','press','photo','album','section','staff','guide','presskit','video','production','tour'];
   const routes={news:'notizie',press:'stampa',album:'album',section:'sezioni',video:'filmati',production:'produzioni'};
   const storePrefix='artenauta-redazione-v3:';
   const previewKey=storePrefix+'preview-mode';
@@ -47,6 +47,7 @@
     } catch {return '';}
   }
 
+  const tourNames={platea:'Platea',quinte:'Quinte',palcoscenico:'Palcoscenico'};
   const guideNames={arrivo:'Come arrivare',biglietti:'Prima dello spettacolo',accessibilita:'Accessibilità',scuole:'Scuole',famiglie:'Famiglie',gruppi:'Gruppi'};
   const initialGuides=[
     ['arrivo','Piazza Luigi Guerritore 17','Il Teatro Comunale Diana si trova nel centro di Nocera Inferiore. Apri le indicazioni dal punto in cui ti trovi e considera il tempo per raggiungere il teatro a piedi dopo aver parcheggiato.','https://www.google.com/maps/dir/?api=1&destination=Teatro+Comunale+Diana%2C+Piazza+Luigi+Guerritore+17%2C+Nocera+Inferiore','Apri le indicazioni'],
@@ -127,6 +128,10 @@
     }
     if(studioKinds.has(entry.kind)&&isoDate(value.scheduledAt)&&(entry.kind!=='video'||entry.video))entry.scheduledAt=value.scheduledAt;
     if(entry.kind==='guide')entry.zone=Object.hasOwn(guideNames,value.zone)?value.zone:'arrivo';
+    if(entry.kind==='tour'){
+      entry.zone=Object.hasOwn(tourNames,value.zone)?value.zone:'platea';
+      entry.video=videoData(value.video);
+    }
     if(entry.kind==='presskit')entry.document=documentRef(value.document);
     return entry;
   }
@@ -430,6 +435,6 @@
     document.body.append(link);link.click();link.remove();
     setTimeout(()=>URL.revokeObjectURL(address),30000);
   }
-  window.ArtenautaCMS={coverPages,readPageCover,coverImage,videoRef,videoLimit,videoSource,publishedSnapshot,local,config,kinds,routes,normalize,item,seed,sanitizePublished,readLocal,setLocal,localImage,readPublic,publicImage,downloadDocument,formattedBody,formattedInline,guideNames,isoDate,documentRef,uid,mime,media,url,entryUrl,routedEntry};
+  window.ArtenautaCMS={coverPages,readPageCover,coverImage,videoRef,videoLimit,videoSource,publishedSnapshot,local,config,kinds,routes,normalize,item,seed,sanitizePublished,readLocal,setLocal,localImage,readPublic,publicImage,downloadDocument,formattedBody,formattedInline,guideNames,tourNames,isoDate,documentRef,uid,mime,media,url,entryUrl,routedEntry};
 })();
 

@@ -5,7 +5,7 @@
   const form=$('#editor');
   const login=$('#login');
   const preview=$('#anteprima-pagina');
-  const categories={overview:'Panoramica',news:'Notizie',press:'Rassegna stampa',photo:'Foto singole',album:'Album',section:'Sezioni e menu',staff:'Staff',video:'Video',guide:'Guide al Diana',presskit:'Area stampa',covers:'Foto delle pagine',production:'Archivio spettacoli'};
+  const categories={overview:'Panoramica',news:'Notizie',press:'Rassegna stampa',photo:'Foto singole',album:'Album',section:'Sezioni e menu',staff:'Staff',video:'Video',guide:'Guide al Diana',presskit:'Area stampa',covers:'Foto delle pagine',production:'Archivio spettacoli',tour:'Dietro il sipario'};
   const values=['title','body','summary','date','source','author','role','link','label','alt','visible','home','menu','zone','cast','credits'];
   const actions=['#nuovo','#salva-bozza','#pubblica','#cronologia'];
   const mediaCache=new Map();
@@ -112,6 +112,8 @@
   const normalizedTitle=value=>value.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
   function renderIndex(){
     $('#desk-index-title').textContent=categories[kind];
+    $('#tour-desk-guide').hidden=kind!=='tour';
+    $('#nuovo').textContent=kind==='tour'?'Aggiungi tappa':'Aggiungi';
     const list=$('#elementi');
     list.replaceChildren();
     const group=state.items.filter(item=>item.kind===kind);
@@ -126,7 +128,7 @@
       const [style,label]=itemState(item);
       const time=item.scheduledAt?' · '+displayDate(item.scheduledAt):'';
       const count=item.photos?.length?' · '+item.photos.length+' foto':'';
-      const indicator=el('span','desk-record-state',label+time+count);
+      const indicator=el('span','desk-record-state',(kind==='tour'?cms.tourNames[item.zone]+' · ':'')+label+time+count);
       indicator.dataset.state=style;
       button.append(el('strong',null,item.title||'Senza titolo'),indicator);
       button.addEventListener('click',()=>{
@@ -206,12 +208,14 @@
   function renderLink(item){
     const active=published.get(item.id);
     const publicHref=active?cms.entryUrl(active):'';
-    const href=publicHref&&cms.local?publicHref+(publicHref.includes('?')?'&':'?')+'anteprima=bozza':publicHref;
+    const href=active?.kind==='tour'?'dietro-il-sipario.html'+(cms.local?'?anteprima=bozza':'')+'#'+active.zone:
+      publicHref&&cms.local?publicHref+(publicHref.includes('?')?'&':'?')+'anteprima=bozza':publicHref;
     const link=$('#apri-pagina');
     link.hidden=!href;
     $('#copia-pagina').hidden=!href;
     if(href)link.href=href;
-    $('#pagina-stato').textContent=href?'Indirizzo permanente della pagina pubblicata.':'L’indirizzo viene creato alla pubblicazione.';
+    $('#pagina-stato').textContent=item.kind==='tour'?(href?'Link alla tappa pubblicata.':'Il link alla tappa si attiva dopo la pubblicazione.'):
+      href?'Indirizzo permanente della pagina pubblicata.':'L’indirizzo viene creato alla pubblicazione.';
   }
   for(const [key,details] of Object.entries(cms.coverPages)){
     const option=el('option',null,details.label);
@@ -348,6 +352,16 @@
     $('#vuoto').hidden=!!item;
     form.hidden=!item;
     if(!item)return;
+    if(kind==='guide'||kind==='tour'){
+      const zone=$('#guida-sezione');
+      const names=kind==='tour'?cms.tourNames:cms.guideNames;
+      $('#label-zone').textContent=kind==='tour'?'Tappa del percorso':'Sezione della guida';
+      zone.replaceChildren(...Object.entries(names).map(([key,label])=>{
+        const option=el('option',null,label);option.value=key;
+        option.disabled=kind==='tour'&&state.items.some(entry=>entry.kind==='tour'&&entry.zone===key&&entry.id!==item.id);
+        return option;
+      }));
+    }
     for(const key of values){
       const field=form.elements.namedItem(key);
       if(field.type==='checkbox')field.checked=item[key];
@@ -356,14 +370,14 @@
     form.querySelectorAll('[data-fields]').forEach(node=>{node.hidden=!node.dataset.fields.split(' ').includes(kind);});
     $('#label-author').textContent=kind==='production'?'Regia (facoltativa)':'Autore';
     $('#label-title').textContent=kind==='staff'?'Nome e cognome':kind==='album'?'Titolo album':'Titolo';
-    $('#label-body').textContent=['video','presskit','guide'].includes(kind)?'Descrizione':kind==='staff'?'Breve biografia (facoltativa)':kind==='album'?'Presentazione album (facoltativa)':'Testo completo della pagina';
+    $('#label-body').textContent=kind==='tour'?'Racconto della tappa (facoltativo)':['video','presskit','guide'].includes(kind)?'Descrizione':kind==='staff'?'Breve biografia (facoltativa)':kind==='album'?'Presentazione album (facoltativa)':'Testo completo della pagina';
     $('#label-source').textContent=kind==='press'?'Testata (facoltativa)':'Credito fotografico (facoltativo)';
     $('#label-photo').textContent=kind==='staff'?'Foto del profilo':kind==='album'?'Copertina dell’album':kind==='photo'?'Immagine':kind==='video'?'Copertina del video':'Foto in primo piano';
     $('#in-evidenza').checked=state.featured===item.id;
     $('#carica').value='';
     $('#carica-album').value='';
     renderImage(item);renderAlbum(item);renderLink(item);renderEditorialControls(item);
-    if(['video','production'].includes(kind))showVideoControls(item);
+    if(['video','production','tour'].includes(kind))showVideoControls(item);
   }
   async function open(){
     await run(async()=>{
@@ -389,7 +403,7 @@
   }
   document.querySelectorAll('[data-kind]').forEach(tab=>tab.addEventListener('click',()=>changeArea(tab.dataset.kind)));
   for(const [section,entries] of [
-    ['', ['overview']],['Pubblicazioni',['news','press','video','presskit','production']],['Galleria',['photo','album']],['Il sito',['covers','staff','section','guide']]
+    ['', ['overview']],['Pubblicazioni',['news','press','video','presskit','production']],['Galleria',['photo','album']],['Il sito',['covers','staff','section','guide','tour']]
   ]){
     const group=section?el('optgroup'):$('#desk-area');
     if(section)group.label=section;
@@ -402,7 +416,9 @@
     if(busy||kind==='overview')return;
     if(state.items.length>=180){status('Hai raggiunto il limite di 180 contenuti. Rimuovine uno per continuare.',true);return;}
     $('#cerca-elemento').value='';
-    const item=cms.item({id:crypto.randomUUID(),kind,visible:false,home:kind==='section'});
+    const zone=kind==='tour'?Object.keys(cms.tourNames).find(key=>!state.items.some(entry=>entry.kind==='tour'&&entry.zone===key)):undefined;
+    if(kind==='tour'&&!zone){status('Le tre tappe sono già presenti. Scegline una per modificarla.',true);return;}
+    const item=cms.item({id:crypto.randomUUID(),kind,zone,title:zone?cms.tourNames[zone]:'',visible:false,home:kind==='section'});
     state.items.unshift(item);selection=item.id;mark();render();form.elements.title.focus();
   }
   $('#nuovo').addEventListener('click',newContent);
@@ -414,7 +430,7 @@
     const item=chosen();const key=event.target.name;
     if(!item||!values.includes(key))return;
     item[key]=event.target.type==='checkbox'?event.target.checked:event.target.value;mark();
-    if(key==='title'||key==='visible')renderIndex();
+    if(key==='title'||key==='visible'||key==='zone')renderIndex();
   });
   $('#in-evidenza').addEventListener('change',event=>{
     const item=chosen();
@@ -571,9 +587,6 @@
     try{await navigator.clipboard.writeText(href);status('Indirizzo copiato.');}
     catch{status('Copia l’indirizzo dalla barra del browser dopo aver aperto la pagina.');}
   });
-  for(const [key,label] of Object.entries(cms.guideNames)){
-    const option=el('option',null,label);option.value=key;$('#guida-sezione').append(option);
-  }
   function localDate(iso){
     if(!iso)return '';
     const date=new Date(iso);
@@ -701,7 +714,7 @@
     const file=event.target.files[0];
     const item=chosen();
     event.target.value='';
-    if(!file||!item||!['video','production'].includes(item.kind)||busy)return;
+    if(!file||!item||!['video','production','tour'].includes(item.kind)||busy)return;
     run(async()=>{
       status('Verifica del file video…');
       const [extension,type]=await videoFormat(file);
@@ -760,6 +773,7 @@
   function validate(data){
     for(const item of data.items.filter(item=>item.visible)){
       const message=!item.title?'Inserisci un titolo o un nome.':
+        item.kind==='tour'&&data.items.some(entry=>entry.id!==item.id&&entry.visible&&entry.kind==='tour'&&entry.zone===item.zone)?'Pubblica un solo contenuto per tappa.':
         item.kind==='photo'&&!item.image?'Carica una foto per la galleria.':
         item.kind==='album'&&!item.photos.length?'Carica almeno una foto per l’album.':
         item.kind==='staff'&&!item.role?'Indica il ruolo della persona.':

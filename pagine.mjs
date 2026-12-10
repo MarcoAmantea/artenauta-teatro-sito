@@ -1,4 +1,5 @@
 import {readFileSync} from 'node:fs';
+import {tourTeaser} from './diana.mjs';
 import {servicePages, serviceKeys} from './esperienze.mjs';
 import {coverPages, pageIntro} from './intestazione.mjs';
 import {editorialBootstrap} from './caricamento-editoriale.mjs';
@@ -34,7 +35,7 @@ const nav = [
   ['index','Home'],['rassegna','Rassegna'],['laboratori','Laboratori'],
   ['compagnia','Compagnia',[['storia','Storia'],['staff','Staff'],['compagnia','Progetti'],['archivio','Archivio spettacoli'],['galleria','Galleria']]],
   ['notizie','Dal teatro',[['notizie','Notizie'],['video','Video'],['rassegna-stampa','Rassegna stampa'],['area-stampa','Area stampa']]],
-  ['prima-volta-al-diana','Visita il Diana',[['prima-volta-al-diana','Prima volta al Diana?'],['scuole-famiglie-gruppi','Scuole, famiglie e gruppi']]],
+  ['prima-volta-al-diana','Visita il Diana',[['prima-volta-al-diana','Prima volta al Diana?'],['dietro-il-sipario','Dietro il sipario'],['scuole-famiglie-gruppi','Scuole, famiglie e gruppi']]],
   ['contatti','Contatti'],
 ];
 
@@ -75,6 +76,7 @@ function header(current) {
 const socials = [
   ['instagram','https://www.instagram.com/artenauta_teatro/','Instagram'],
   ['facebook','https://www.facebook.com/artenauta.teatro','Facebook'],
+  ['youtube','https://www.youtube.com/@artenauta_teatro6580','YouTube'],
 ];
 const socialLinks = socials.map(([key,url,label])=>'<a href="'+url+'"><img src="media/'+key+'.svg" alt="" width="20" height="20">'+label+'</a>').join('');
 
@@ -131,6 +133,7 @@ index: {
  '<section class="feature-programme" id="rassegna"><div class="shell programme-editorial"><div class="programme-teaser" data-reveal><p class="eyebrow">XI edizione · Gennaio–Giugno 2027</p><h2>L’essere <i>&amp;</i><br><em>l’umano</em></h2><p>Otto appuntamenti al Diana, dalla prosa al musical. Scopri i titoli, le date e la locandina ufficiale.</p><div class="stage-actions">'+button('rassegna.html','Programma completo','wine')+button(tickets,'Biglietteria','ink')+'</div></div><div class="programme-poster" data-reveal>'+poster()+'</div></div></section>'+
  '<section class="home-paths"><div class="shell"><div class="heading-line" data-reveal><h2>Vivere <em>il teatro</em></h2></div><div class="path-grid"><a class="path-card" href="laboratori.html" data-reveal>'+pathPhoto('galleria-1.webp','(max-width:700px) 88vw, 380px')+'<span><strong>Laboratori</strong><small>Recitazione, movimento e dizione</small>'+icon+'</span></a><a class="path-card" href="storia.html" data-reveal>'+pathPhoto('dietro-le-quinte.webp','(max-width:700px) 43vw, 380px')+'<span><strong>La compagnia</strong><small>La storia e le persone</small>'+icon+'</span></a><a class="path-card" href="galleria.html" data-reveal>'+pathPhoto('galleria-3.webp','(max-width:700px) 43vw, 380px')+'<span><strong>Galleria</strong><small>Fotografie di scena</small>'+icon+'</span></a></div></div></section>'+
  '<section class="news-on-home" id="notizie"><div class="shell"><div class="heading-line" data-reveal><h2>Dal <em>teatro</em></h2>'+button('notizie.html','Tutte le notizie','ink')+'</div>'+newsList('home')+'</div></section><div data-home-sections></div>'+
+ tourTeaser+
  '<section class="visit-strip"><div class="shell visit-grid"><div><h2>Vieni al <em>Diana</em></h2>'+theatreDetails+'</div>'+button('contatti.html','Contatti e indicazioni','ivory')+'</div></section>'
 },
 rassegna: {title:'L’essere e l’umano · Rassegna teatrale | Artenauta Teatro',
@@ -206,6 +209,7 @@ export function renderPage(key,{hosted=false}={}) {
    '<link rel="apple-touch-icon" sizes="180x180" href="media/apple-touch-icon.png">',
    editorialBootstrap,
    ...fonts.map(font=>'<link rel="preload" href="media/'+font+'.woff2" as="font" type="font/woff2" crossorigin>'),
+   ...((key==='index'||key==='dietro-il-sipario')?['<link rel="stylesheet" href="diana.css">']:[]),
    ...(key==='index'?homeStyles:['<link rel="stylesheet" href="stile.css">','<link rel="stylesheet" href="teatro.css">']),
    ...((serviceKeys.includes(key)||key==='pagina')?['<link rel="stylesheet" href="esperienze.css">']:[]),
    ...(key==='index'?['<script>'+entranceScript+'</script>','<script type="application/ld+json">'+schema+'</script>']:[]),
@@ -222,6 +226,6 @@ export function renderPage(key,{hosted=false}={}) {
    ...((serviceKeys.includes(key)||key==='pagina')?['<script src="esperienze.js" defer></script>']:[]),
    ...(key==='contatti'?['<script src="contatti.js" defer></script>']:[]),
  ];
- return '<!doctype html>\n<html lang="it">\n<head>\n  '+meta.join('\n  ')+'\n</head>\n<body class="teatro-site" data-page="'+key+'">\n'+(key==='index'?curtain+'\n':'')+'<a href="#contenuto" class="skip">Vai al contenuto</a>\n'+header(key)+'\n<main id="contenuto">\n'+page.body+'\n</main>\n'+footer()+'\n'+(key==='index'?newsModal+'\n':'')+lightbox+'\n'+((key==='video'||key==='pagina')?videoDialog+'\n':'')+(key==='index'?'<script>window.artenautaAvviaSipario?.()</script>\n':'')+'</body>\n</html>\n';
+ return '<!doctype html>\n<html lang="it">\n<head>\n  '+meta.join('\n  ')+'\n</head>\n<body class="teatro-site" data-page="'+key+'">\n'+(key==='index'?curtain+'\n':'')+'<a href="#contenuto" class="skip">Vai al contenuto</a>\n'+header(key)+'\n<main id="contenuto">\n'+page.body+'\n</main>\n'+footer()+'\n'+(key==='index'?newsModal+'\n':'')+lightbox+'\n'+((key==='video'||key==='pagina'||key==='dietro-il-sipario')?videoDialog+'\n':'')+(key==='index'?'<script>window.artenautaAvviaSipario?.()</script>\n':'')+'</body>\n</html>\n';
 }
 
