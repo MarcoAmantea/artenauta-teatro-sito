@@ -65,6 +65,7 @@
   function mediaCard(item){
     const card=node('article','screening-card');
     card.id=item.id;
+    card.dataset.entryId=item.id;
     const copy=node('div','service-card-copy');
     copy.append(node('h3',null,item.title));
     if(item.date){

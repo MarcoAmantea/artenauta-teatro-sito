@@ -3,7 +3,7 @@ import { homeHeaders, homeStyle, publicPages, renderPage, searchIndex } from './
 
 const root = new URL('./',import.meta.url);
 const dist = new URL('dist/',root);
-const assets = ['programma-di-sala.js','programma-di-sala.css','diana.css','esperienze.css','esperienze.js','teatro.css','pannello.css','navigazione.js','immagini.js','foto.js','contenuti.js','contatti.js','cms-config.js','copertine-pagine.js','cms-shared.js','copertina.js','cms-desk.js','editoriale.js','prossimo-spettacolo.js','pannello.js','robots.txt','_redirects'];
+const assets = ['filtri-editoriali.js','programma-di-sala.js','programma-di-sala.css','diana.css','esperienze.css','esperienze.js','teatro.css','pannello.css','navigazione.js','immagini.js','foto.js','contenuti.js','contatti.js','cms-config.js','copertine-pagine.js','cms-shared.js','copertina.js','cms-desk.js','editoriale.js','prossimo-spettacolo.js','pannello.js','robots.txt','_redirects'];
 const staticPages = ['redazione.html','privacy.html','grazie.html'];
 await mkdir(dist,{recursive:true});
 

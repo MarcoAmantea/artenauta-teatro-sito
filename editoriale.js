@@ -94,6 +94,7 @@
     items.forEach((entry,index)=>{
       const article=make('article','entry-card');
       article.dataset.reveal='notizia';
+      if(!compact)article.dataset.entryId=entry.id;
       article.style.setProperty('--entry-delay',Math.min(index,2)*65+'ms');
       const link=make('a','entry-link');
       link.href=cms.entryUrl(entry);

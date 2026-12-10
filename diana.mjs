@@ -49,8 +49,6 @@ function chapter(stop,index){
       '<a class="button button-ivory" href="rassegna.html">Scopri gli spettacoli '+arrow+'</a>')+
     (index?'<a class="tour-back" href="#mappa-diana">Torna alla piantina</a>':'')+'</div></div></article>';
 }
-export const tourTeaser='<section class="tour-teaser" aria-labelledby="invito-sipario"><div class="shell tour-teaser-inner"><div><p class="eyebrow">Teatro Comunale Diana</p><h2 id="invito-sipario">Dietro il <em>sipario</em></h2><p>Esplora la piantina del Diana. Siediti in platea, passa tra le quinte e accendi le luci del palco.</p><a class="button button-ivory" href="dietro-il-sipario.html">Esplora il teatro '+arrow+'</a></div><img src="media/copione.webp" width="768" height="512" alt="" loading="lazy"></div></section>';
-
 export const tourPage={
   title:'Dietro il sipario del Diana | Artenauta Teatro',
   desc:'Esplora il Teatro Comunale Diana di Nocera Inferiore dalla sua piantina. Tre tappe interattive tra platea, quinte e palcoscenico, con Artenauta Teatro.',

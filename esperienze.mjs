@@ -10,7 +10,15 @@ const email='infoartenautateatro@gmail.com';
 const links=(items)=>'<div class="service-jump">'+items.map(([href,label])=>action(href,label,'ink')).join('')+'</div>';
 const slots=(keys)=>keys.map(([key,title])=>'<section class="service-chapter" id="'+key+'" data-reveal><h2>'+title+'</h2><div data-guida="'+key+'"></div></section>').join('');
 const card=(url, title, lead, kind='wine')=>'<article class="service-quick"><h3>'+title+'</h3><p>'+lead+'</p>'+action(url,'Apri',kind)+'</article>';
-const gallery=(kind)=>'<div class="service-media-grid" data-service-entries="'+kind+'" aria-live="polite"></div>';
+const filterLabels={news:'Cerca notizie',video:'Cerca video',press:'Cerca articoli'};
+export function editorialCollection(kind, content){
+  const label=filterLabels[kind];
+  return '<div data-editorial-collection="'+kind+'"><form class="editorial-filters" role="search" aria-label="'+label+'" data-editorial-filters hidden>'+
+    '<label class="editorial-query"><span class="sr">'+label+'</span><input type="search" name="q" placeholder="'+label+'" maxlength="100" autocomplete="off"></label>'+
+    '<label class="editorial-year" hidden><span class="sr">Anno di pubblicazione</span><select name="anno"><option value="">Tutti gli anni</option></select></label>'+
+    '</form><div class="editorial-filter-status"><p role="status" data-filter-feedback></p><button type="button" data-filter-reset hidden>Azzera filtri</button></div>'+
+    content+'</div>';
+}
 const parkingPlaces=[
   ['Via Canale','Via Giacomo Canale'],
   ['Barbarulo','Via Attilio Barbarulo 90'],
@@ -50,7 +58,7 @@ export const servicePages = {
     title:'Video | Artenauta Teatro',
     desc:'Estratti di spettacoli e momenti dietro le quinte, scelti dalla redazione di Artenauta Teatro.',
     body:pageIntro('Artenauta <em>in video</em>','Estratti di spettacoli, interviste e momenti dietro le quinte.',{actions:action('#archivio-video','Guarda i video')})+
-      '<section class="paper-block" id="archivio-video"><div class="shell"><div class="heading-line" data-reveal><h2>Da <em>guardare</em></h2></div>'+gallery('video')+'</div></section>'
+      '<section class="paper-block" id="archivio-video"><div class="shell"><div class="heading-line" data-reveal><h2>Da <em>guardare</em></h2></div>'+editorialCollection('video','<div class="service-media-grid" data-service-entries="video"></div>')+'</div></section>'
   },
   archivio: {
     title:'Archivio degli spettacoli | Artenauta Teatro',

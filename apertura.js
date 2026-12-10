@@ -33,7 +33,7 @@
     let blocked = [];
     let skip;
     let closed = false;
-    const safety = setTimeout(close, 2400);
+    let safety = setTimeout(close, 3600);
 
     function close(skipped = false) {
       if (closed) return;
@@ -51,7 +51,7 @@
     window.addEventListener('pagehide', () => close(true), options);
     window.addEventListener('hashchange', () => { if (!home()) close(true); }, options);
     reduced.addEventListener('change', event => { if (event.matches) close(); }, options);
-    window.artenautaAvviaSipario = () => {
+    window.artenautaAvviaSipario = async () => {
       if (closed) return;
       const curtain = document.querySelector('.curtain');
       if (!curtain) { close(); return; }
@@ -63,6 +63,16 @@
       curtain.querySelector('.curtain-right').addEventListener('animationend', event => {
         if (event.animationName === 'apri-sipario') close();
       }, options);
+      const mark = curtain.querySelector('.curtain-mark');
+      if (typeof mark?.decode === 'function') {
+        let imageTimeout;
+        const limit = new Promise(resolve => { imageTimeout = setTimeout(resolve, 420); });
+        await Promise.race([mark.decode().catch(() => {}), limit]);
+        clearTimeout(imageTimeout);
+      }
+      if (closed) return;
+      clearTimeout(safety);
+      safety = setTimeout(close, 1950);
       root.dataset.intro = 'apertura';
     };
   });

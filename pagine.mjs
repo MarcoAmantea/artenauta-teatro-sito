@@ -1,8 +1,7 @@
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {tourTeaser} from './diana.mjs';
 import {salaPage,saleList} from './programma-di-sala.mjs';
-import {servicePages, serviceKeys} from './esperienze.mjs';
+import {editorialCollection, servicePages, serviceKeys} from './esperienze.mjs';
 import {coverPages, pageIntro} from './intestazione.mjs';
 import {editorialBootstrap} from './caricamento-editoriale.mjs';
 
@@ -100,7 +99,7 @@ function frame(file,alt,{photo,mode='single',caption,wide=false}={}) {
 }
 
 const lightbox = '<dialog class="lightbox" aria-label="Ingrandimento immagine"><div class="lightbox-bar"><button type="button" data-poster-zoom aria-pressed="false" hidden>Ingrandisci</button><button type="button" data-close aria-label="Chiudi immagine">×</button></div><div class="lightbox-viewport"><figure><img alt=""><figcaption></figcaption></figure></div><div class="lightbox-bar controls"><button type="button" data-prev aria-label="Foto precedente">‹</button><output aria-live="polite"></output><button type="button" data-next aria-label="Foto successiva">›</button></div></dialog>';
-const curtain = '<div class="curtain"><div class="curtain-leaf curtain-left" aria-hidden="true"></div><div class="curtain-leaf curtain-right" aria-hidden="true"></div>'+logo('(max-width:892px) 125px, (max-width:1428px) 14vw, 200px',' class="curtain-mark" alt="" fetchpriority="low" decoding="async"')+'<button class="curtain-skip" type="button" data-skip-intro>Salta l’apertura</button></div>';
+const curtain = '<div class="curtain"><div class="curtain-leaf curtain-left" aria-hidden="true"></div><div class="curtain-leaf curtain-right" aria-hidden="true"></div>'+logo('(max-width:833px) 150px, (max-width:1311px) 18vw, 236px',' class="curtain-mark" alt="" decoding="async"')+'<button class="curtain-skip" type="button" data-skip-intro>Salta l’apertura</button></div>';
 const newsModal = '<dialog class="news-dialog" data-feature aria-labelledby="titolo-notizia"><article><button type="button" class="news-close" data-feature-close aria-label="Chiudi notizia">×</button><div class="feature-layout"><img class="feature-cover" alt="" width="934" height="1320" loading="lazy" decoding="async" hidden><div class="news-content"><p class="eyebrow">In evidenza</p><h2 id="titolo-notizia"></h2><p class="news-text"></p><a class="button button-paper" data-feature-link hidden></a></div></div></article></dialog>';
 
 const button = (href,label,kind='paper') => '<a class="button button-'+kind+'" href="'+href+'">'+label+' '+icon+'</a>';
@@ -112,7 +111,7 @@ function pathPhoto(file,sizes) {
 const poster=()=>frame('platea.webp','la locandina ufficiale della rassegna',{photo:'rassegna',mode:'poster'});
 const companyPhoto=()=>frame('dietro-le-quinte.webp','Simona Tortora e Giuseppe Citarella accanto alla locandina',{photo:'compagnia',caption:'Simona Tortora e Giuseppe Citarella'});
 const workshopPhoto=()=>frame(coverPages.laboratori.image.slice(6),coverPages.laboratori.alt,{photo:'laboratori',caption:coverPages.laboratori.credit});
-const newsList=(kind)=>'<div class="entry-grid" data-cms-list="'+kind+'" aria-live="polite"></div>';
+const newsList=(kind)=>'<div class="entry-grid" data-cms-list="'+kind+'"'+(kind==='home'?' aria-live="polite"':'')+'></div>';
 const theatreDetails='<address><strong>Teatro Comunale Diana</strong><br>Piazza Luigi Guerritore 17<br>84014 Nocera Inferiore (SA)</address>';
 
 
@@ -136,7 +135,6 @@ index: {
  '<section class="feature-programme" id="rassegna"><div class="shell programme-editorial"><div class="programme-teaser" data-reveal><p class="eyebrow">XI edizione · Gennaio–Giugno 2027</p><h2>L’essere <i>&amp;</i><br><em>l’umano</em></h2><p>Otto appuntamenti al Diana, dalla prosa al musical. Scopri i titoli, le date e la locandina ufficiale.</p><div class="stage-actions">'+button('rassegna.html','Programma completo','wine')+button(tickets,'Biglietteria','ink')+'</div></div><div class="programme-poster" data-reveal>'+poster()+'</div></div></section>'+
  '<section class="home-paths"><div class="shell"><div class="heading-line" data-reveal><h2>Vivere <em>il teatro</em></h2></div><div class="path-grid"><a class="path-card" href="laboratori.html" data-reveal>'+pathPhoto('galleria-1.webp','(max-width:700px) 88vw, 380px')+'<span><strong>Laboratori</strong><small>Recitazione, movimento e dizione</small>'+icon+'</span></a><a class="path-card" href="storia.html" data-reveal>'+pathPhoto('dietro-le-quinte.webp','(max-width:700px) 43vw, 380px')+'<span><strong>La compagnia</strong><small>La storia e le persone</small>'+icon+'</span></a><a class="path-card" href="galleria.html" data-reveal>'+pathPhoto('galleria-3.webp','(max-width:700px) 43vw, 380px')+'<span><strong>Galleria</strong><small>Fotografie di scena</small>'+icon+'</span></a></div></div></section>'+
  '<section class="news-on-home" id="notizie"><div class="shell"><div class="heading-line" data-reveal><h2>Notizie <em>di Artenauta</em></h2>'+button('notizie.html','Tutte le notizie','ink')+'</div>'+newsList('home')+'</div></section><div data-home-sections></div>'+
- tourTeaser+
  '<section class="visit-strip"><div class="shell visit-grid"><div><h2>Vieni al <em>Diana</em></h2>'+theatreDetails+'</div>'+button('contatti.html','Contatti e indicazioni','ivory')+'</div></section>'
 },
 rassegna: {title:'L’essere e l’umano · Rassegna teatrale | Artenauta Teatro',
@@ -160,10 +158,10 @@ staff: {title:'Staff e direzione artistica | Artenauta Teatro',desc:'Simona Tort
  '<section class="paper-block staff-section"><div class="shell"><div class="people-grid" data-cms-staff aria-live="polite"></div></div></section>'+profileDialog},
 notizie: {title:'Notizie e aggiornamenti | Artenauta Teatro',desc:'Le notizie di Artenauta Teatro su spettacoli, rassegna, laboratori e iniziative al Teatro Comunale Diana.',
  body:pageIntro('Notizie <em>di Artenauta</em>','Notizie sugli spettacoli, i laboratori e le iniziative di Artenauta Teatro.')+
- '<section class="paper-block"><div class="shell">'+newsList('news')+'</div></section>'},
+ '<section class="paper-block"><div class="shell">'+editorialCollection('news',newsList('news'))+'</div></section>'},
 'rassegna-stampa': {title:'Rassegna stampa | Artenauta Teatro',desc:'Articoli, interviste e recensioni dedicati ad Artenauta Teatro e alle attività del Teatro Diana.',
  body:pageIntro('Rassegna <em>stampa</em>','Articoli, interviste e recensioni dedicati alla compagnia e ai suoi progetti.')+
- '<section class="paper-block"><div class="shell">'+newsList('press')+'</div></section>'},
+ '<section class="paper-block"><div class="shell">'+editorialCollection('press',newsList('press'))+'</div></section>'},
 galleria: {title:'Galleria fotografica | Artenauta Teatro',desc:'Foto di scena di Artenauta Teatro. Spettacoli e immagini d’archivio della compagnia a Nocera Inferiore.',
  body:pageIntro('Galleria <em>fotografica</em>','Spettacoli, prove e immagini d’archivio di Artenauta Teatro.')+
  '<section class="paper-block"><div class="shell"><div class="album-list" data-cms-albums hidden><h2>Album fotografici</h2><div class="album-grid" data-album-list></div></div><div class="standalone-photos"><h2>Foto di scena</h2><div class="archive-grid" data-cms-gallery>'+frame('galleria-1.webp','Scena tratta da La Piccola Antigone',{photo:'galleria1',mode:'gallery'})+frame('galleria-2.webp','Anna Sole Tortora interpreta La Piccola Antigone',{photo:'galleria2',mode:'gallery'})+frame('galleria-3.webp','Movimento teatrale di Artenauta',{photo:'galleria3',mode:'gallery'})+'</div></div></div></section>'},
@@ -262,6 +260,7 @@ export function renderPage(key,{hosted=false}={}) {
    ...(key==='index'?['<script src="prossimo-spettacolo.js" defer></script>']:[]),
    ...((serviceKeys.includes(key)||key==='pagina')?['<script src="esperienze.js" defer></script>']:[]),
    ...(['rassegna','programma-di-sala'].includes(key)?['<script src="programma-di-sala.js" defer></script>']:[]),
+   ...(['notizie','video','rassegna-stampa'].includes(key)?['<script src="filtri-editoriali.js" defer></script>']:[]),
    ...(key==='contatti'?['<script src="contatti.js" defer></script>']:[]),
  ];
  const html = '<!doctype html>\n<html lang="it">\n<head>\n  '+meta.join('\n  ')+'\n</head>\n<body class="teatro-site" data-page="'+key+'">\n'+(key==='index'?curtain+'\n':'')+'<a href="#contenuto" class="skip">Vai al contenuto</a>\n'+header(key)+'\n<main id="contenuto">\n'+page.body+'\n</main>\n'+footer()+'\n'+(key==='index'?newsModal+'\n':'')+lightbox+'\n'+((key==='video'||key==='pagina'||key==='dietro-il-sipario')?videoDialog+'\n':'')+(key==='index'?'<script>window.artenautaAvviaSipario?.()</script>\n':'')+'</body>\n</html>\n';
