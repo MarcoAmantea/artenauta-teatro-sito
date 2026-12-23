@@ -99,7 +99,10 @@ function frame(file,alt,{photo,mode='single',caption,wide=false}={}) {
 }
 
 const lightbox = '<dialog class="lightbox" aria-label="Ingrandimento immagine"><div class="lightbox-bar"><button type="button" data-poster-zoom aria-pressed="false" hidden>Ingrandisci</button><button type="button" data-close aria-label="Chiudi immagine">×</button></div><div class="lightbox-viewport"><figure><img alt=""><figcaption></figcaption></figure></div><div class="lightbox-bar controls"><button type="button" data-prev aria-label="Foto precedente">‹</button><output aria-live="polite"></output><button type="button" data-next aria-label="Foto successiva">›</button></div></dialog>';
-const curtain = '<div class="curtain"><div class="curtain-leaf curtain-left" aria-hidden="true"></div><div class="curtain-leaf curtain-right" aria-hidden="true"></div>'+logo('(max-width:833px) 150px, (max-width:1311px) 18vw, 236px',' class="curtain-mark" alt="" decoding="async"')+'<button class="curtain-skip" type="button" data-skip-intro>Salta l’apertura</button></div>';
+const curtain = '<div class="curtain"><div class="curtain-leaf curtain-left" aria-hidden="true"></div>'+
+  '<div class="curtain-leaf curtain-right" aria-hidden="true"></div><canvas class="curtain-cloth" aria-hidden="true"></canvas>'+
+  '<div class="curtain-emblem"><img src="media/marchio-320w.webp" srcset="media/marchio-320w.webp 320w, media/logo-360w.webp 360w" sizes="clamp(225px,28vw,390px)" width="320" height="200" class="curtain-mark" alt="Artenauta Teatro" decoding="async" fetchpriority="high"></div>'+
+  '<button class="curtain-skip" type="button" data-skip-intro>Salta l’apertura</button></div>';
 const newsModal = '<dialog class="news-dialog" data-feature aria-labelledby="titolo-notizia"><article><button type="button" class="news-close" data-feature-close aria-label="Chiudi notizia">×</button><div class="feature-layout"><img class="feature-cover" alt="" width="934" height="1320" loading="lazy" decoding="async" hidden><div class="news-content"><p class="eyebrow">In evidenza</p><h2 id="titolo-notizia"></h2><p class="news-text"></p><a class="button button-paper" data-feature-link hidden></a></div></div></article></dialog>';
 
 const button = (href,label,kind='paper') => '<a class="button button-'+kind+'" href="'+href+'">'+label+' '+icon+'</a>';
