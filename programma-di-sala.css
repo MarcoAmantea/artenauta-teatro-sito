@@ -165,6 +165,10 @@
 .sala-performance time::first-letter { text-transform:uppercase; }
 .sala-performance .button { margin-top:.68rem; }
 .sala-rates,.sala-availability { margin:.35rem 0 0; color:#672b3c; font-size:.91rem; }
+.sala-rates > div { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.75rem; align-items:baseline; padding:.45rem 0; border-bottom:1px solid #672b3c24; }
+.sala-rates dd { margin:0; font-weight:750; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.sala-rates small,.sala-note { display:block; font-size:.84rem; line-height:1.45; color:#614854; margin:.2rem 0; }
+.sala-note { margin-top:.6rem; }
 .sala-availability { font-weight:690; }
 .sala-performance[data-finished="true"] .sala-availability { color:#614854; }
 .sala-past { padding-top:.7rem; }

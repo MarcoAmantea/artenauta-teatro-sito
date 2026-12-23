@@ -9,9 +9,19 @@
   const date=new Intl.DateTimeFormat('it-IT',{timeZone:'Europe/Rome',weekday:'long',day:'numeric',month:'long',year:'numeric'});
   const hour=new Intl.DateTimeFormat('it-IT',{timeZone:'Europe/Rome',hour:'2-digit',minute:'2-digit'});
   const part=(value,options)=>new Intl.DateTimeFormat('it-IT',{timeZone:'Europe/Rome',...options}).format(value);
-  let checked=0,pending=false,expiration;
+  let checked=0,pending=false,queued=false,expiration;
 
-  async function nextShow() {
+  async function nextShow(){
+    const calendar=await window.leggiCartellone(AbortSignal.timeout(5000));
+    if(calendar){
+      const next=calendar.find(show=>show.date>Date.now());
+      return next?{...next,time:new Date(next.date)}:null;
+    }
+    const show=await loadDirectly();
+    return show?.time>Date.now()?show:null;
+  }
+
+  async function loadDirectly() {
     const now=new Date();
     const pageSize=10;
     const structuredQuery={
@@ -38,7 +48,7 @@
         if(!closed&&fields.modalitaCassa?.stringValue==='solo-online'){
           const availability=await fetch(start+'/showAvailability/'+encodeURIComponent(id)+queryKey,{signal,cache:'no-store',priority:'low'}).catch(()=>null);
           const data=availability?.ok?await availability.json().catch(()=>null):null;
-          closed=data?.fields?.onlineBookingClosed?.booleanValue===true;
+          closed=data?.fields?.onlineBookingClosed?.booleanValue===true||data?.fields?.onlineBookingRemaining?.integerValue==='0';
         }
         return {id,title,time,closed};
       }
@@ -50,7 +60,7 @@
   }
 
   async function refresh() {
-    if(pending)return;
+    if(pending){queued=true;return;}
     pending=true;
     try{
       const show=await nextShow();
@@ -71,11 +81,12 @@
       window.artenautaRivela?.(panel);
       expiration=setTimeout(refresh,Math.min(2147483647,Math.max(1000,show.time-Date.now()+100)));
     }catch{panel.hidden=true;}
-    finally{pending=false;checked=Date.now();}
+    finally{pending=false;checked=Date.now();if(queued){queued=false;refresh();}}
   }
   refresh();
+  window.addEventListener('artenauta:cartellone',refresh);
   document.addEventListener('visibilitychange',()=>{
-    if(!document.hidden&&Date.now()-checked>90000)refresh();
+    if(!document.hidden&&Date.now()-checked>3000)refresh();
   });
   window.addEventListener('pageshow',event=>{if(event.persisted)refresh();});
 })();

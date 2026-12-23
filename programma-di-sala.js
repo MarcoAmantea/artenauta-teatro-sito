@@ -9,8 +9,8 @@
   const baseArgs=configurazione.apiKey?{key:configurazione.apiKey}:{};
   const bookingOrigin='https://botteghino.artenautateatro.it';
   const venueDefault='Teatro Comunale Diana';
-  const listingFields=['titolo','data','attivo','prenotazioniChiuse','seatMapKey','regista','eventoSpeciale','luogo'];
-  const replicaFields=listingFields.concat('prezzoBase','prezzoRidotto','riduzioniAttive');
+  const listingFields=['titolo','data','attivo','prenotazioniChiuse','seatMapKey','regista','eventoSpeciale','luogo','modalitaCassa'];
+  const replicaFields=listingFields.concat('prezzoBase','prezzoRidotto','riduzioniAttive','tariffeRidotte','integrazioneRidotti');
   const detailFields=replicaFields.concat('descrizione','attori','locandinaUrl','locandina','imageUrl','genere','durata');
   const locale={timeZone:'Europe/Rome'};
   const month=new Intl.DateTimeFormat('it-IT',{...locale,month:'short'});
@@ -29,6 +29,18 @@
     const amount=Number(value?.integerValue??value?.doubleValue);
     return Number.isSafeInteger(amount)&&amount>0?amount:null;
   }
+  function discounts(fields){
+    if(fields.riduzioniAttive?.booleanValue!==true)return [];
+    const rates=fields.tariffeRidotte?.arrayValue;
+    if(!rates){
+      const amount=cents(fields.prezzoRidotto);
+      return amount?[{name:'Under 25 / over 65',amount,requirement:''}]:[];
+    }
+    return (rates.values||[]).map(entry=>{
+      const rate=entry.mapValue?.fields||{};
+      return {name:label(rate.label),amount:cents(rate.priceCents),requirement:label(rate.requirement)};
+    }).filter(rate=>rate.name&&rate.amount);
+  }
   function showFromDoc(doc){
     const f=doc?.fields;
     const id=doc?.name?.split('/').at(-1);
@@ -37,12 +49,13 @@
     const date=Date.parse(f.data?.timestampValue);
     if(!title||!Number.isFinite(date))return null;
     return {
-      id,title,date,
+      id,title,date,version:doc.updateTime,
       closed:f.prenotazioniChiuse?.booleanValue===true||label(f.seatMapKey)!=='diana-official',
       director:label(f.regista),plot:label(f.descrizione),cast:label(f.attori),
       poster:[f.locandinaUrl,f.locandina,f.imageUrl].map(label).find(allowedImage)||'',
       venue:label(f.luogo)||venueDefault,genre:label(f.genere),duration:label(f.durata),
-      full:cents(f.prezzoBase),reduced:f.riduzioniAttive?.booleanValue===true?cents(f.prezzoRidotto):null,
+      full:cents(f.prezzoBase),discounts:discounts(f),
+      topUp:f.integrazioneRidotti?.booleanValue===true,onlineOnly:label(f.modalitaCassa)==='solo-online',
       special:f.eventoSpeciale?.booleanValue===true,
     };
   }
@@ -105,7 +118,22 @@
     const response=await fetch(origin+'/spettacoli/'+encodeURIComponent(id)+'?'+query,{cache:'no-store',signal});
     if(response.status===404)return null;
     if(!response.ok)throw Error('Spettacolo non disponibile');
-    return showFromDoc(await response.json());
+    const doc=await response.json();
+    return showFromDoc(doc);
+  }
+  async function checkAvailability(shows,signal){
+    await Promise.all(shows.filter(show=>!show.closed&&show.date>Date.now()).map(async show=>{
+      const query=new URLSearchParams(baseArgs);
+      query.append('mask.fieldPaths','onlineBookingClosed');
+      query.append('mask.fieldPaths','onlineBookingRemaining');
+      const response=await fetch(origin+'/showAvailability/'+encodeURIComponent(show.id)+'?'+query,{cache:'no-store',signal});
+      if(response.status===404)return;
+      if(!response.ok)throw Error('Disponibilità non aggiornata');
+      const {fields}=await response.json();
+      const limit=fields?.onlineBookingClosed?.booleanValue===true||fields?.onlineBookingRemaining?.integerValue==='0';
+      show.closed=limit&&show.onlineOnly;
+      show.cashOnly=limit&&!show.onlineOnly;
+    }));
   }
   function schedule(shows,render){
     const next=shows.find(show=>show.date>Date.now());
@@ -113,21 +141,21 @@
     return setTimeout(render,Math.min(2147483647,Math.max(100,next.date-Date.now()+40)));
   }
   function liveChecks(refresh,render){
-    let checkAt=Date.now();
-    const update=()=>{
+    const resume=()=>{
       if(document.hidden)return;
       render();
-      if(Date.now()-checkAt>120000){checkAt=Date.now();refresh();}
+      refresh();
     };
-    document.addEventListener('visibilitychange',update);
-    window.addEventListener('pageshow',event=>{if(event.persisted){checkAt=Date.now();refresh();}});
+    window.addEventListener('artenauta:cartellone',refresh);
+    document.addEventListener('visibilitychange',resume);
+    window.addEventListener('pageshow',event=>{if(event.persisted)resume();});
   }
 
   if(overview){
     const list=overview.querySelector('[data-sala-list-items]');
     const message=overview.querySelector('[data-sala-list-status]');
     const retry=overview.querySelector('[data-sala-list-retry]');
-    let shows=[],timer,ready=false,pending=false;
+    let shows=[],timer,ready=false,pending=false,queued=false;
     function render(){
       if(!ready)return;
       clearTimeout(timer);
@@ -166,17 +194,23 @@
       timer=schedule(active,render);
     }
     async function refresh(){
-      if(pending)return;
+      if(pending){queued=true;return;}
       pending=true;
       retry.hidden=true;
       if(!ready){message.hidden=false;message.textContent='Caricamento del cartellone…';}
       try{
-        shows=await runQuery({fields:listingFields,sort:true,where:where('data','GREATER_THAN',{timestampValue:iso(Date.now())})},AbortSignal.timeout(8500));
+        let updated=await window.leggiCartellone(AbortSignal.timeout(5000));
+        if(!updated){
+          updated=await runQuery({fields:listingFields,sort:true,where:where('data','GREATER_THAN',{timestampValue:iso(Date.now())})},AbortSignal.timeout(8500));
+          await checkAvailability(updated.filter(show=>show.onlineOnly),AbortSignal.timeout(6500));
+        }
+        if(ready&&JSON.stringify(updated)===JSON.stringify(shows))return;
+        shows=updated;
         ready=true;
         render();
       }catch{
         if(!ready){message.hidden=false;message.textContent='Il cartellone è temporaneamente indisponibile.';retry.hidden=false;}
-      }finally{pending=false;}
+      }finally{pending=false;if(queued){queued=false;refresh();}}
     }
     retry.addEventListener('click',refresh);
     liveChecks(refresh,render);
@@ -188,7 +222,7 @@
     const parts=[...programme.querySelectorAll('[data-sala-content]')];
     const loading=get('loading');
     const showId=new URLSearchParams(location.search).get('show');
-    let current=null,replicas=[],timer,pending=false;
+    let current=null,replicas=[],timer,pending=false,queued=false,calendarVersion;
     const put=(name,text)=>{const node=get(name);node.textContent=text;node.hidden=!text;};
     function notice(message,canRetry=false){
       const area=loading.querySelector('.shell');
@@ -233,8 +267,19 @@
       date.dateTime=iso(show.date);
       card.append(date);
       if(!finished){
-        const rates=[show.full?'Intero '+euro.format(show.full/100):'',show.reduced?'Under 25 / over 65 '+euro.format(show.reduced/100):''].filter(Boolean);
-        if(rates.length)card.append(el('p','sala-rates','Tariffe base · '+rates.join(' · ')));
+        const rates=el('dl','sala-rates');
+        const addRate=(name,amount,requirement)=>{
+          const row=el('div');
+          const term=el('dt',null,name);
+          if(requirement&&normalized(requirement)!==normalized(name))term.append(el('small',null,requirement));
+          row.append(term,el('dd',null,euro.format(amount/100)));
+          rates.append(row);
+        };
+        if(show.full)addRate(show.discounts.length?'Intero':'Prezzo base',show.full);
+        for(const rate of show.discounts)addRate(rate.name,rate.amount,rate.requirement);
+        if(rates.childElementCount)card.append(rates);
+        if(show.topUp&&show.discounts.length)card.append(el('p','sala-note','Se manca il requisito per la riduzione, il botteghino può chiedere la differenza.'));
+        if(!show.closed)card.append(el('p','sala-note',show.cashOnly?'Pagamento in cassa':show.onlineOnly?'Solo online · +0,50 € a biglietto':'In cassa oppure online (+0,50 € a biglietto)'));
       }
       if(finished||show.closed)card.append(el('p','sala-availability',finished?'Replica conclusa':'Prenotazioni chiuse'));
       else card.append(link('Scegli i posti ↗',bookingHref(show.id),'button button-wine'));
@@ -269,7 +314,7 @@
       dates(upcoming,past);
       timer=schedule(upcoming,renderDates);
     }
-    function show(){
+    function show(firstRender){
       const title=current.title;
       document.title=title+' | Programma di sala · Artenauta Teatro';
       put('title',title);
@@ -290,28 +335,48 @@
       renderDates();
       loading.hidden=true;
       for(const part of parts)part.hidden=false;
-      if(location.hash){
+      if(firstRender&&location.hash){
         const target=document.getElementById(location.hash.slice(1));
         if(target&&programme.contains(target)&&!target.hidden)target.scrollIntoView();
       }
     }
     async function refresh(){
-      if(pending)return;
+      if(pending){queued=true;return;}
       if(!byId(showId)){notice('Scegli uno spettacolo dal cartellone.');return;}
       pending=true;
       try{
         const signal=AbortSignal.timeout(8500);
-        const anchor=await readShow(showId,signal);
-        if(!anchor){clearTimeout(timer);current=null;notice('Questo spettacolo non è presente nel cartellone.');return;}
-        const sameTitle=await runQuery({fields:replicaFields,
-          where:where('titolo','EQUAL',{stringValue:anchor.title})},signal);
-        replicas=[...new Map([...sameTitle.filter(other=>key(other)===key(anchor)),anchor].map(item=>[item.id,item])).values()]
-          .sort((a,b)=>a.date-b.date);
+        const calendar=await window.leggiCartellone(AbortSignal.timeout(4500));
+        const item=calendar?.find(show=>show.id===showId);
+        // Only fetch the large poster and editorial details on first view or a new show revision.
+        const unchanged=item&&current&&calendarVersion===item.version;
+        const anchor=unchanged?current:calendar&&!item?null:await readShow(showId,signal);
+        if(!anchor){
+          clearTimeout(timer);
+          if(current||!calendarVersion)notice('Questo spettacolo non è presente nel cartellone.');
+          calendarVersion='absent';
+          current=null;
+          return;
+        }
+        let updated;
+        if(calendar){
+          updated=calendar.filter(other=>key(other)===key(item));
+          if(unchanged&&JSON.stringify(updated)===JSON.stringify(replicas))return;
+        }else{
+          const sameTitle=await runQuery({fields:replicaFields,
+            where:where('titolo','EQUAL',{stringValue:anchor.title})},signal);
+          updated=[...new Map([...sameTitle.filter(other=>key(other)===key(anchor)),{...anchor}].map(item=>[item.id,item])).values()]
+            .sort((a,b)=>a.date-b.date);
+          await checkAvailability(updated,signal);
+        }
+        calendarVersion=item?.version;
+        const firstRender=!current;
+        replicas=updated;
         current=anchor;
-        show();
+        show(firstRender);
       }catch{
         if(!current)notice('Il programma non è disponibile in questo momento.',true);
-      }finally{pending=false;}
+      }finally{pending=false;if(queued){queued=false;refresh();}}
     }
     get('share').addEventListener('click',async()=>{
       if(!current)return;

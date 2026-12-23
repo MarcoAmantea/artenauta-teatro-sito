@@ -257,6 +257,7 @@ export function renderPage(key,{hosted=false}={}) {
    '<script src="navigazione.js" defer></script>',
    '<script src="immagini.js" defer></script>',
    '<script src="editoriale.js" defer></script>',
+   ...(['index','rassegna','programma-di-sala'].includes(key)?['<script src="cartellone.js" defer></script>']:[]),
    ...(key==='index'?['<script src="prossimo-spettacolo.js" defer></script>']:[]),
    ...((serviceKeys.includes(key)||key==='pagina')?['<script src="esperienze.js" defer></script>']:[]),
    ...(['rassegna','programma-di-sala'].includes(key)?['<script src="programma-di-sala.js" defer></script>']:[]),
