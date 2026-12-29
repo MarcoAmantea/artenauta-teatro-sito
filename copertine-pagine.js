@@ -1,8 +1,8 @@
 globalThis.artenautaPagine = {
   index:{label:'Home', image:'media/galleria-2.webp', mobileImage:'media/galleria-2-1000w.webp', credit:'© Massimiliano Marolda'},
   rassegna:{label:'Rassegna'},
-  laboratori:{label:'Laboratori', image:'media/laboratorio.webp', mobileImage:'media/laboratorio-720w.webp', alt:'Locandina dei laboratori di Artenauta Teatro', credit:'Laboratori Artenauta'},
-  compagnia:{label:'Compagnia e progetti'},
+  laboratori:{label:'Laboratori', image:'media/galleria-1.webp', mobileImage:'media/galleria-1-960w.webp', alt:'La piccola Antigone in scena', credit:'© Massimiliano Marolda'},
+  compagnia:{label:'Compagnia e progetti', image:'media/galleria-3.webp', mobileImage:'media/galleria-3-768w.webp', alt:'La compagnia in scena', credit:'© Massimiliano Marolda'},
   storia:{label:'Storia'},
   staff:{label:'Staff'},
   galleria:{label:'Galleria'},

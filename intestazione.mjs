@@ -13,8 +13,8 @@ function pageCover(cover) {
     '<figcaption hidden></figcaption>'+fallback+'</figure>';
 }
 
-export function pageIntro(title, lead, {eyebrow = '', actions = '', cover} = {}) {
+export function pageIntro(title, lead, {eyebrow = '', actions = '', aside = '', cover} = {}) {
   const kicker = eyebrow ? '<p class="eyebrow">'+eyebrow+'</p>' : '';
   return '<section class="page-intro'+(cover?.image?' page-intro-scena':'')+'">'+pageCover(cover)+'<div class="shell"><div class="page-intro-copy">'+kicker+
-    '<h1>'+title+'</h1><p class="intro-lead">'+lead+'</p>'+actions+'</div></div></section>';
+    '<h1>'+title+'</h1><p class="intro-lead">'+lead+'</p>'+actions+'</div>'+aside+'</div></section>';
 }

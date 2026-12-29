@@ -39,3 +39,18 @@
   }
 })();
 
+(() => {
+  const chapters=[...document.querySelectorAll('.story-index a')];
+  if(!chapters.length)return;
+  const sections=chapters.map(link=>document.querySelector(link.hash));
+  function markChapter(){
+    const current=sections.findLast(section=>section.getBoundingClientRect().top<=innerHeight*.38);
+    chapters.forEach((link,index)=>{
+      if(sections[index]===current)link.setAttribute('aria-current','location');
+      else link.removeAttribute('aria-current');
+    });
+  }
+  document.addEventListener('scroll',markChapter,{passive:true});
+  window.addEventListener('resize',markChapter);
+  markChapter();
+})();

@@ -156,8 +156,37 @@
     const message=overview.querySelector('[data-sala-list-status]');
     const retry=overview.querySelector('[data-sala-list-retry]');
     let shows=[],timer,ready=false,pending=false,queued=false;
+    const posters=new Map();
+    const previews=new WeakMap();
+    async function showPoster(box){
+      const first=previews.get(box);
+      const revision=first.id+'|'+first.version;
+      if(!posters.has(revision)){
+        posters.set(revision,readShow(first.id,AbortSignal.timeout(8000))
+          .then(show=>show&&key(show)===key(first)?show.poster:'')
+          .catch(()=>{posters.delete(revision);return '';}));
+      }
+      const source=await posters.get(revision);
+      if(!source||!box.isConnected)return;
+      const image=new Image();
+      image.alt='';
+      image.src=source;
+      try{await image.decode();}catch{return;}
+      if(!box.isConnected)return;
+      const glow=image.cloneNode();
+      glow.className='sala-glow';
+      box.replaceChildren(glow,image);
+    }
+    const observer='IntersectionObserver' in window?new IntersectionObserver(entries=>{
+      for(const entry of entries){
+        if(!entry.isIntersecting)continue;
+        observer.unobserve(entry.target);
+        showPoster(entry.target);
+      }
+    },{rootMargin:'220px'}):null;
     function render(){
       if(!ready)return;
+      observer?.disconnect();
       clearTimeout(timer);
       const active=shows.filter(show=>show.date>Date.now());
       const groups=new Map();
@@ -179,16 +208,32 @@
         info.append(el('h3',null,first.title),meta);
         const entry=el('li','sala-list-item');
         const anchor=link('',href(first.id),'sala-list-card');
-        const action=el('span','sala-list-read');
-        const arrow=el('b',null,'↗');
-        arrow.setAttribute('aria-hidden','true');
-        action.append(el('span',null,'Programma di sala'),arrow);
-        anchor.append(tile,info,action);
-        entry.append(anchor);
+        const preview=el('div','sala-preview');
+        const emblem=new Image();
+        emblem.src='media/logo-360w.webp';
+        emblem.className='sala-emblem';
+        emblem.alt='';
+        preview.append(emblem);
+        previews.set(preview,first);
+        const row=el('div','sala-summary');
+        row.append(tile,info);
+        anchor.append(preview,row);
+        const actions=el('div','sala-card-actions');
+        const detail=link('Programma di sala ↗',href(first.id),'sala-list-read');
+        detail.setAttribute('aria-label','Programma di sala · '+first.title);
+        actions.append(detail);
+        if(replicas.some(show=>!show.closed)){
+          const multiple=replicas.length>1;
+          const book=link(multiple?'Date':'Prenota',multiple?href(first.id)+'#date-sala':bookingHref(first.id),'button button-wine');
+          book.setAttribute('aria-label',(multiple?'Scegli una data per ':'Prenota ')+first.title);
+          actions.append(book);
+        }
+        entry.append(anchor,actions);
         entry.style.setProperty('--sala-delay',Math.min(index,5)*48+'ms');
         return entry;
       });
       list.replaceChildren(...cards);
+      list.querySelectorAll('.sala-preview').forEach(box=>observer?observer.observe(box):showPoster(box));
       message.textContent=cards.length?'':'Al momento non ci sono spettacoli in programma.';
       message.hidden=cards.length>0;
       timer=schedule(active,render);
