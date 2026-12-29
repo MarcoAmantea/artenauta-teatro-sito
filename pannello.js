@@ -119,6 +119,7 @@
     }
   }
   const normalizedTitle=value=>value.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
+  let indexLimit=30,lastFilter='';
   function renderIndex(){
     $('#desk-index-title').textContent=categories[kind];
     $('#tour-desk-guide').hidden=kind!=='tour';
@@ -130,7 +131,8 @@
     const filtered=group.filter(item=>!query||normalizedTitle(item.title).includes(query));
     $('#staff-order-guide').hidden=kind!=='staff'||group.length<2;
     if(!filtered.length){list.append(el('p','desk-empty',query?'Nessun risultato. Prova con un altro titolo.':'Usa Aggiungi per creare il primo contenuto.'));return;}
-    for(const item of filtered){
+    if(lastFilter!==kind+'|'+query){indexLimit=30;lastFilter=kind+'|'+query;}
+    for(const item of filtered.slice(0,indexLimit)){
       const button=el('button','desk-record');
       button.type='button';
       button.setAttribute('aria-pressed',String(item.id===selection));
@@ -146,6 +148,14 @@
         if(matchMedia('(max-width:760px)').matches)form.elements.title.focus();
       });
       list.append(kind==='staff'?staffRow(item,group.indexOf(item),group.length,button):button);
+    }
+    if(filtered.length>indexLimit){
+      const more=iconButton('Mostra altri · '+indexLimit+' di '+filtered.length,()=>{
+        const offset=indexLimit;
+        indexLimit+=30;renderIndex();
+        list.querySelectorAll('.desk-record')[offset]?.focus();
+      });
+      list.append(more);
     }
   }
 
@@ -397,7 +407,7 @@
       if(version!==accessVersion)return;
       invalidVideos.clear();
       space.init(adapter,snapshot,live,()=>state,async ref=>{
-        if(state.items.length>=180)throw Error('Limite di 180 contenuti raggiunto.');
+        if(state.items.length>=cms.archiveLimit)throw Error('Limite di 5.000 contenuti raggiunto.');
         if(!await adapter.image(ref))throw Error('Foto non disponibile.');
         kind='photo';newContent();
         chosen().image=ref;mark('Foto recuperata come bozza. Aggiungi titolo e descrizione.');render();
@@ -436,7 +446,7 @@
   $('#cerca-elemento').addEventListener('input',renderIndex);
   function newContent(){
     if(busy||kind==='overview')return;
-    if(state.items.length>=180){status('Hai raggiunto il limite di 180 contenuti. Rimuovine uno per continuare.',true);return;}
+    if(state.items.length>=cms.archiveLimit){status('Hai raggiunto il limite di 5.000 contenuti. Rimuovine uno per continuare.',true);return;}
     $('#cerca-elemento').value='';
     const zone=kind==='tour'?Object.keys(cms.tourNames).find(key=>!state.items.some(entry=>entry.kind==='tour'&&entry.zone===key)):undefined;
     if(kind==='tour'&&!zone){status('Le tre tappe sono già presenti. Scegline una per modificarla.',true);return;}

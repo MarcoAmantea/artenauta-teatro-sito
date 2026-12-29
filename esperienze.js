@@ -104,7 +104,7 @@
     for(const value of [...new Set(entries.map(item=>item.date.slice(0,4)).filter(Boolean))]){
       const option=node('option',null,value);option.value=value;year.append(option);
     }
-    const cards=entries.map(item=>{
+    const createCard=item=>{
       const card=node('article','production-card');card.dataset.reveal='';
       const anchor=link(item.title,cms.entryUrl(item),'');
       anchor.textContent='';
@@ -134,7 +134,14 @@
       anchor.append(copy);card.append(anchor);grid.append(card);
       window.artenautaRivela?.(card);
       return {card,item,words:normalized([item.title,item.author,item.cast,item.summary].join(' '))};
-    });
+    };
+    const cards=entries.map(createCard);
+    const pending=()=>data.pending?.filter(p=>p.kind==='production')||[];
+    const more=button('Mostra altri spettacoli','button-wine archive-next');
+    grid.after(more);
+    for(const value of [...new Set(pending().flatMap(p=>p.years))].sort().reverse()){
+      if(![...year.options].some(o=>o.value===value))year.append(new Option(value,value));
+    }
     controls.hidden=false;
     const filter=()=>{
       const terms=normalized(query.value).trim().split(/\s+/).filter(Boolean);
@@ -143,10 +150,20 @@
         card.hidden=!(terms.every(term=>words.includes(term))&&(!year.value||item.date.startsWith(year.value)));
         if(!card.hidden)count++;
       }
-      status.textContent=count===0?'Nessuno spettacolo corrisponde alla ricerca.':
+      more.hidden=!pending().some(p=>!year.value||p.years.includes(year.value));
+      status.textContent=count===0?(more.hidden?'Nessuno spettacolo corrisponde alla ricerca.':'Nessun risultato nelle pagine caricate.'):
         count===1?'1 spettacolo':count+' spettacoli';
     };
     query.addEventListener('input',filter);
+    more.onclick=async()=>{
+      more.disabled=true;
+      try{
+        const before=data.items.length;
+        await data.more('production',year.value);
+        cards.push(...data.items.slice(before).map(createCard));filter();
+      }catch{status.textContent='Pagina non disponibile. Riprova.';}
+      finally{more.disabled=false;}
+    };
     year.addEventListener('change',filter);
     filter();
   }
@@ -157,6 +174,8 @@
     const entries=data.items.filter(item=>item.kind===kind);
     if(kind==='video')entries.sort((a,b)=>b.date.localeCompare(a.date));
     grid.replaceChildren(...entries.map(mediaCard));
+    const section=grid.closest('[data-editorial-collection]');
+    if(section)section.renderMore=rows=>grid.append(...rows.map(mediaCard));
     if(!entries.length&&kind==='video'){
       const copy=node('p','service-empty','I video della compagnia saranno pubblicati qui.');
       grid.append(copy);
@@ -215,9 +234,19 @@
     const suggestions=document.querySelector('[data-search-suggestions]');
     const args=new URLSearchParams(location.search);
     input.value=(args.get('q')||'').slice(0,120);select.value=args.get('tipo')||'';
-    const dynamic=data.items.filter(item=>Object.hasOwn(types,item.kind)).map(item=>({href:itemHref(item),title:item.title,description:snippet(item.summary||item.role||item.body).slice(0,178),body:item.body,type:types[item.kind][0],label:types[item.kind][1]})).filter(item=>item.href);
+    const dynamic=()=>data.items.filter(item=>Object.hasOwn(types,item.kind)).map(item=>({href:itemHref(item),title:item.title,description:snippet(item.summary||item.role||item.body).slice(0,178),body:item.body,type:types[item.kind][0],label:types[item.kind][1]})).filter(item=>item.href);
     const pages=await fetch('indice-ricerca.json').then(res=>res.ok?res.json():[]).catch(()=>[]);
-    const rows=[...pages.map(item=>({...item,type:'pagine',label:'Pagina'})),...dynamic];
+    const older=button('Cerca anche nell’archivio','button-ink archive-next');
+    more.after(older);
+    const nextPart=()=>data.pending?.find(p=>!select.value||types[p.kind]?.[0]===select.value);
+    older.onclick=async()=>{
+      older.disabled=true;
+      try{
+        for(let i=0;i<5&&nextPart();i++)await data.more(nextPart().kind);
+        run();
+      }catch{status.textContent='Archivio non disponibile. Riprova.';}
+      finally{older.disabled=false;}
+    };
     let matches=[];
     let limit=10;
     function results(){
@@ -244,13 +273,15 @@
       }
       suggestions.hidden=!!(terms.length||category);
       limit=10;
+      older.hidden=!suggestions.hidden||!nextPart();
+      const rows=[...pages.map(item=>({...item,type:'pagine',label:'Pagina'})),...dynamic()];
       matches=(terms.length||category)?rows.flatMap(entry=>{
         if(category&&entry.type!==category)return [];
         const fields=[entry.title,entry.description,entry.body].map(normalized);
         const scores=terms.map(term=>fields[0].includes(term)?9:fields[1].includes(term)?4:fields[2].includes(term)?1:0);
         return scores.includes(0)?[]:[{entry,score:scores.reduce((a,b)=>a+b,0)+(terms.length&&fields[0]===normalized(query)?18:0)}];
       }).sort((a,b)=>b.score-a.score||a.entry.title.localeCompare(b.entry.title,'it')):[];
-      status.textContent=suggestions.hidden?(matches.length===0?'Nessun risultato. Prova con un’altra parola.':matches.length===1?'1 risultato':matches.length+' risultati'):'';
+      status.textContent=suggestions.hidden?(matches.length===0?(older.hidden?'Nessun risultato. Prova con un’altra parola.':'Nessun risultato nelle pagine caricate.'):matches.length===1?'1 risultato':matches.length+' risultati'):'';
       results();
     }
     form.addEventListener('submit',event=>{event.preventDefault();run(true);});

@@ -80,19 +80,14 @@
       optimized<file.size?'Foto ottimizzata · '+size(file.size)+' → '+size(optimized):'Foto pronta · '+size(optimized);
   }
   function update(data){
-    const normalized=cms.normalize(data);
-    remember(normalized);
-    const active=refs(normalized);
+    const active=refs(data);
     const images=[...active].filter(picture).length;
-    const links=normalized.items.filter(item=>item.video?.url).length;
-    const stored=[...catalogue.values()].reduce((sum,meta)=>sum+meta[0],0);
-    const unknown=[...catalogue.values()].filter(meta=>!meta[0]).length;
     const grid=$('capacity-grid'),alert=$('capacity-alert'),warnings=[];
-    const stats=[['Contenuti',normalized.items.length,180],['Dati della bozza',bytes(draft(normalized)),420000],['Immagini',images,1200]];
+    const stats=[['Contenuti',data.items.length,cms.archiveLimit],['Immagini',images,8000]];
     grid.replaceChildren();
     for(const [name,n,max] of stats){
       const metric=el('div',null,'capacity-metric'),line=el('div'),progress=el('progress');
-      const display=max===420000?Math.ceil(n/1000)+' / 420 kB':n+' / '+max.toLocaleString('it-IT');
+      const display=n.toLocaleString('it-IT')+' / '+max.toLocaleString('it-IT');
       line.append(el('strong',name),el('span',display));
       progress.max=max;progress.value=n;progress.setAttribute('aria-label',name);
       if(n/max>=.8){metric.dataset.warn='true';warnings.push(name+(n>=max?' al limite':' al '+Math.floor(100*n/max)+'%'));}
@@ -100,7 +95,12 @@
     }
     alert.hidden=!warnings.length;
     alert.textContent=warnings.join(' · ');
-    $('capacity-summary').textContent='File misurati · '+size(stored)+(unknown?' ('+unknown+' esclusi)':'')+
+    if($('desk-overview').hidden)return;
+    remember(data);
+    const links=data.items.filter(item=>item.video?.url).length;
+    const stored=[...catalogue.values()].reduce((sum,meta)=>sum+meta[0],0);
+    const unknown=[...catalogue.values()].filter(meta=>!meta[0]).length;
+    $('capacity-summary').textContent='Testi e schede · '+size(bytes(data))+'   /   File misurati · '+size(stored)+(unknown?' ('+unknown+' esclusi)':'')+
       (links?'   /   Video esterni · '+links+' (0 MB di filmati su Firebase)':'');
   }
   async function inventory(){
@@ -189,7 +189,9 @@
     }
     const removed=request.files.map(file=>file.ref);
     if(!request.confirm||!removed.length||removed.some(ref=>!eligible.includes(ref)))throw Error('Un file è tornato in uso. Ripeti il controllo.');
-    const data=structuredClone(saved.data);
+    const source=cms.readLocal('draft')||cms.readLocal('public')||saved;
+    if(source.revision!==request.revision)throw Error('La bozza è cambiata. Ricarica la redazione.');
+    const data=structuredClone(source.data);
     for(const ref of removed)if(data.fileIndex)delete data.fileIndex[ref];
     const revision=saved.revision+1;
     cms.setLocal('draft',{...saved,data,revision});

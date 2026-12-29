@@ -83,11 +83,13 @@
     return plain.length>length?plain.slice(0,length-1).trimEnd()+'…':plain;
   }
 
-  function list(target,items,kind,featured) {
+  function list(target,items,kind,featured,append=false) {
     const compact=kind==='home';
     target.classList.toggle('home-news-grid',compact);
-    target.replaceChildren();
-    if(!items.length){
+    if(!append)target.replaceChildren();
+    const section=target.closest('[data-editorial-collection]');
+    if(section)section.renderMore=rows=>list(target,rows,kind,null,true);
+    if(!items.length&&!append){
       target.append(make('p','entry-empty',kind==='press'?'Gli articoli della rassegna stampa saranno pubblicati qui.':'Gli aggiornamenti saranno pubblicati qui.'));
       return;
     }
@@ -270,6 +272,58 @@
       document.head.append(canonical);
     }
   }
+  function newsReader(entry,box,title,back,category,summary,meta){
+    const header=title.closest('.article-intro');
+    const shell=title.parentElement;
+    header.classList.add('news-intro');
+    const bar=make('div','news-tools');
+    back.textContent='Tutte le notizie';
+    const share=make('button','news-share','Condividi');
+    share.type='button';
+    share.setAttribute('aria-live','polite');
+    share.onclick=async()=>{
+      const url=new URL(cms.entryUrl(entry),document.baseURI).href;
+      try{
+        if(navigator.share){await navigator.share({title:entry.title,url});return;}
+        await navigator.clipboard.writeText(url);
+        share.textContent='Link copiato';
+        setTimeout(()=>share.textContent='Condividi',2300);
+      }catch(error){if(error.name!=='AbortError')window.prompt('Copia il link della notizia',url);}
+    };
+    bar.append(back,share);
+    const opening=make('div','news-opening'),text=make('div','news-heading');
+    const date=dateLabel(entry.date);
+    category.textContent=date||'Artenauta Teatro';
+    const minutes=Math.max(1,Math.ceil(entry.body.trim().split(/\s+/).length/210));
+    meta.textContent=[entry.author?'di '+entry.author:'',minutes+' min di lettura'].filter(Boolean).join('   ·   ');
+    meta.hidden=false;
+    text.append(category,title,summary,meta);
+    opening.append(text);
+    if(entry.image){
+      const cover=visual(entry,'single',true);
+      const img=cover.querySelector('img');
+      img.loading='eager';img.fetchPriority='high';
+      img.addEventListener('load',()=>cover.classList.toggle('portrait',img.naturalHeight>img.naturalWidth),{once:true});
+      opening.append(cover);
+    }else if(entry.source)meta.textContent+=' · '+entry.source;
+    shell.replaceChildren(bar,opening);
+    const marker=make('div','news-progress');
+    marker.setAttribute('aria-hidden','true');
+    const masthead=document.querySelector('.site-header');
+    masthead.append(marker);
+    function progress(){
+      const start=masthead.offsetHeight;
+      const bottom=box.getBoundingClientRect().bottom+scrollY;
+      marker.style.transform='scaleX('+Math.min(1,scrollY/Math.max(1,bottom-innerHeight+start))+')';
+    }
+    window.addEventListener('scroll',progress,{passive:true});
+    window.addEventListener('resize',progress);
+    requestAnimationFrame(progress);
+    const end=make('div','news-end');
+    const toNews=back.cloneNode(true);
+    end.append(toNews);
+    queueMicrotask(()=>box.append(end));
+  }
   function article(entries) {
     const box=document.querySelector('[data-article]');
     if(!box)return;
@@ -303,7 +357,8 @@
       const photos=entry.photos.map((photo,index)=>visual({...photo,title:photo.alt||entry.title+' · Foto '+(index+1)},'gallery'));
       grid.append(...photos);box.append(grid);return;
     }
-    if(entry.image&&entry.kind!=='video'&&!entry.photos?.some(photo=>photo.image===entry.image))box.append(visual(entry,'single',false));
+    if(entry.kind==='news')newsReader(entry,box,title,back,category,summary,meta);
+    else if(entry.image&&entry.kind!=='video'&&!entry.photos?.some(photo=>photo.image===entry.image))box.append(visual(entry,'single',false));
     if(entry.body)box.append(cms.formattedBody(entry.body));
     if(entry.kind==='production'&&(entry.cast||entry.credits||entry.author)){
       const credits=make('section','production-credits');
@@ -349,7 +404,22 @@
       const kind=target.dataset.cmsList;
       list(target,kind==='press'?press:kind==='home'?homeNews.slice(0,3):news,kind,featured);
     });
-    gallery(data.items,sorted.filter(entry=>entry.kind==='album'));
+    const showGallery=()=>gallery(data.items,data.items.filter(entry=>entry.kind==='album').sort((a,b)=>b.date.localeCompare(a.date)));
+    showGallery();
+    for(const [kind,selector,label] of [['photo','[data-cms-gallery]','Altre foto'],['album','[data-album-list]','Altri album']]){
+      const grid=document.querySelector(selector);
+      if(!grid||!data.pending?.some(p=>p.kind===kind))continue;
+      const more=make('button','button button-wine archive-next',label);
+      more.type='button';grid.after(more);
+      more.onclick=async()=>{
+        more.disabled=true;
+        try{
+          await data.more(kind);showGallery();more.textContent=label;
+          more.hidden=!data.pending.some(p=>p.kind===kind);
+        }catch{more.textContent='Riprova';}
+        finally{more.disabled=false;}
+      };
+    }
     staff(data.items);
     sections(data.items.filter(entry=>entry.kind==='section'));
     article(data.items);

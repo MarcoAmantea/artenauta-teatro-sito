@@ -15,14 +15,22 @@ Il comando di build rigenera le pagine HTML da **pagine.mjs** e dai frammenti **
 
 ## Redazione online
 
-1. Nel progetto Firebase **artenauta-teatro** controlla in Firestore → Regole che le regole pubblicate corrispondano al file del progetto biglietteria. Se ci sono modifiche pubblicate soltanto dalla console, integrale prima del deploy. Il file **firestore.rules** nella cartella **artenauta-teatro-booking** contiene le regole di **editoriale**, **editorialMedia** e **editorialDocuments**.
-2. Dalla cartella **artenauta-teatro-booking** aggiorna la funzione condivisa che controlla ogni cinque minuti i contenuti da pubblicare. Gestisce anche attività della biglietteria. Verifica le modifiche locali prima di distribuirla.
+1. Nel progetto Firebase **artenauta-teatro** controlla in Firestore → Regole che le regole pubblicate corrispondano al file del progetto biglietteria. Se ci sono modifiche pubblicate soltanto dalla console, integrale prima del deploy. Il file **firestore.rules** nella cartella **artenauta-teatro-booking** contiene le regole di **editoriale**, **editorialPages**, **editorialMedia** e **editorialDocuments**.
+2. Dalla cartella **artenauta-teatro-booking** aggiorna prima le regole e le due funzioni che leggono l’archivio. Attendi che il deploy termini prima di aggiornare Netlify. La funzione di pubblicazione programmata gestisce anche attività della biglietteria.
 
-       firebase.cmd deploy --only "functions:scheduledMaintenance" --project artenauta-teatro
+       firebase.cmd deploy --only "firestore:rules,functions:scheduledMaintenance,functions:cleanupEditorialFiles" --project artenauta-teatro
 
 3. In Firebase Authentication controlla i domini autorizzati e aggiungi **artenautateatro.it** e il sottodominio Netlify usato per il collaudo.
 4. Per il primo accesso puoi usare un account con ruolo Firebase **admin**. Per un redattore crea un account personale e assegna il custom claim **siteEditor: true** con la stessa procedura Firebase utilizzata per il ruolo admin. I redattori con questo solo ruolo possono gestire il sito istituzionale.
 5. Distribuisci il repository **artenauta-teatro-sito** sul progetto istituzionale Netlify. La configurazione usa **node build.mjs**, pubblica **dist**. Apri **/redazione.html** sul dominio e verifica il login.
+
+### Archivio a pagine
+
+Le versioni precedenti restano leggibili. Al primo salvataggio il sito suddivide automaticamente le raccolte grandi in pagine da massimo 36 schede. Le pagine sono verificate prima di ricomporre i dati. Un controllo della revisione impedisce a una sessione obsoleta di sostituire le modifiche di altri redattori. Il sito pubblico cambia alla pubblicazione. Non cancellare i documenti originali o le pagine a mano.
+
+L’archivio supporta fino a 5.000 schede complessive e 8.000 immagini distinte pubblicate. Restano limiti per le dimensioni dell’indice e per le schede programmate contemporaneamente. Il pannello blocca i salvataggi fuori limite. Le notizie, le rassegne stampa, i video, gli album, le foto singole e le produzioni vengono caricati progressivamente sul sito. La redazione ricompone le schede all’accesso per consentire le modifiche e mostra 30 voci per volta.
+
+La home usa i riepiloghi e i link diretti caricano solo le pagine corrispondenti. La ricerca nelle pagine successive richiede un clic. Le pagine identiche vengono riutilizzate. Le pagine superate restano private e possono occupare spazio. Il comando **Libera spazio** riguarda gli allegati e verifica anche i riferimenti delle pagine archiviate. L’uso di Firestore dipende dalle letture, dalle scritture e dai dati conservati.
 
 ### Contenuti
 
@@ -40,7 +48,7 @@ Il comando di build rigenera le pagine HTML da **pagine.mjs** e dai frammenti **
 - **Cronologia**. Apri una delle ultime otto versioni precedenti come bozza. Il pubblico vedrà il ripristino quando premerai di nuovo **Pubblica sul sito**.
 - **Anteprima bozza** apre la pagina in redazione. **Salva bozza** conserva le modifiche per gli editor. **Pubblica sul sito** aggiorna le voci contrassegnate come visibili.
 
-La configurazione del browser in **cms-config.js** contiene gli identificativi della Web App Firebase. Il sito usa un documento per la pubblicazione e conserva le foto ottimizzate separatamente. La pubblicazione rende accessibili le foto incluse nei contenuti visibili. Se le regole editoriali sono già attive, i link video non richiedono modifiche ai permessi.
+La configurazione del browser in **cms-config.js** contiene gli identificativi della Web App Firebase. Il sito usa un documento per la pubblicazione e conserva le foto ottimizzate separatamente. La pubblicazione rende accessibili le foto incluse nei contenuti visibili. Dopo il passaggio alle pagine, riaprire eventuali schede della redazione rimaste aperte con il formato precedente.
 
 ## Netlify, Google e condivisione
 
@@ -50,7 +58,7 @@ La cartella **dist** contiene le pagine e le risorse statiche. Verifica che il m
 
 Su YouTube apri il singolo video e scegli **Condividi → Copia link**. Usa video pubblici o non in elenco con incorporamento consentito. Chiunque visiti la pagina pubblicata potrà vedere il link. Sono accettati anche Shorts, dirette e link Vimeo. Il lettore si carica al clic. Non serve una chiave API. I vecchi filmati restano disponibili e si possono sostituire incollando un link.
 
-Per la pubblicazione immediata basta aggiornare il sito. Prima di programmare nuovi video tramite link, aggiorna anche la funzione esistente `scheduledMaintenance` nel progetto della biglietteria. Non occorre creare nuovi processi pianificati.
+Per le programmazioni viene riutilizzata la funzione esistente `scheduledMaintenance`. Non occorre creare nuovi processi pianificati.
 
 **Spazio in redazione** mostra i limiti dell’applicazione e avvisa dall’80%. Il totale dei file indicizzati è parziale e non misura traffico, fatturazione, copie storiche dei dati o quote Firebase. Le immagini vengono convertite in WebP. La redazione riconosce le copie identiche delle nuove foto tramite un indice privato, finché c’è spazio nella bozza.
 
@@ -66,7 +74,7 @@ Online la pulizia è riservata agli amministratori. La funzione verifica solo i 
 
 Le dimensioni riguardano il contenuto dei file. Il recupero effettivo nella fatturazione può variare in base alla conservazione dei dati. I link YouTube e Vimeo non sono file eliminabili. La prova locale opera solo sui file del browser e permette di fare pratica anche con file appena creati.
 
-Per attivare il pulsante online distribuisci dal progetto **artenauta-teatro-booking** la sola funzione di pulizia, poi aggiorna il sito su Netlify.
+Per i successivi aggiornamenti della sola funzione di pulizia usa il progetto **artenauta-teatro-booking**. Al primo passaggio all’archivio a pagine segui la procedura completa in **Redazione online**.
 
     firebase.cmd deploy --only functions:cleanupEditorialFiles --project artenauta-teatro
 

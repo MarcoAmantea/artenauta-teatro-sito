@@ -5,7 +5,7 @@ const vm=require('node:vm');
 const fs=require('node:fs');
 const path=require('node:path');
 const window={};
-const context=vm.createContext({window,location:new URL('https://example.org'),URL,TextEncoder,crypto:require('node:crypto').webcrypto});
+const context=vm.createContext({window,location:new URL('https://example.org'),URL,URLSearchParams,TextEncoder,crypto:require('node:crypto').webcrypto});
 for(const file of ['cms-shared.js','spazio-redazione.js']){
   vm.runInContext(fs.readFileSync(path.join(__dirname,'..',file),'utf8'),context);
 }
@@ -54,4 +54,55 @@ test('una foto identica viene riutilizzata anche riaprendo una bozza',async()=>{
   assert.equal(await space.upload(content),'cms:file-1');
   assert.equal(uploads,1);
   assert.equal(space.draft({...data,body:'x'.repeat(419960)}).fileIndex,undefined);
+});
+
+test('5.000 schede e versioni precedenti, accesso mirato e controllo integrità',async()=>{
+  const items=Array.from({length:5000},(_,i)=>({
+    id:'nota-'+i,kind:'news',date:i<40?'2026-03-01':'2024-01-01',title:'Articolo '+i,
+    body:'Storia e teatro. '.repeat(60),visible:i!==55,
+    ...(i===54?{scheduledAt:'2030-01-01T10:00:00.000Z'}:{}),
+  }));
+  const data=cms.normalize({version:3,items,featured:'nota-4333'});
+  const store=new Map();
+  const write=(id,payload)=>store.set(id,payload);
+  const draft=await cms.splitArchive(data,write);
+  assert.ok(Buffer.byteLength(JSON.stringify(draft))<420000);
+  assert.equal(draft.items[0].id,'nota-54');
+  const hydrated=await cms.expandArchive(draft,id=>store.get(id));
+  assert.equal(hydrated.items.length,5000);
+  assert.equal(hydrated.items.find(e=>e.id==='nota-4999').title,'Articolo 4999');
+  assert.equal(hydrated.featured,data.featured);
+  const published=await cms.splitArchive(cms.sanitizePublished(data),write);
+  let reads=0;
+  const read=id=>{reads++;return store.get(id);};
+  const home=await cms.publicArchive(published,read,'index');
+  assert.equal(reads,0);
+  assert.ok(home.items.some(e=>e.id==='nota-4333'));
+  const detail=await cms.publicArchive(published,read,'pagina',new URL('https://example.org/notizie/nota-4999'));
+  assert.ok(detail.items.some(e=>e.id==='nota-4999'));
+  assert.equal(reads,1);
+  const list=await cms.publicArchive(published,read,'notizie');
+  assert.ok(list.items.length<72);
+  await list.more('news','2024');
+  assert.ok(list.items.some(e=>e.date.startsWith('2024')));
+  const all=await cms.expandArchive(published,read);
+  assert.equal(all.items.length,4998);
+  assert.ok(!all.items.some(e=>!e.visible||e.scheduledAt));
+  assert.equal((await cms.expandArchive(data,read)),data);
+  await assert.rejects(cms.expandArchive(published,()=> '[]'),/incompleta/);
+  await assert.rejects(cms.splitArchive({...data,items:[...data.items,items[0]]},write),/5.000/);
+});
+test('aggiungere un articolo riusa le pagine stabili e conserva link e versioni',async()=>{
+  const entries=Array.from({length:145},(_,i)=>({id:'storia-'+i,slug:'slug-'+i,kind:'press',title:'Notizia '+i,visible:true}));
+  const store=new Map();
+  const write=(key,value)=>store.set(key,value);
+  const before=await cms.splitArchive(cms.normalize({version:3,items:entries}),write);
+  const count=store.size;
+  const added={...entries[0],slug:'nuova',id:'nuova'};
+  await cms.splitArchive(cms.normalize({version:3,items:[added,...entries]}),write);
+  assert.equal(store.size,count+1);
+  const old=await cms.expandArchive(before,key=>store.get(key));
+  assert.equal(old.items.length,145);
+  const deep=await cms.publicArchive(before,key=>store.get(key),'pagina',new URL('https://example.org/stampa/slug-143'));
+  assert.ok(deep.items.some(e=>e.id==='storia-143'));
 });

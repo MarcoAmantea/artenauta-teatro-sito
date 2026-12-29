@@ -196,7 +196,7 @@
     const seen=new Set();
     const seenRoutes=new Set();
     const items=[];
-    const values=Array.isArray(value?.items)?value.items.slice(0,180):[];
+    const values=Array.isArray(value?.items)?value.items.slice():[];
     if (value?.version!==2&&value?.version!==3) values.push(...initialStaff.map(([id,title,role])=>({id:'staff-'+id,kind:'staff',title,role,visible:true})));
     if(value?.version!==3)values.push(...initialGuides.map(([zone,title,body,link,label])=>({id:'guida-'+zone,kind:'guide',zone,title,body,link,label,visible:true})));
     for (const raw of values) {
@@ -216,6 +216,139 @@
   function sanitizePublished(value) {
     const normalized=normalize(value);
     return normalize({...normalized,items:normalized.items.filter(item=>item.visible&&item.kind!=='presskit'&&!item.scheduledAt&&(item.kind!=='video'||item.video)).map(item=>item.video?.file?{...item,video:{file:item.video.file}}:item)});
+  }
+  // Archive pages are immutable. Only the small directory changes on publication.
+  const archiveKinds=['news','press','video','album','photo','production'];
+  const archiveLimit=5000;
+  const encoder=new TextEncoder();
+  const lengthOf=value=>encoder.encode(JSON.stringify(value)).length;
+  function routeCode(text){
+    let hash=0;
+    for(const c of text)hash=(Math.imul(31,hash)+c.codePointAt(0))>>>0;
+    return hash.toString(36);
+  }
+  async function pageKey(payload){
+    const hash=await crypto.subtle.digest('SHA-256',encoder.encode(payload));
+    return Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('');
+  }
+  async function parallel(values,task){
+    let next=0;
+    const out=[];
+    await Promise.all(Array.from({length:Math.min(4,values.length)},async()=>{
+      while(next<values.length){const i=next++;out[i]=await task(values[i]);}
+    }));
+    return out;
+  }
+  function partition(data){
+    if(data.items.length>archiveLimit)throw Error('L’archivio supera 5.000 contenuti. La versione salvata è rimasta intatta.');
+    const root={...data,items:[]},groups=new Map(),parts=[];
+    for(const entry of data.items){
+      if(entry.scheduledAt||!archiveKinds.includes(entry.kind))root.items.push(entry);
+      else{
+        if(!groups.has(entry.kind))groups.set(entry.kind,[]);
+        groups.get(entry.kind).push(entry);
+      }
+    }
+    let used=lengthOf(root);
+    for(const [kind,entries] of groups){
+      const size=lengthOf(entries);
+      if(entries.length<=24&&used+size<=160000){
+        root.items.push(...entries);used+=size;continue;
+      }
+      if(kind!=='photo')entries.sort((a,b)=>b.date.localeCompare(a.date));
+      // Fill from the oldest end: prepending a new item leaves full pages intact.
+      const pages=[];
+      let batch=[],bytes=2;
+      for(let i=entries.length-1;i>=0;i--){
+        const n=lengthOf(entries[i])+1;
+        if(n>300000)throw Error('Una scheda è troppo grande. Riduci il testo o gli allegati.');
+        if(batch.length&&(batch.length>=36||bytes+n>180000)){
+          pages.unshift(batch.reverse());batch=[];bytes=2;
+        }
+        batch.push(entries[i]);bytes+=n;
+      }
+      if(batch.length)pages.unshift(batch.reverse());
+      for(const rows of pages)parts.push({kind,rows});
+    }
+    if(!parts.length)return {root:data,parts};
+    root.highlights=data.items.filter(e=>e.kind==='news'&&e.visible&&!e.scheduledAt)
+      .sort((a,b)=>b.date.localeCompare(a.date)).filter((e,i)=>i<3||e.id===data.featured)
+      .map(({id,kind,slug,title,date,image,alt,visible})=>({id,kind,slug,title,date,image,alt,visible}));
+    return {root,parts};
+  }
+  async function splitArchive(data,write,privateDraft=false){
+    const {root,parts}=partition(data);
+    if(!parts.length)return root;
+    if(privateDraft)delete root.highlights;
+    root.archive=await parallel(parts,async({kind,rows})=>{
+      const payload=JSON.stringify(rows);
+      const key=await pageKey(payload);
+      await write(key,payload);
+      if(privateDraft)return {key,kind,count:rows.length};
+      return {key,kind,count:rows.length,years:[...new Set(rows.map(e=>e.date.slice(0,4)).filter(Boolean))],
+        codes:rows.flatMap(e=>e.slug&&e.slug!==e.id?[routeCode(e.slug),routeCode(e.id)]:[routeCode(e.id)])};
+    });
+    if(root.archive.length>600)throw Error('Archivio troppo grande. Nessuna versione è stata sostituita.');
+    return root;
+  }
+  async function readPage(part,read){
+    if(!/^[a-f0-9]{64}$/.test(part.key)||!archiveKinds.includes(part.kind))throw Error('Indice di archivio non valido.');
+    const payload=await read(part.key);
+    if(typeof payload!=='string'||await pageKey(payload)!==part.key)throw Error('Pagina di archivio incompleta. Riprova prima di salvare.');
+    const entries=JSON.parse(payload);
+    if(!Array.isArray(entries)||entries.length!==part.count||entries.some(e=>e.kind!==part.kind||!uid(e.id)))throw Error('Pagina di archivio non valida.');
+    return entries;
+  }
+  async function expandArchive(data,read){
+    if(!Array.isArray(data?.items)||(data.version!=null&&![1,2,3].includes(data.version)))throw Error('Archivio non leggibile. Salvataggio bloccato.');
+    if(!data.archive){
+      if(data.version===3&&normalize(data).items.length!==data.items.length)throw Error('Schede incomplete o duplicate. Controlla la versione prima di salvare.');
+      return data;
+    }
+    const {archive,highlights,...root}=data;
+    if(!Array.isArray(archive)||!archive.length||archive.length>600)throw Error('Indice di archivio non valido.');
+    const parts=await parallel(archive,part=>readPage(part,read));
+    root.items=[...root.items,...parts.flat()];
+    if(normalize(root).items.length!==root.items.length)throw Error('Archivio incompleto o duplicato. Salvataggio bloccato.');
+    return root;
+  }
+  const remotePage=async key=>(await requestDocument('editorialPages/'+key,10000))?.payload?.stringValue;
+  const localPage=async key=>await localImage('page:'+key)||remotePage(key);
+  async function publicArchive(root,read,page,address=location){
+    if(!root.archive)return sanitizePublished(root);
+    const pending=root.archive.slice();
+    const visible=sanitizePublished(root);
+    const loaded=new Set(visible.items.map(entry=>entry.id));
+    const append=async part=>{
+      const rows=await readPage(part,read);
+      for(const entry of sanitizePublished({version:3,items:rows}).items){
+        if(!loaded.has(entry.id)){visible.items.push(entry);loaded.add(entry.id);}
+      }
+      pending.splice(pending.indexOf(part),1);
+    };
+    visible.featured=root.featured;
+    if(page==='index'){
+      for(const row of root.highlights||[])if(!loaded.has(row.id)&&row.visible)visible.items.push(item(row));
+    }
+    if(page==='pagina'&&!routedEntry(visible.items,address)){
+      const path=address.pathname.split('/').filter(Boolean);
+      const id=new URLSearchParams(address.search).get('id')||path[1];
+      if(id)for(const part of [...pending]){
+        if(!part.codes.includes(routeCode(id)))continue;
+        await append(part);
+        if(routedEntry(visible.items,address))break;
+      }
+    }
+    visible.pending=pending;
+    visible.more=async(kind,year='')=>{
+      const part=pending.find(p=>(!kind||p.kind===kind)&&(!year||p.years.includes(year)));
+      if(part)await append(part);
+    };
+    const types={notizie:['news'],'rassegna-stampa':['press'],video:['video'],archivio:['production'],galleria:['photo','album']};
+    for(const kind of types[page]||[]){
+      while(pending.some(p=>p.kind===kind)&&visible.items.filter(e=>e.kind===kind).length<12)await visible.more(kind);
+    }
+    return visible;
   }
   function seed() {
     const source=window.artenautaContenuti || {};
@@ -333,10 +466,10 @@
   }
   async function readPublic() {
     const preview=localPreview&&readLocal('public');
-    if(preview?.data)return sanitizePublished(preview.data);
+
     try{
-      const latest=await publishedSnapshot();
-      return sanitizePublished(latest?.data||seed());
+      const latest=preview?.data?preview:await publishedSnapshot();
+      return await publicArchive(latest?.data||seed(),preview?.data?localPage:remotePage,document.body.dataset.page);
     }catch{
       return {...sanitizePublished({version:3,items:seed().items.filter(item=>item.kind==='guide')}),unavailable:true};
     }
@@ -487,6 +620,6 @@
     document.body.append(link);link.click();link.remove();
     setTimeout(()=>URL.revokeObjectURL(address),30000);
   }
-  window.ArtenautaCMS={coverPages,readPageCover,coverImage,videoRef,videoLimit,videoSource,externalVideo,showExternalVideo,publishedSnapshot,local,config,kinds,routes,normalize,item,seed,sanitizePublished,readLocal,setLocal,localImage,localFiles,readPublic,publicImage,downloadDocument,formattedBody,formattedInline,guideNames,tourNames,isoDate,documentRef,uid,mime,media,url,entryUrl,routedEntry};
+  window.ArtenautaCMS={archiveLimit,archiveKinds,splitArchive,expandArchive,publicArchive,localPage,remotePage,coverPages,readPageCover,coverImage,videoRef,videoLimit,videoSource,externalVideo,showExternalVideo,publishedSnapshot,local,config,kinds,routes,normalize,item,seed,sanitizePublished,readLocal,setLocal,localImage,localFiles,readPublic,publicImage,downloadDocument,formattedBody,formattedInline,guideNames,tourNames,isoDate,documentRef,uid,mime,media,url,entryUrl,routedEntry};
 })();
 
