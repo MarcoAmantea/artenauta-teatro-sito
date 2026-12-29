@@ -161,3 +161,7 @@ button.video-cover { cursor:pointer; }
   .video-cover:hover .video-cover-play,.video-cover:focus-visible .video-cover-play { transform:scale(1.1); background:#852b44; }
   .video-dialog[open] { animation:service-arrive .3s cubic-bezier(.16,1,.3,1) both; }
 }
+
+.video-cover.video-curtain { background:linear-gradient(180deg,#30152740,#150d1699),url(media/sipario.webp) center/cover; }
+.video-dialog iframe { display:block; width:100%; aspect-ratio:16/9; min-height:200px; max-height:70dvh; border:0; background:#0b080b; }
+.video-dialog [data-video-status] a { display:inline-block; padding:12px 0 2px; color:#fbd2b9; text-decoration:underline; text-underline-offset:4px; }

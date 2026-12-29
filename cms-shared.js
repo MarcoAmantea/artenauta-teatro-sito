@@ -64,7 +64,46 @@
   function videoRef(value){
     return typeof value==='string'&&/^video:[a-f0-9-]{36}\/video\.(mp4|webm)$/.test(value)?value:'';
   }
+  // Store a canonical URL only. Never pass arbitrary editor input to an iframe.
+  function externalVideo(input){
+    if(typeof input!=='string'||input.length>2048)return null;
+    const raw=input.trim();
+    let url;
+    try{url=new URL(/^https?:\/\//i.test(raw)?raw:'https://'+raw);}catch{return null;}
+    if(url.username||url.password||url.port||/[\\\s]/.test(raw))return null;
+    const host=url.hostname.replace(/^www\./,'');
+    const path=url.pathname.replace(/\/$/,'');
+    let id;
+    if(host==='youtu.be')id=path.slice(1);
+    else if(['youtube.com','m.youtube.com','music.youtube.com','youtube-nocookie.com'].includes(host)){
+      id=path==='/watch'?url.searchParams.get('v'):path.match(/^\/(?:shorts|embed|live)\/([\w-]+)$/)?.[1];
+    }else if(host==='vimeo.com'||host==='player.vimeo.com'){
+      const match=path.match(/^\/(?:video\/)?([1-9]\d{0,14})(?:\/([a-zA-Z0-9]{6,64}))?$/);
+      if(!match)return null;
+      const hash=match[2]||url.searchParams.get('h');
+      if(hash&&!/^[a-zA-Z0-9]{6,64}$/.test(hash))return null;
+      return {provider:'Vimeo',url:'https://vimeo.com/'+match[1]+(hash?'/'+hash:''),
+        embed:'https://player.vimeo.com/video/'+match[1]+'?dnt=1&autoplay=1'+(hash?'&h='+hash:'')};
+    }
+    if(!id||!/^[-_a-zA-Z0-9]{11}$/.test(id))return null;
+    return {provider:'YouTube',url:'https://www.youtube.com/watch?v='+id,
+      embed:'https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&playsinline=1'};
+  }
+  function showExternalVideo(info,title,screen,status){
+    const player=document.createElement('iframe');
+    player.src=info.embed;player.title=title||info.provider;
+    player.referrerPolicy='strict-origin-when-cross-origin';
+    player.allow='autoplay; fullscreen; picture-in-picture; encrypted-media';
+    player.allowFullscreen=true;
+    const link=document.createElement('a');
+    link.href=info.url;link.rel='noopener noreferrer';link.target='_blank';
+    link.textContent='Apri su '+info.provider+' ↗';
+    status.replaceChildren(link);
+    screen.replaceChildren(player);
+  }
   function videoData(value){
+    const external=externalVideo(value?.url);
+    if(external)return {url:external.url};
     const file=videoRef(value?.file);
     if(!file)return null;
     const size=Number.isInteger(value.size)&&value.size>0&&value.size<=videoLimit?value.size:0;
@@ -122,7 +161,7 @@
     }
     if(entry.kind==='press')entry.legacyPress=!entry.body&&!entry.photos.length&&!!entry.link;
     if(entry.kind==='video'){
-      entry.video=videoData(value.video);
+      entry.video=videoData(value.video)||videoData({url:value.link});
       entry.link='';entry.label='';
       if(!entry.video&&value.link)entry.visible=false;
     }
@@ -176,7 +215,7 @@
   }
   function sanitizePublished(value) {
     const normalized=normalize(value);
-    return normalize({...normalized,items:normalized.items.filter(item=>item.visible&&item.kind!=='presskit'&&!item.scheduledAt&&(item.kind!=='video'||item.video)).map(item=>item.video?{...item,video:{file:item.video.file}}:item)});
+    return normalize({...normalized,items:normalized.items.filter(item=>item.visible&&item.kind!=='presskit'&&!item.scheduledAt&&(item.kind!=='video'||item.video)).map(item=>item.video?.file?{...item,video:{file:item.video.file}}:item)});
   }
   function seed() {
     const source=window.artenautaContenuti || {};
@@ -218,6 +257,17 @@
       request.onerror=()=>reject(request.error);
     });
     return localDatabase;
+  }
+  async function localFiles(remove){
+    if(!local)throw Error('Disponibile solo nella prova locale.');
+    const database=await openLocalImages();
+    return new Promise((resolve,reject)=>{
+      const tx=database.transaction('immagini',remove?'readwrite':'readonly');
+      const store=tx.objectStore('immagini');
+      const request=remove?store.delete(remove):store.getAllKeys();
+      tx.oncomplete=()=>resolve(request.result);
+      tx.onabort=()=>reject(tx.error);
+    });
   }
   async function localImage(id,image) {
     const database=await openLocalImages();
@@ -436,6 +486,6 @@
     document.body.append(link);link.click();link.remove();
     setTimeout(()=>URL.revokeObjectURL(address),30000);
   }
-  window.ArtenautaCMS={coverPages,readPageCover,coverImage,videoRef,videoLimit,videoSource,publishedSnapshot,local,config,kinds,routes,normalize,item,seed,sanitizePublished,readLocal,setLocal,localImage,readPublic,publicImage,downloadDocument,formattedBody,formattedInline,guideNames,tourNames,isoDate,documentRef,uid,mime,media,url,entryUrl,routedEntry};
+  window.ArtenautaCMS={coverPages,readPageCover,coverImage,videoRef,videoLimit,videoSource,externalVideo,showExternalVideo,publishedSnapshot,local,config,kinds,routes,normalize,item,seed,sanitizePublished,readLocal,setLocal,localImage,localFiles,readPublic,publicImage,downloadDocument,formattedBody,formattedInline,guideNames,tourNames,isoDate,documentRef,uid,mime,media,url,entryUrl,routedEntry};
 })();
 

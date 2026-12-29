@@ -17,6 +17,15 @@
     const status=dialog.querySelector('[data-video-status]');
     const close=dialog.querySelector('[data-video-close]');
     heading.textContent=item.title;
+    const external=cms.externalVideo(item.video?.url);
+    if(external){
+      dialog.addEventListener('close',()=>{
+        screen.replaceChildren();status.replaceChildren();trigger?.focus({preventScroll:true});
+      },{once:true});
+      dialog.showModal();close.focus();
+      cms.showExternalVideo(external,item.title,screen,status);
+      return;
+    }
     status.textContent='Caricamento del video…';
     const video=node('video','video-player');
     video.controls=true;
@@ -46,11 +55,13 @@
     const area=node(trigger?'button':'div','video-cover');
     if(trigger){
       area.type='button';
-      area.setAttribute('aria-label','Riproduci '+item.title);
+      const provider=cms.externalVideo(item.video?.url)?.provider;
+      area.setAttribute('aria-label','Riproduci '+item.title+(provider?' tramite '+provider:''));
+      if(provider&&!item.image)area.classList.add('video-curtain');
       area.addEventListener('click',()=>playback(item,area));
       const play=node('span','video-cover-play');
       play.setAttribute('aria-hidden','true');area.append(play);
-      const label=node('span','video-cover-verb','Riproduci');
+      const label=node('span','video-cover-verb',provider?'Riproduci con '+provider:'Riproduci');
       label.setAttribute('aria-hidden','true');area.append(label);
     }
     if(item.image){
@@ -359,7 +370,8 @@
         }
         if(item.video){
           const media=scene.querySelector('[data-tour-media]');
-          const play=button('Riproduci dal dietro le quinte','button-ghost');
+          const provider=cms.externalVideo(item.video.url)?.provider;
+          const play=button(provider?'Riproduci con '+provider:'Riproduci dal dietro le quinte','button-ghost');
           play.addEventListener('click',()=>playback(item,play));
           media.append(play);media.hidden=false;
         }

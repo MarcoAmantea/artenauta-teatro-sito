@@ -1,5 +1,6 @@
 (() => {
   const cms=window.ArtenautaCMS;
+  const space=window.ArtenautaSpazio;
   const version='12.12.0';
   const base='https://www.gstatic.com/firebasejs/'+version+'/firebase-';
   const bytes=new TextEncoder();
@@ -8,7 +9,6 @@
     .filter(ref=>ref?.startsWith('cms:')).map(ref=>ref.slice(4)))];
   const documentIds=data=>[...new Set(data.items.map(entry=>cms.documentRef(entry.document)).filter(Boolean).map(ref=>ref.slice(4)))];
   const videoPaths=data=>[...new Set(data.items.map(entry=>cms.videoRef(entry.video?.file)).filter(Boolean).map(ref=>ref.slice(6)))];
-  const videoRecord=(file,extension)=>({file:'video:'+crypto.randomUUID()+'/video.'+extension,name:file.name,size:file.size});
   function localPlayback(blob){
     if(!(blob instanceof Blob))throw Error('Il file video non è disponibile.');
     const src=URL.createObjectURL(blob);
@@ -32,8 +32,9 @@
       async save(data,expected,publish){
         const current=await this.load();
         if(current.revision!==expected) throw Error('La bozza è stata modificata in un’altra scheda. Ricarica la redazione.');
-        pack(data);
-        const snapshot={revision:expected+1,data};
+        const draft=space.draft(data);
+        pack(draft);
+        const snapshot={revision:expected+1,data:draft};
         cms.setLocal('draft',snapshot);
         if(publish){
           const old=await this.live();
@@ -46,12 +47,6 @@
       async image(ref){ return cms.publicImage(ref); },
       async uploadDocument(pdf){const id=crypto.randomUUID();await cms.localImage('document:'+id,pdf);return 'doc:'+id;},
       async document(ref){return cms.localImage('document:'+ref.slice(4));},
-      async uploadVideo(file,extension,type,onProgress,signal){
-        signal.throwIfAborted();
-        const video=videoRecord(file,extension);
-        await cms.localImage(video.file,file.slice(0,file.size,type));
-        signal.throwIfAborted();onProgress(100);return video;
-      },
       async previewVideo(ref){return localPlayback(await cms.localImage(ref));},
     };
   }
@@ -69,7 +64,6 @@
     const documentDoc=id=>doc('editorialDocuments',id);
     const historyDoc=slot=>doc('editoriale','history-'+slot);
     const storage=()=>import(base+'storage.js');
-    let lastUpload;
     function unpack(result){
       if(!result.exists()) return null;
       const snapshot=result.data();
@@ -95,7 +89,7 @@
       },
       async save(data,expected,publish){
         if(publish && !await allowed(auth.currentUser))throw Error('Accesso scaduto. Accedi con un account autorizzato.');
-        const payload=pack(data);
+        const payload=pack(space.draft(data));
         const published=publish?cms.sanitizePublished(data):null;
         const publicPayload=publish?pack(published):'';
         return dbApi.runTransaction(db,async transaction=>{
@@ -126,22 +120,9 @@
         return 'doc:'+id;
       },
       async document(ref){return (await dbApi.getDoc(documentDoc(ref.slice(4)))).data()?.pdf||'';},
-      async uploadVideo(file,extension,type,onProgress,signal){
-        const {getStorage,ref,uploadBytesResumable}=await storage();
-        signal.throwIfAborted();
-        const video=videoRecord(file,extension);
-        const object=ref(getStorage(app),'editorialVideos/'+video.file.slice(6));
-        const task=uploadBytesResumable(object,file,{contentType:type,contentDisposition:'inline',cacheControl:'private, max-age=120'});
-        const cancel=()=>{task.cancel();};
-        signal.addEventListener('abort',cancel,{once:true});
-        const detach=task.on('state_changed',snapshot=>onProgress(Math.floor(100*snapshot.bytesTransferred/snapshot.totalBytes)));
-        try{await task;lastUpload={ref:video.file,file:file.slice(0,file.size,type)};return video;}
-        finally{detach();signal.removeEventListener('abort',cancel);}
-      },
       async previewVideo(file){
         const value=cms.videoRef(file);
         if(!value)throw Error('Il file video non è disponibile.');
-        if(lastUpload?.ref===value)return localPlayback(lastUpload.file);
         const {getStorage,ref,getBlob}=await storage();
         return localPlayback(await getBlob(ref(getStorage(app),'editorialVideos/'+value.slice(6)),cms.videoLimit));
       },
