@@ -21,7 +21,7 @@ Il comando di build rigenera le pagine HTML da **pagine.mjs** e dai frammenti **
        firebase.cmd deploy --only "firestore:rules,functions:scheduledMaintenance,functions:cleanupEditorialFiles" --project artenauta-teatro
 
 3. In Firebase Authentication controlla i domini autorizzati e aggiungi **artenautateatro.it** e il sottodominio Netlify usato per il collaudo.
-4. Per il primo accesso puoi usare un account con ruolo Firebase **admin**. Per un redattore crea un account personale e assegna il custom claim **siteEditor: true** con la stessa procedura Firebase utilizzata per il ruolo admin. I redattori con questo solo ruolo possono gestire il sito istituzionale.
+4. Per il primo accesso puoi usare un account con ruolo Firebase **admin**. Per un redattore crea un account personale e assegna il custom claim **siteEditor: true** con la stessa procedura Firebase utilizzata per il ruolo admin. I redattori con questo solo ruolo possono gestire il sito istituzionale. Per abilitare anche **Libera spazio** servono entrambi i permessi `siteEditor: true` ed `editorialAdmin: true`. Il ruolo `admin` comprende anche la biglietteria. Dopo una modifica dei permessi, esci e accedi di nuovo alla redazione.
 5. Distribuisci il repository **artenauta-teatro-sito** sul progetto istituzionale Netlify. La configurazione usa **node build.mjs**, pubblica **dist**. Apri **/redazione.html** sul dominio e verifica il login.
 
 ### Archivio a pagine
@@ -70,7 +70,7 @@ Per le programmazioni viene riutilizzata la funzione esistente `scheduledMainten
 2. In **Panoramica → Libera spazio**, controlla le anteprime e seleziona i file che vuoi rimuovere.
 3. Verifica la quantità indicata e scegli **Elimina definitivamente**. Puoi annullare fino alla conferma.
 
-Online la pulizia è riservata agli amministratori. La funzione verifica solo i file indicizzati nella bozza salvata, in gruppi di sei, e ignora quelli creati da meno di 24 ore. Scarta i riferimenti presenti nella bozza, nelle programmazioni, nelle pagine pubblicate e nelle otto versioni precedenti. Il controllo si ripete alla conferma. Se cambia la revisione, ricarica la redazione. Il server non può vedere il lavoro non ancora salvato su altri dispositivi.
+Online la pulizia è riservata agli amministratori della redazione e agli amministratori generali. La funzione verifica solo i file indicizzati nella bozza salvata, in gruppi di sei, e ignora quelli creati da meno di 24 ore. Scarta i riferimenti presenti nella bozza, nelle programmazioni, nelle pagine pubblicate e nelle otto versioni precedenti. Il controllo si ripete alla conferma. Se cambia la revisione, ricarica la redazione. Il server non può vedere il lavoro non ancora salvato su altri dispositivi.
 
 Le dimensioni riguardano il contenuto dei file. Il recupero effettivo nella fatturazione può variare in base alla conservazione dei dati. I link YouTube e Vimeo non sono file eliminabili. La prova locale opera solo sui file del browser e permette di fare pratica anche con file appena creati.
 

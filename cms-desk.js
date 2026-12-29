@@ -113,7 +113,9 @@
       administrator=false;
       if(!user)return false;
       const {claims}=await authApi.getIdTokenResult(user,true);
-      administrator=auth.currentUser===user&&claims.admin===true;
+      administrator=auth.currentUser===user&&(
+        claims.admin===true||(claims.siteEditor===true&&claims.editorialAdmin===true)
+      );
       return auth.currentUser===user && (claims.siteEditor===true||claims.admin===true);
     }
     return {

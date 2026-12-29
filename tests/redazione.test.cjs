@@ -106,3 +106,34 @@ test('aggiungere un articolo riusa le pagine stabili e conserva link e versioni'
   const deep=await cms.publicArchive(before,key=>store.get(key),'pagina',new URL('https://example.org/stampa/slug-143'));
   assert.ok(deep.items.some(e=>e.id==='storia-143'));
 });
+test('Libera spazio online richiede i due ruoli editoriali o quello generale',async()=>{
+  const user={};
+  const auth={currentUser:user};
+  const modules={
+    app:{initializeApp:()=>({})},
+    auth:{getAuth:()=>auth,setPersistence:async()=>{},getIdTokenResult:async u=>({claims:u.claims})},
+    firestore:{getFirestore:()=>({}),doc:()=>({})},
+  };
+  const page={ArtenautaCMS:{local:false,config:{projectId:'demo-artenauta-booking',apiKey:'demo'}}};
+  const source=fs.readFileSync(path.join(__dirname,'..','cms-desk.js'),'utf8');
+  const fakeImport=async url=>modules[url.split('firebase-').pop().split('.')[0]];
+  vm.runInNewContext(source.replaceAll('import(','fakeImport('),{window:page,TextEncoder,fakeImport});
+  const adapter=await page.ArtenautaDesk();
+  for(const [claims,access,cleanup] of [
+    [{siteEditor:true,editorialAdmin:true},true,true],
+    [{siteEditor:true},true,false],
+    [{editorialAdmin:true},false,false],
+    [{siteEditor:true,editorialAdmin:'true'},true,false],
+    [{admin:true},true,true],
+    [{},false,false],
+  ]){
+    user.claims=claims;
+    assert.equal(await adapter.allowed(user),access);
+    assert.equal(adapter.canClean,cleanup);
+    if(!cleanup)await assert.rejects(adapter.cleanup({action:'preview'}),/Accedi come amministratore/);
+  }
+  user.claims={siteEditor:true,editorialAdmin:true};
+  auth.currentUser=null;
+  assert.equal(await adapter.allowed(user),false);
+  assert.equal(adapter.canClean,false);
+});
