@@ -16,7 +16,20 @@ for(const page of publicPages) {
   await writeFile(new URL(page,root),renderPage(key));
   await writeFile(new URL(page,dist),renderPage(key,{hosted:true}));
 }
-await writeFile(new URL('_headers',dist),homeHeaders(await readFile(new URL('index.html',dist),'utf8')));
+// Publish the page-specific policies in the same file as the home page CSP.
+const policies = [
+  homeHeaders(await readFile(new URL('index.html',dist),'utf8')).trimEnd(),
+  '/*\n  Permissions-Policy: camera=(), microphone=(), geolocation=()',
+];
+for(const suffix of ['', '.html']) {
+  policies.push(`/redazione${suffix}
+  Cache-Control: private, no-store
+  X-Robots-Tag: noindex, nofollow
+  Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'`);
+  policies.push(`/contatti${suffix}
+  Content-Security-Policy: frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'`);
+}
+await writeFile(new URL('_headers',dist),policies.join('\n\n')+'\n');
 for (const name of [...staticPages,...assets]) await copyFile(new URL(name,root),new URL(name,dist));
 
 await mkdir(new URL('media/',dist),{recursive:true});
