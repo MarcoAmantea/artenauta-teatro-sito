@@ -32,6 +32,7 @@
       'storage/unknown':'Il caricamento non è riuscito. Verifica che Storage sia attivo e riprova.',
       'storage/object-not-found':'Il file video non è più disponibile.' ,
     };
+    if(error?.code?.startsWith('auth/'))return labels[error.code]||'Accesso non riuscito. Controlla le credenziali e la connessione.';
     return labels[error?.code]||labels[error?.name]||error?.message||'Operazione non riuscita.';
   }
   async function run(task){
@@ -380,9 +381,11 @@
     renderImage(item);renderAlbum(item);renderLink(item);renderEditorialControls(item);
     if(['video','production','tour'].includes(kind))showVideoControls(item);
   }
-  async function open(){
+  let accessVersion=0;
+  async function open(version=accessVersion){
     await run(async()=>{
       const [snapshot,live]=await Promise.all([adapter.load(),adapter.live()]);
+      if(version!==accessVersion)return;
       state=cms.normalize(snapshot.data);
       published=identify(live?.data?cms.sanitizePublished(live.data).items:[]);
       revision=snapshot.revision;
@@ -789,13 +792,15 @@
     loginRequest=run(async()=>{
       const fields=new FormData(login);
       status('Accesso in corso…');
-      await adapter.login(fields.get('email').trim(),fields.get('password'));
-      login.reset();
+      try{
+        await adapter.login(fields.get('email').trim(),fields.get('password'));
+        login.reset();
+      }finally{login.elements.namedItem('password').value='';}
     });
   });
   $('#esci').addEventListener('click',async()=>{
     if(dirty&&!confirm('Uscire senza salvare le modifiche?'))return;
-    try{await adapter.logout();dirty=false;}catch(error){status(readable(error),true);}
+    try{await adapter.logout();dirty=false;location.replace(location.pathname);}catch(error){status(readable(error),true);}
   });
   window.addEventListener('beforeunload',event=>{
     if(dirty||videoUpload){event.preventDefault();event.returnValue='';}
@@ -804,18 +809,26 @@
     adapter=route;
     if(cms.local){await open();return;}
     adapter.observe(async user=>{
+      const version=++accessVersion;
+      $('#redazione').hidden=true;
       if(!user){
-        $('#redazione').hidden=true;$('#esci').hidden=true;$('#accesso').hidden=false;
+        $('#esci').hidden=true;$('#accesso').hidden=false;
         $('#accesso-testo').textContent='Accedi con il tuo account autorizzato.';login.hidden=false;return;
       }
       try{
-        if(!await adapter.allowed(user)){
+        const authorized=await adapter.allowed(user);
+        if(version!==accessVersion)return;
+        if(!authorized){
           $('#esci').hidden=false;$('#accesso-testo').textContent='Questo account richiede il ruolo Redazione.';
           login.hidden=true;return;
         }
         await loginRequest;
-        await open();
-      }catch(error){status(readable(error),true);}
+        if(version===accessVersion)await open(version);
+      }catch(error){
+        if(version!==accessVersion)return;
+        $('#accesso').hidden=false;$('#esci').hidden=false;
+        status(readable(error),true);
+      }
     });
   }).catch(error=>{ $('#accesso-testo').textContent=readable(error); });
 })();

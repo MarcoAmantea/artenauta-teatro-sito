@@ -63,10 +63,18 @@
     notice.textContent = '';
     let sent = false;
     try {
+      const data = new FormData(form);
+      // Do not send optional fields left over from a previous subject.
+      for (const field of ['laboratorio','istituto-gruppo','partecipanti']) {
+        const input = form.elements.namedItem(field);
+        if (input.disabled || !input.value.trim()) data.delete(field);
+      }
       const response = await fetch('/', {
         method: 'POST',
+        referrerPolicy: 'no-referrer',
+        cache: 'no-store',
         headers: {'Content-Type':'application/x-www-form-urlencoded'},
-        body: new URLSearchParams(new FormData(form)).toString(),
+        body: new URLSearchParams(data).toString(),
       });
       if (!response.ok) throw new Error('Invio non riuscito');
       form.reset();

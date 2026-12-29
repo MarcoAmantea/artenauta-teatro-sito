@@ -75,11 +75,16 @@
       const snapshot=result.data();
       return {revision:snapshot.revision,payload:snapshot.payload,data:cms.normalize(JSON.parse(snapshot.payload)),updatedAt:snapshot.updatedAt?.toMillis()};
     }
+    async function allowed(user) {
+      if(!user)return false;
+      const {claims}=await authApi.getIdTokenResult(user,true);
+      return auth.currentUser===user && (claims.siteEditor===true||claims.admin===true);
+    }
     return {
       observe:callback=>authApi.onAuthStateChanged(auth,callback),
       login:(email,password)=>authApi.signInWithEmailAndPassword(auth,email,password),
       logout:()=>authApi.signOut(auth),
-      async allowed(user){const {claims}=await authApi.getIdTokenResult(user);return claims.siteEditor===true||claims.admin===true;},
+      allowed,
       async load(){
         return unpack(await dbApi.getDoc(draft)) || unpack(await dbApi.getDoc(live)) || {revision:0,data:cms.seed()};
       },
@@ -89,6 +94,7 @@
         return docs.map(unpack).filter(Boolean).sort((a,b)=>b.revision-a.revision);
       },
       async save(data,expected,publish){
+        if(publish && !await allowed(auth.currentUser))throw Error('Accesso scaduto. Accedi con un account autorizzato.');
         const payload=pack(data);
         const published=publish?cms.sanitizePublished(data):null;
         const publicPayload=publish?pack(published):'';
