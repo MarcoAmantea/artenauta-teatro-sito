@@ -405,6 +405,7 @@
       });
       state=cms.normalize(snapshot.data);
       published=identify(live?.data?cms.sanitizePublished(live.data).items:[]);
+      $('#free-space').hidden=!adapter.canClean;
       revision=snapshot.revision;
       dirty=false;
       selection=state.items.find(item=>item.kind===kind)?.id||'';
@@ -590,6 +591,16 @@
       }
       render();
       status(rejected.length?'Controlla i file da ricaricare: '+rejected.join(', '):completed+' foto aggiunte alla bozza.',!!rejected.length);
+    });
+  });
+  $('#free-space').addEventListener('click',()=>{
+    if(busy||!adapter.canClean)return;
+    if(dirty){status('Salva la bozza prima di liberare spazio.',true);$('#salva-bozza').focus();return;}
+    status('');
+    space.clean(revision,(next,removed)=>{
+      revision=next;
+      for(const ref of removed)mediaCache.delete(ref);
+      render();
     });
   });
   $('#manage-media').addEventListener('click',()=>space.manage(busy));
@@ -818,7 +829,7 @@
     try{await adapter.logout();dirty=false;location.replace(location.pathname);}catch(error){status(readable(error),true);}
   });
   window.addEventListener('beforeunload',event=>{
-    if(dirty||busy){event.preventDefault();event.returnValue='';}
+    if(dirty||busy||$('#desk-clean').dataset.saving){event.preventDefault();event.returnValue='';}
   });
   window.ArtenautaDesk().then(async route=>{
     adapter=route;
@@ -826,6 +837,8 @@
     adapter.observe(async user=>{
       const version=++accessVersion;
       $('#redazione').hidden=true;
+      $('#free-space').hidden=true;
+      $('#desk-clean').close();
       if(!user){
         $('#esci').hidden=true;$('#accesso').hidden=false;
         $('#accesso-testo').textContent='Accedi con il tuo account autorizzato.';login.hidden=false;return;

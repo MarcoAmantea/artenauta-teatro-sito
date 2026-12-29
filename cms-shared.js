@@ -258,14 +258,15 @@
     });
     return localDatabase;
   }
-  async function localFiles(remove){
+  async function localFiles(remove=[]){
     if(!local)throw Error('Disponibile solo nella prova locale.');
     const database=await openLocalImages();
     return new Promise((resolve,reject)=>{
-      const tx=database.transaction('immagini',remove?'readwrite':'readonly');
+      const tx=database.transaction('immagini',remove.length?'readwrite':'readonly');
       const store=tx.objectStore('immagini');
-      const request=remove?store.delete(remove):store.getAllKeys();
-      tx.oncomplete=()=>resolve(request.result);
+      const request=remove.length?null:store.getAllKeys();
+      for(const key of remove)store.delete(key);
+      tx.oncomplete=()=>resolve(request?.result);
       tx.onabort=()=>reject(tx.error);
     });
   }

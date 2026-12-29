@@ -162,16 +162,10 @@
             if(await reusePhoto(ref))dialog.close();
           }));
         }
-        if(cms.local)row.append(button('Elimina dal browser',async()=>{
-          if(!confirm('Eliminare questo file inutilizzato dalla prova locale?'))return;
-          if(!(await inventory()).unused.includes(ref))throw Error('Il file è tornato in uso.');
-          await cms.localFiles(keyOf(ref));catalogue.delete(ref);
-          await manage(false);
-        }));
         results.append(row);
       }
       if(!cms.local&&unused.length){
-        results.append(el('p','Per cancellare file online, passa l’elenco all’amministratore. Prima di rimuoverli ricontrollate eventuali modifiche non salvate su altri dispositivi.'));
+        results.append(el('p',adapter.canClean?'Per eliminare i file idonei, scegli Libera spazio nella panoramica.':'Solo un amministratore può liberare spazio.'));
         results.append(button('Scarica elenco',()=>{
           const list=unused.map(pathOf).join('\n');
           const url=URL.createObjectURL(new Blob([list],{type:'text/plain;charset=utf-8'}));
@@ -182,5 +176,140 @@
     }catch{summary.textContent='Controllo incompleto. Verifica la connessione e riprova.';}
     finally{delete summary.dataset.busy;}
   }
-  window.ArtenautaSpazio={init,draft,upload,measure,report,update,manage};
+  async function localCleanup(request){
+    const keys=new Set(await cms.localFiles());
+    const {unused,historyOnly}=await inventory();
+    const saved=await adapter.load();
+    if(saved.revision!==request.revision)throw Error('La bozza è cambiata. Ricarica la redazione.');
+    const eligible=unused.filter(ref=>keys.has(keyOf(ref))).sort();
+    if(request.action==='preview'){
+      const remaining=eligible.filter(key=>key>request.after);
+      const files=remaining.slice(0,6).map(ref=>({ref,size:catalogue.get(ref)[0]}));
+      return {files,historyOnly,after:remaining.length>6?files.at(-1).ref:''};
+    }
+    const removed=request.files.map(file=>file.ref);
+    if(!request.confirm||!removed.length||removed.some(ref=>!eligible.includes(ref)))throw Error('Un file è tornato in uso. Ripeti il controllo.');
+    const data=structuredClone(saved.data);
+    for(const ref of removed)if(data.fileIndex)delete data.fileIndex[ref];
+    const revision=saved.revision+1;
+    cms.setLocal('draft',{...saved,data,revision});
+    await cms.localFiles(removed.map(keyOf));
+    return {removed,failed:[],revision};
+  }
+  function clean(revision,complete){
+    const dialog=$('desk-clean'),summary=$('clean-summary'),box=$('clean-results');
+    if(dialog.open||!adapter.canClean)return;
+    const close=dialog.querySelector('button');
+    const session=new AbortController();
+    const active=()=>dialog.open&&!session.signal.aborted;
+    const request=data=>cms.local?localCleanup(data):adapter.cleanup(data);
+    const total=files=>size(files.reduce((sum,file)=>sum+file.size,0));
+    const action=(text,handler,primary=false)=>{
+      const button=el('button',text,primary?'desk-primary':'');
+      button.type='button';button.addEventListener('click',handler);return button;
+    };
+    function message(text){
+      summary.textContent=text;box.replaceChildren();dialog.scrollTop=0;
+    }
+    function failure(error){
+      if(active())message(error.message||'Controllo interrotto. Ricarica la redazione e riprova.');
+    }
+    dialog.oncancel=event=>{if(dialog.dataset.saving)event.preventDefault();};
+    dialog.addEventListener('close',()=>{session.abort();if(!dialog.open)box.replaceChildren();},{once:true});
+    dialog.showModal();
+    async function scan(after=''){
+      message('Controllo bozza, sito e cronologia…');
+      try{
+        const result=await request({action:'preview',revision,after});
+        if(active())choose(result);
+      }catch(error){failure(error);}
+    }
+    function choose(result,selected=new Set()){
+      const {files,after,historyOnly,skipped}=result;
+      message(files.length?total(files)+' recuperabili · '+files.length+' file':after?'Nessun file idoneo in questo gruppo.':'Nessun file idoneo tra quelli indicizzati.');
+      if(cms.local)box.append(el('p','Prova locale. Solo i file di questo browser.'));
+      else if(files.length)box.append(el('p','Solo file indicizzati e creati da almeno 24 ore. Spazio stimato per questo gruppo.'));
+      box.append(el('p','Bozze, pubblicazioni e contenuti programmati sono protetti.'+
+        (historyOnly?' File conservati per la cronologia · '+historyOnly:'')+
+        (skipped?' File recenti o non verificabili esclusi · '+skipped:'')));
+      if(files.length){
+        const list=el('div',null,'clean-list');
+        const inputs=[];
+        const checked=()=>files.filter(file=>selected.has(file.ref));
+        const all=el('input');all.type='checkbox';
+        const label=el('label',null,'clean-all');label.append(all,'Seleziona tutti');
+        const review=action('Continua',()=>confirmFiles(result,selected,checked()),true);
+        function changed(){
+          all.checked=selected.size===files.length;
+          all.indeterminate=selected.size>0&&!all.checked;
+          review.disabled=!selected.size;
+          review.textContent=selected.size?'Libera '+total(checked())+'…':'Seleziona i file';
+        }
+        all.onchange=()=>{
+          inputs.forEach((input,i)=>{
+            input.checked=all.checked;
+            if(input.checked)selected.add(files[i].ref);else selected.delete(files[i].ref);
+          });
+          changed();
+        };
+        if(files.length>1)list.append(label);
+        files.forEach((file,i)=>{
+          const {ref,created}=file;
+          const row=el('div',null,'clean-row'),label=el('label'),check=el('input');
+          check.type='checkbox';check.checked=selected.has(ref);inputs.push(check);
+          check.onchange=()=>{if(check.checked)selected.add(ref);else selected.delete(ref);changed();};
+          const type=picture(ref)?'Foto':ref.startsWith('doc:')?'PDF':'Video';
+          const name=el('span',type+' '+(i+1));
+          const date=created?new Date(created).toLocaleDateString('it-IT')+' · ':'';
+          name.append(el('small',date+size(file.size)+' · '+ref.split(':')[1].slice(0,8)));
+          label.append(check,name);row.append(label);
+          if(picture(ref)){
+            const preview=action('Anteprima',async()=>{
+              const old=row.querySelector('img');
+              if(old){old.remove();preview.textContent='Anteprima';return;}
+              preview.disabled=true;
+              try{
+                const source=await adapter.image(ref);
+                if(!source)throw Error();
+                const image=el('img');image.src=source;image.alt='Anteprima foto '+(i+1);
+                row.append(image);preview.textContent='Nascondi';
+              }catch{preview.textContent='Non disponibile';}
+              finally{preview.disabled=false;}
+            });
+            row.append(preview);
+          }
+          list.append(row);
+        });
+        changed();box.append(list,review);
+      }
+      if(after)box.append(action('Controlla altri file',()=>scan(after)));
+    }
+    function confirmFiles(result,selected,files){
+      if(!files.length)return;
+      message('Eliminare '+files.length+' file ('+total(files)+')?');
+      box.append(el('p','L’eliminazione è definitiva. Verifica che gli altri redattori abbiano salvato le modifiche.'));
+      const back=action('Annulla',()=>choose(result,selected));
+      const submit=action('Elimina definitivamente',async()=>{
+        if(dialog.dataset.saving||!active())return;
+        dialog.dataset.saving='1';close.disabled=true;
+        message('Ultimo controllo e rimozione…');
+        try{
+          const answer=await request({action:'delete',revision,confirm:true,files:files.map(({ref,version})=>({ref,version:version||''}))});
+          if(!active())return;
+          const removed=files.filter(file=>answer.removed.includes(file.ref));
+          for(const {ref} of removed)catalogue.delete(ref);
+          revision=answer.revision;
+          complete(revision,answer.removed);
+          message(removed.length?'Spazio liberato · '+total(removed)+' ('+removed.length+' file)':'Nessun file eliminato.');
+          if(answer.failed.length)box.append(el('p','Video non eliminati · '+answer.failed.length+'. Riprova più tardi.'));
+          if(revision===null)box.append(el('p','La bozza è cambiata. Ricarica la pagina.'));
+          else if(result.after||removed.length<result.files.length)box.append(action('Controlla ancora',()=>scan()));
+        }catch(error){failure(error);}
+        finally{delete dialog.dataset.saving;close.disabled=false;close.focus();}
+      },true);
+      const controls=el('div',null,'desk-actions');controls.append(back,submit);box.append(controls);back.focus();
+    }
+    scan();
+  }
+  window.ArtenautaSpazio={init,draft,upload,measure,report,update,manage,clean};
 })();

@@ -54,4 +54,20 @@ Per la pubblicazione immediata basta aggiornare il sito. Prima di programmare nu
 
 **Spazio in redazione** mostra i limiti dell’applicazione e avvisa dall’80%. Il totale dei file indicizzati è parziale e non misura traffico, fatturazione, copie storiche dei dati o quote Firebase. Le immagini vengono convertite in WebP. La redazione riconosce le copie identiche delle nuove foto tramite un indice privato, finché c’è spazio nella bozza.
 
-**Gestisci file** controlla bozza, sito pubblicato e fino a otto versioni precedenti. Permette di riusare le immagini e di esportare l’elenco dei riferimenti da verificare. I file mai registrati in una bozza o in una versione accessibile potrebbero mancare. Online la cancellazione rimane riservata all’amministratore fuori dalla redazione. Prima di cancellare, ricontrollare versioni e modifiche in corso sugli altri dispositivi. Nella prova locale si possono eliminare i file inutilizzati del browser.
+**Gestisci file** controlla bozza, sito pubblicato e fino a otto versioni precedenti. Permette di riusare le immagini e di esportare l’elenco dei riferimenti da verificare. I file mai registrati in una bozza o in una versione accessibile potrebbero mancare.
+
+### Libera spazio
+
+1. Salva la bozza. Chiedi agli altri redattori di salvare prima di procedere.
+2. In **Panoramica → Libera spazio**, controlla le anteprime e seleziona i file che vuoi rimuovere.
+3. Verifica la quantità indicata e scegli **Elimina definitivamente**. Puoi annullare fino alla conferma.
+
+Online la pulizia è riservata agli amministratori. La funzione verifica solo i file indicizzati nella bozza salvata, in gruppi di sei, e ignora quelli creati da meno di 24 ore. Scarta i riferimenti presenti nella bozza, nelle programmazioni, nelle pagine pubblicate e nelle otto versioni precedenti. Il controllo si ripete alla conferma. Se cambia la revisione, ricarica la redazione. Il server non può vedere il lavoro non ancora salvato su altri dispositivi.
+
+Le dimensioni riguardano il contenuto dei file. Il recupero effettivo nella fatturazione può variare in base alla conservazione dei dati. I link YouTube e Vimeo non sono file eliminabili. La prova locale opera solo sui file del browser e permette di fare pratica anche con file appena creati.
+
+Per attivare il pulsante online distribuisci dal progetto **artenauta-teatro-booking** la sola funzione di pulizia, poi aggiorna il sito su Netlify.
+
+    firebase.cmd deploy --only functions:cleanupEditorialFiles --project artenauta-teatro
+
+La funzione è manuale e non richiede modifiche alle regole. Il controllo e la cancellazione utilizzano le risorse del progetto Firebase. Verifica le quote disponibili prima del deploy e dell’uso.

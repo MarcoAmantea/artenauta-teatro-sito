@@ -39,7 +39,7 @@
           </div>
           <div class="desk-overview-status"><h2>Stato del sito</h2><dl id="desk-counts"></dl><div id="desk-upcoming"></div></div>
           <section class="desk-capacity" aria-labelledby="titolo-spazio">
-            <div class="capacity-head"><h2 id="titolo-spazio">Spazio in redazione</h2><button type="button" id="manage-media">Gestisci file</button></div>
+            <div class="capacity-head"><h2 id="titolo-spazio">Spazio in redazione</h2><div class="desk-actions"><button type="button" id="manage-media">Gestisci file</button><button type="button" id="free-space" class="desk-primary" hidden>Libera spazio</button></div></div>
             <div class="capacity-grid" id="capacity-grid"></div>
             <p id="capacity-summary"></p>
           </section>
@@ -169,6 +169,11 @@
   <dialog id="anteprima-pagina" class="desk-preview" aria-labelledby="anteprima-titolo">
     <div class="desk-preview-bar"><span>Anteprima bozza</span><button type="button" id="chiudi-anteprima">Chiudi</button></div>
     <h2 id="anteprima-titolo"></h2><p id="anteprima-meta"></p><img id="anteprima-cover" alt="" hidden><div id="anteprima-corpo"></div>
+  </dialog>
+  <dialog id="desk-clean" class="desk-preview" aria-labelledby="clean-title">
+    <div class="desk-preview-bar"><h2 id="clean-title">Libera spazio</h2><form method="dialog"><button type="submit" autofocus>Chiudi</button></form></div>
+    <p id="clean-summary" role="status"></p>
+    <div id="clean-results"></div>
   </dialog>
   <dialog id="desk-media" class="desk-preview" aria-labelledby="media-title">
     <div class="desk-preview-bar"><h2 id="media-title">File della redazione</h2><form method="dialog"><button type="submit" autofocus>Chiudi</button></form></div>

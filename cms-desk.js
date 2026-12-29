@@ -21,6 +21,7 @@
   };
   function localAdapter(){
     return {
+      canClean:true,
       async load(){
         const local=cms.readLocal('draft')||cms.readLocal('public');
         if(local)return local;
@@ -69,9 +70,12 @@
       const snapshot=result.data();
       return {revision:snapshot.revision,payload:snapshot.payload,data:cms.normalize(JSON.parse(snapshot.payload)),updatedAt:snapshot.updatedAt?.toMillis()};
     }
+    let administrator=false;
     async function allowed(user) {
+      administrator=false;
       if(!user)return false;
       const {claims}=await authApi.getIdTokenResult(user,true);
+      administrator=auth.currentUser===user&&claims.admin===true;
       return auth.currentUser===user && (claims.siteEditor===true||claims.admin===true);
     }
     return {
@@ -79,6 +83,18 @@
       login:(email,password)=>authApi.signInWithEmailAndPassword(auth,email,password),
       logout:()=>authApi.signOut(auth),
       allowed,
+      get canClean(){return administrator;},
+      async cleanup(request){
+        if(!administrator||!auth.currentUser)throw Error('Accedi come amministratore.');
+        const {getFunctions,httpsCallable}=await import(base+'functions.js');
+        const cleanup=httpsCallable(getFunctions(app,'europe-west1'),'cleanupEditorialFiles');
+        try{return (await cleanup(request)).data;}
+        catch(error){
+          if(error.code==='functions/permission-denied')throw Error('Accesso riservato agli amministratori.');
+          if(error.code==='functions/failed-precondition'&&/^(La bozza|Salva la bozza|Un file|Controllo incompleto)/.test(error.message))throw error;
+          throw Error(request.action==='delete'?'Esito non verificato. Ricarica la redazione prima di riprovare.':'Controllo non disponibile. Verifica la connessione e la funzione di pulizia.');
+        }
+      },
       async load(){
         return unpack(await dbApi.getDoc(draft)) || unpack(await dbApi.getDoc(live)) || {revision:0,data:cms.seed()};
       },
