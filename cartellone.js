@@ -15,7 +15,7 @@
           id:row.id,title:row.titolo,date:Date.parse(row.data),version:row.version,
           venue:row.luogo||'Teatro Comunale Diana',director:row.regista||'',special:!!row.eventoSpeciale,
           closed:!!row.prenotazioniChiuse || row.seatMapKey!=='diana-official' || (row.limitReached&&onlineOnly),
-          onlineOnly,cashOnly:row.limitReached&&!onlineOnly,full:row.prezzoBase,topUp:!!row.integrazioneRidotti,
+          onlineOnly,cashOnly:row.modalitaCassa==='solo-cassa'||(row.limitReached&&!onlineOnly),full:row.prezzoBase,topUp:!!row.integrazioneRidotti,
           discounts:!row.riduzioniAttive?[]:row.tariffeRidotte?.map(rate=>({
             name:rate.label,amount:rate.priceCents,requirement:rate.requirement
           }))??(row.prezzoRidotto?[{name:'Under 25 / over 65',amount:row.prezzoRidotto}]:[])

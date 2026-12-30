@@ -55,7 +55,7 @@
       poster:[f.locandinaUrl,f.locandina,f.imageUrl].map(label).find(allowedImage)||'',
       venue:label(f.luogo)||venueDefault,genre:label(f.genere),duration:label(f.durata),
       full:cents(f.prezzoBase),discounts:discounts(f),
-      topUp:f.integrazioneRidotti?.booleanValue===true,onlineOnly:label(f.modalitaCassa)==='solo-online',
+      topUp:f.integrazioneRidotti?.booleanValue===true,onlineOnly:label(f.modalitaCassa)==='solo-online',cashOnly:label(f.modalitaCassa)==='solo-cassa',
       special:f.eventoSpeciale?.booleanValue===true,
     };
   }
@@ -132,7 +132,7 @@
       const {fields}=await response.json();
       const limit=fields?.onlineBookingClosed?.booleanValue===true||fields?.onlineBookingRemaining?.integerValue==='0';
       show.closed=limit&&show.onlineOnly;
-      show.cashOnly=limit&&!show.onlineOnly;
+      show.cashOnly=show.cashOnly || (limit&&!show.onlineOnly);
     }));
   }
   function schedule(shows,render){

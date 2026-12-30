@@ -30,7 +30,8 @@ const parking='<section class="service-chapter diana-parking" id="parcheggi" dat
   '</ul><a class="diana-source" href="https://nocerainferiore.comune.digital/parcheggi/c/0">Elenco parcheggi del Comune</a></section>';
 const help='<section class="service-chapter diana-help" id="botteghino-diana" data-reveal><h2>Contatta il botteghino</h2>'+
   '<p>Per informazioni su biglietti, accesso in sala e assistenza prima dello spettacolo.</p>'+
-  '<div class="service-hero-actions">'+action('tel:+393287892486','+39 328 789 2486','wine')+
+  '<div class="service-hero-actions">'+action('tel:+393205591797','Peppe Citarella · 320 559 1797','wine')+
+  action('tel:+393287892486','Botteghino · 328 789 2486','ink')+
   action('https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=teatrocomunalediananocera%40gmail.com&amp;su=Informazioni%20Teatro%20Diana','Scrivi al botteghino','ink')+'</div></section>';
 const theaterAddress='<address><strong>Teatro Comunale Diana</strong><br>Piazza Luigi Guerritore 17<br>84014 Nocera Inferiore (SA)</address>';
 

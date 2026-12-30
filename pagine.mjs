@@ -171,9 +171,10 @@ contatti: {title:'Contatti e come arrivare | Artenauta Teatro',desc:'Recapiti di
  body:pageIntro('Ci vediamo <em>a teatro</em>','Scrivi alla compagnia o contatta il botteghino del Teatro Comunale Diana.')+
  '<section class="paper-block"><div class="shell contacts-layout"><div class="contact-details"><h2>Come arrivare</h2>'+theatreDetails+button('https://www.google.com/maps/dir/?api=1&amp;destination=Teatro+Comunale+Diana%2C+Piazza+Luigi+Guerritore+17%2C+Nocera+Inferiore','Indicazioni','ink')+
  '<div class="contact-group"><h3>Artenauta Teatro</h3>'+contactMail('infoartenautateatro@gmail.com','Informazioni · Artenauta Teatro','Buongiorno Artenauta Teatro,')+
- contactPhone('+393394212114','+39 339 421 2114')+contactPhone('+393205591797','+39 320 559 1797')+'</div>'+
+ contactPhone('+393394212114','+39 339 421 2114')+'</div>'+
  '<div class="contact-group"><h3>Botteghino Diana</h3>'+contactMail('teatrocomunalediananocera@gmail.com','Informazioni · Botteghino Teatro Diana','Buongiorno,')+
- contactPhone('+393287892486','+39 328 789 2486')+'</div></div>'+contact+'</div></section>'},
+ contactPhone('+393205591797','Peppe Citarella · 320 559 1797')+
+ contactPhone('+393287892486','Botteghino · 328 789 2486')+'</div></div>'+contact+'</div></section>'},
 pagina: {title:'Artenauta racconta | Artenauta Teatro',desc:'Notizie, approfondimenti e contenuti di Artenauta Teatro.',dynamic:true,
  body:'<section class="page-intro article-intro"><div class="shell"><a class="page-back" href="notizie.html">Notizie</a><p class="eyebrow article-category" data-article-category hidden></p><h1 data-article-title>Artenauta racconta</h1><p class="intro-lead" data-article-summary hidden></p><p class="article-byline" data-article-meta hidden></p></div></section><section class="paper-block"><div class="shell article-page" data-article aria-live="polite"><p>Caricamento del contenuto…</p></div></section>'}
 };
